@@ -220,12 +220,16 @@ export function EventConfiguratorForm({
 
   useFormProfileAutofill({ setName, setEmail, setPhone: setPhoneSeed, setCity });
 
+  // Apply saved phone once. Do not depend on phoneNational — otherwise clearing
+  // the field to type a new number immediately re-seeds the old value.
   useEffect(() => {
-    if (!phoneSeed.trim() || phoneNational.trim()) return;
+    if (!phoneSeed.trim()) return;
     const split = splitGccPhone(phoneSeed);
     setDialCode(split.dial);
-    setPhoneNational(split.national.replace(/^0+/, ""));
-  }, [phoneSeed, phoneNational]);
+    setPhoneNational((prev) =>
+      prev.trim() ? prev : split.national.replace(/^0+/, "").slice(0, 9),
+    );
+  }, [phoneSeed]);
 
   useEffect(() => {
     let alive = true;

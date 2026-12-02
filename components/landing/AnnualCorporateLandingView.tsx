@@ -88,12 +88,15 @@ export function AnnualCorporateLandingView({
     setPhone: setPhoneSeed,
   });
 
+  // Apply saved phone once. Avoid re-seeding when the user clears the field.
   useEffect(() => {
-    if (!phoneSeed.trim() || phoneNational.trim()) return;
+    if (!phoneSeed.trim()) return;
     const split = splitGccPhone(phoneSeed);
     setDialCode(split.dial);
-    setPhoneNational(split.national.replace(/^0+/, ""));
-  }, [phoneSeed, phoneNational]);
+    setPhoneNational((prev) =>
+      prev.trim() ? prev : split.national.replace(/^0+/, "").slice(0, 9),
+    );
+  }, [phoneSeed]);
 
   async function handleSubmit(e: React.FormEvent): Promise<void> {
     e.preventDefault();

@@ -75,18 +75,30 @@ export function GccPhoneField({
 
   function handleNationalChange(raw: string): void {
     const digits = toAsciiDigits(raw);
-    if (
+
+    // Allow clearing the field freely so the user can replace an autofilled number.
+    if (digits === "") {
+      onNationalChange("");
+      return;
+    }
+
+    // Pasted/typed international forms (+966…, 00966…, 05…) — split dial vs national.
+    // Do not treat a short national that happens to start with 0 mid-edit as international
+    // unless it looks like a local trunk prefix (0 + enough digits) or an explicit +.
+    const looksInternational =
       raw.includes("+") ||
       digits.startsWith("00") ||
-      digits.startsWith("0") ||
-      digits.length > 9
-    ) {
+      (digits.startsWith("0") && digits.length >= 9) ||
+      digits.length > 9;
+
+    if (looksInternational) {
       const split = splitGccPhone(raw);
       onDialChange(split.dial);
       onNationalChange(split.national.replace(/^0+/, "").slice(0, 9));
       return;
     }
-    onNationalChange(digits.slice(0, 9));
+
+    onNationalChange(digits.replace(/^0+/, "").slice(0, 9));
   }
 
   return (
