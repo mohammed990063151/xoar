@@ -15,7 +15,10 @@ import {
   toIsoDate,
 } from "@/lib/booking";
 import {
+  activityUsesFlexibleDurations,
   calculateGuestBookingTotal,
+  durationOptionUnitPrices,
+  formatDurationLabel,
   formatTime12h,
   formatTimeRange12h,
   groupSlotsByShifts,
@@ -24,10 +27,11 @@ import {
   resolveBookableDays,
   resolveBookableIsoSet,
   resolveDayWindows,
+  resolveDurationOptions,
   type LiveBookingSlot,
 } from "@/lib/activity-schedule";
 import { bookingLabels, giftConfirmedMessage } from "@/lib/booking-labels";
-import type { Activity, ActivityBookingSlot } from "@/types/api";
+import type { Activity, ActivityBookingSlot, ActivityDurationOption } from "@/types/api";
 import type { Locale } from "@/lib/i18n";
 import { BookingInvoiceCard } from "@/components/booking/BookingInvoiceCard";
 import { normalizeStorageImageUrl } from "@/lib/image-url";
@@ -168,15 +172,37 @@ export function ActivityBookingPanel({
     () => resolveAvailableTimesForDate(activity, selectedDate),
     [activity, selectedDate],
   );
+  const staticDurationOptions = useMemo(() => resolveDurationOptions(activity), [activity]);
+  const isFlexibleBooking = useMemo(() => activityUsesFlexibleDurations(activity), [activity]);
   const [liveSlots, setLiveSlots] = useState<LiveBookingSlot[] | null>(null);
   const [liveWindows, setLiveWindows] = useState<unknown[] | null>(null);
+  const [liveDurationOptions, setLiveDurationOptions] = useState<ActivityDurationOption[] | null>(null);
   const [slotsLoading, setSlotsLoading] = useState(false);
+  const [selectedDuration, setSelectedDuration] = useState<number | null>(
+    () => staticDurationOptions[0]?.minutes ?? null,
+  );
+
+  const durationOptions = liveDurationOptions?.length ? liveDurationOptions : staticDurationOptions;
+
+  useEffect(() => {
+    if (!isFlexibleBooking) {
+      setSelectedDuration(null);
+      return;
+    }
+    setSelectedDuration((current) => {
+      if (current !== null && durationOptions.some((o) => o.minutes === current)) {
+        return current;
+      }
+      return durationOptions[0]?.minutes ?? null;
+    });
+  }, [durationOptions, isFlexibleBooking]);
 
   useEffect(() => {
     const iso = dateFrom;
     if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
       setLiveSlots(null);
       setLiveWindows(null);
+      setLiveDurationOptions(null);
       return;
     }
 
@@ -191,6 +217,10 @@ export function ActivityBookingPanel({
             slots?: ActivityBookingSlot[];
             windows?: unknown[];
             day_windows?: unknown[];
+            durationOptions?: ActivityDurationOption[];
+            duration_options?: ActivityDurationOption[];
+            bookingMode?: string;
+            booking_mode?: string;
           };
         };
       })
@@ -202,11 +232,14 @@ export function ActivityBookingPanel({
         }));
         setLiveSlots(slots);
         setLiveWindows(json.data?.windows ?? json.data?.day_windows ?? null);
+        const apiOptions = json.data?.durationOptions ?? json.data?.duration_options ?? null;
+        setLiveDurationOptions(Array.isArray(apiOptions) && apiOptions.length > 0 ? apiOptions : null);
       })
       .catch(() => {
         if (!cancelled) {
           setLiveSlots(null);
           setLiveWindows(null);
+          setLiveDurationOptions(null);
         }
       })
       .finally(() => {
@@ -218,7 +251,7 @@ export function ActivityBookingPanel({
     };
   }, [activity.slug, dateFrom, locale]);
 
-  const slotOptions = useMemo((): LiveBookingSlot[] => {
+  const allSlotOptions = useMemo((): LiveBookingSlot[] => {
     if (liveSlots && liveSlots.length > 0) return liveSlots;
     return localTimes.map((time) => ({
       time,
@@ -231,6 +264,33 @@ export function ActivityBookingPanel({
       childPriceAmount: undefined,
     }));
   }, [liveSlots, localTimes]);
+
+  const slotOptions = useMemo((): LiveBookingSlot[] => {
+    if (!isFlexibleBooking || selectedDuration === null) return allSlotOptions;
+    return allSlotOptions
+      .map((slot) => {
+        const availableList = Array.isArray(slot.availableDurations) ? slot.availableDurations : null;
+        const ok =
+          availableList === null
+            ? slot.available !== false
+            : availableList.includes(selectedDuration);
+        return {
+          ...slot,
+          available: ok,
+          seatsLeft: ok ? slot.seatsLeft : 0,
+        };
+      })
+      .filter((slot) => {
+        // Keep unavailable starts visible as disabled when they exist in the day,
+        // but drop starts that never support this duration if API provided lists.
+        if (!Array.isArray(slot.availableDurations) && !Array.isArray(slot.blockedDurations)) {
+          return true;
+        }
+        const availableList = slot.availableDurations ?? [];
+        const blockedList = slot.blockedDurations ?? [];
+        return availableList.includes(selectedDuration) || blockedList.includes(selectedDuration);
+      });
+  }, [allSlotOptions, isFlexibleBooking, selectedDuration]);
 
   const shiftGroups = useMemo(() => {
     const windows = liveWindows ?? resolveDayWindows(activity);
@@ -253,15 +313,30 @@ export function ActivityBookingPanel({
     [slotOptions, selectedTime],
   );
 
+  const selectedDurationOption = useMemo(
+    () =>
+      selectedDuration === null
+        ? null
+        : durationOptions.find((o) => o.minutes === selectedDuration) ?? null,
+    [durationOptions, selectedDuration],
+  );
+
   const dayPrices = useMemo(() => guestUnitPricesForDate(activity, selectedDate), [activity, selectedDate]);
+  const durationPrices = selectedDurationOption
+    ? durationOptionUnitPrices(selectedDurationOption)
+    : null;
   const adultUnit =
-    typeof selectedSlot?.adultPriceAmount === "number" && selectedSlot.adultPriceAmount > 0
-      ? selectedSlot.adultPriceAmount
-      : dayPrices.adult;
+    durationPrices && durationPrices.adult > 0
+      ? durationPrices.adult
+      : typeof selectedSlot?.adultPriceAmount === "number" && selectedSlot.adultPriceAmount > 0
+        ? selectedSlot.adultPriceAmount
+        : dayPrices.adult;
   const childUnit =
-    typeof selectedSlot?.childPriceAmount === "number" && selectedSlot.childPriceAmount >= 0
-      ? selectedSlot.childPriceAmount
-      : dayPrices.child;
+    durationPrices && durationPrices.adult > 0
+      ? durationPrices.child
+      : typeof selectedSlot?.childPriceAmount === "number" && selectedSlot.childPriceAmount >= 0
+        ? selectedSlot.childPriceAmount
+        : dayPrices.child;
   const unitPrice = adultUnit > 0 ? adultUnit : parsePriceAmount(activity.displayPrice ?? activity.price);
 
   const seatsLeft = selectedSlot?.seatsLeft ?? null;
@@ -312,10 +387,11 @@ export function ActivityBookingPanel({
 
   const [serverQuote, setServerQuote] = useState<{ key: string; total: number; discount: number } | null>(null);
   const quoteCode = appliedCoupon?.valid ? appliedCoupon.code : "";
-  const quoteKey = `${dateFrom}|${dateTo || dateFrom}|${adults}|${children}|${quoteCode}|${selectedTime}`;
+  const quoteKey = `${dateFrom}|${dateTo || dateFrom}|${adults}|${children}|${quoteCode}|${selectedTime}|${selectedDuration ?? ""}`;
 
   useEffect(() => {
     if (!dateFrom || !/^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) return;
+    if (isFlexibleBooking && !selectedDuration) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       const params = new URLSearchParams({
@@ -326,6 +402,7 @@ export function ActivityBookingPanel({
       });
       if (quoteCode) params.set("code", quoteCode);
       if (selectedTime) params.set("time", selectedTime);
+      if (selectedDuration) params.set("duration_minutes", String(selectedDuration));
       fetch(
         `${getApiBaseUrl()}/api/activities/${locale}/${encodeURIComponent(activity.slug)}/quote?${params.toString()}`,
         { headers: { Accept: "application/json" }, signal: controller.signal },
@@ -345,7 +422,19 @@ export function ActivityBookingPanel({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [activity.slug, adults, children, dateFrom, dateTo, locale, quoteCode, quoteKey, selectedTime]);
+  }, [
+    activity.slug,
+    adults,
+    children,
+    dateFrom,
+    dateTo,
+    isFlexibleBooking,
+    locale,
+    quoteCode,
+    quoteKey,
+    selectedDuration,
+    selectedTime,
+  ]);
 
   const quoteReady = serverQuote !== null && serverQuote.key === quoteKey;
   const subtotal = calculateGuestBookingTotal(adultUnit || unitPrice, childUnit, adults, children, dayCount);
@@ -541,6 +630,14 @@ export function ActivityBookingPanel({
       setError(ar ? "لا توجد أيام متاحة ضمن الفترة المختارة." : "No bookable days in the selected range.");
       return;
     }
+    if (isFlexibleBooking && !selectedDuration) {
+      setError(ar ? "اختر مدة الحجز." : "Please select a booking duration.");
+      return;
+    }
+    if (isFlexibleBooking && !selectedTime) {
+      setError(ar ? "اختر وقت البداية." : "Please select a start time.");
+      return;
+    }
     setLoading(true);
     const fd = new FormData(e.currentTarget);
     try {
@@ -555,6 +652,7 @@ export function ActivityBookingPanel({
         booking_date: dateFrom || toIsoDate(selectedDate),
         booking_end_date: (dateTo || dateFrom) || toIsoDate(selectedDate),
         booking_time: selectedTime || undefined,
+        duration_minutes: selectedDuration ?? undefined,
         is_gift: isGift,
         gift_recipient_name: isGift ? giftDetails?.name : undefined,
         gift_recipient_phone: isGift ? giftDetails?.phone : undefined,
@@ -575,6 +673,9 @@ export function ActivityBookingPanel({
           `${labels.adults}: ${adults}`,
           `${labels.children}: ${children}`,
           `${ar ? "الفترة" : "Period"}: ${dateFrom}${(dateTo || dateFrom) !== dateFrom ? ` → ${dateTo || dateFrom}` : ""} (${dayCount} ${ar ? "يوم" : "day(s)"})`,
+          selectedDuration
+            ? `${labels.selectDuration}: ${formatDurationLabel(selectedDuration, locale, selectedDurationOption?.label)}`
+            : null,
           selectedTime ? `${labels.selectTime}: ${formatTime12h(selectedTime)}` : "",
         ]
           .filter(Boolean)
@@ -843,6 +944,40 @@ export function ActivityBookingPanel({
                   }}
                   bookableIsoSet={bookableIsoSet}
                 />
+                {isFlexibleBooking && durationOptions.length > 0 ? (
+                  <div className="mt-4" role="group" aria-labelledby="booking-duration-label">
+                    <p id="booking-duration-label" className="mb-3 text-xs font-medium text-slate-400">
+                      {labels.selectDuration}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {durationOptions.map((option) => {
+                        const active = selectedDuration === option.minutes;
+                        const prices = durationOptionUnitPrices(option);
+                        return (
+                          <button
+                            key={option.minutes}
+                            type="button"
+                            onClick={() => setSelectedDuration(option.minutes)}
+                            className={
+                              active
+                                ? "min-w-[6.5rem] rounded-xl border border-cyan-400/50 bg-cyan-500/15 px-3 py-2.5 text-xs font-semibold text-cyan-100 shadow-[0_0_0_1px_rgba(34,211,238,0.15)]"
+                                : "min-w-[6.5rem] rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-slate-300 hover:border-white/25 hover:bg-white/[0.08]"
+                            }
+                          >
+                            <span className="block text-sm font-semibold">
+                              {formatDurationLabel(option.minutes, locale, option.label)}
+                            </span>
+                            {prices.adult > 0 ? (
+                              <span className="mt-0.5 block text-[10px] opacity-80">
+                                {formatMoney(prices.adult, locale)}
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
                 {slotOptions.length > 0 ? (
                   <div className="mt-4" role="group" aria-labelledby="booking-time-label">
                     <p id="booking-time-label" className="mb-3 text-xs font-medium text-slate-400">
@@ -853,6 +988,11 @@ export function ActivityBookingPanel({
                         <span className="ms-2 text-slate-500">{ar ? "تحديث المقاعد…" : "Updating seats…"}</span>
                       ) : null}
                     </p>
+                    {isFlexibleBooking &&
+                    selectedDuration !== null &&
+                    !slotOptions.some((s) => s.available !== false) ? (
+                      <p className="mb-3 text-xs text-amber-200/90">{labels.noTimesForDuration}</p>
+                    ) : null}
                     <div className={showShiftGroups ? "space-y-3" : undefined}>
                       {shiftGroups.map((group) => {
                         const shiftTitle =

@@ -3,7 +3,82 @@ import {
   resolveAvailableTimes,
 } from "@/lib/activity";
 import { parsePriceAmount, toIsoDate, upcomingBookableDays } from "@/lib/booking";
-import type { Activity, ActivityBookingSlot, ActivityWeekdayPrices } from "@/types/api";
+import type {
+  Activity,
+  ActivityBookingSlot,
+  ActivityDurationOption,
+  ActivityWeekdayPrices,
+} from "@/types/api";
+import type { Locale } from "@/lib/i18n";
+
+export function activityUsesFlexibleDurations(activity: Activity): boolean {
+  const mode =
+    activity.bookingMode ??
+    activity.booking_mode ??
+    activity.schedule?.bookingMode ??
+    activity.schedule?.booking_mode ??
+    "fixed";
+  const options = resolveDurationOptions(activity);
+  return mode === "flexible" && options.length > 0;
+}
+
+export function resolveDurationOptions(activity: Activity): ActivityDurationOption[] {
+  const raw =
+    activity.durationOptions ??
+    activity.duration_options ??
+    activity.schedule?.durationOptions ??
+    activity.schedule?.duration_options ??
+    [];
+  if (!Array.isArray(raw)) return [];
+  const out: ActivityDurationOption[] = [];
+  const seen = new Set<number>();
+  for (const row of raw) {
+    if (!row || typeof row !== "object") continue;
+    const minutes = Number((row as ActivityDurationOption).minutes);
+    if (!Number.isFinite(minutes) || minutes < 5 || minutes > 720 || seen.has(minutes)) continue;
+    seen.add(minutes);
+    out.push({
+      minutes,
+      adult_price: (row as ActivityDurationOption).adult_price ?? (row as ActivityDurationOption).adultPrice ?? null,
+      adultPrice: (row as ActivityDurationOption).adultPrice ?? (row as ActivityDurationOption).adult_price ?? null,
+      child_price: (row as ActivityDurationOption).child_price ?? (row as ActivityDurationOption).childPrice ?? null,
+      childPrice: (row as ActivityDurationOption).childPrice ?? (row as ActivityDurationOption).child_price ?? null,
+      label: (row as ActivityDurationOption).label ?? null,
+    });
+  }
+  return out.sort((a, b) => a.minutes - b.minutes);
+}
+
+export function formatDurationLabel(
+  minutes: number,
+  locale: Locale,
+  customLabel?: string | null,
+): string {
+  const custom = String(customLabel ?? "").trim();
+  if (custom) return custom;
+  const ar = locale === "ar";
+  if (minutes === 15) return ar ? "ربع ساعة" : "15 min";
+  if (minutes === 30) return ar ? "نصف ساعة" : "30 min";
+  if (minutes === 45) return ar ? "45 دقيقة" : "45 min";
+  if (minutes % 60 === 0) {
+    const hours = minutes / 60;
+    if (ar) return hours === 1 ? "ساعة" : `${hours} ساعات`;
+    return hours === 1 ? "1 hour" : `${hours} hours`;
+  }
+  return ar ? `${minutes} دقيقة` : `${minutes} min`;
+}
+
+export function durationOptionUnitPrices(option: ActivityDurationOption): {
+  adult: number;
+  child: number;
+} {
+  const adult = parsePriceAmount(
+    String(option.adult_price ?? option.adultPrice ?? ""),
+  );
+  let child = parsePriceAmount(String(option.child_price ?? option.childPrice ?? ""));
+  if (child <= 0 && adult > 0) child = Math.round(adult * 0.5 * 100) / 100;
+  return { adult, child };
+}
 
 /** 0 = Sunday … 6 = Saturday (matches JS Date.getDay()). */
 export function activityRecurringWeekdays(activity: Activity): number[] {

@@ -5,6 +5,15 @@ export type ActivityWeekdayPrices = Record<
   { adult?: string; child?: string; adult_price?: string; child_price?: string }
 >;
 
+export interface ActivityDurationOption {
+  minutes: number;
+  adult_price?: string | null;
+  adultPrice?: string | null;
+  child_price?: string | null;
+  childPrice?: string | null;
+  label?: string | null;
+}
+
 export interface ActivityBookingSlot {
   time: string;
   capacity?: number | null;
@@ -14,13 +23,19 @@ export interface ActivityBookingSlot {
   childPrice?: string;
   adultPriceAmount?: number;
   childPriceAmount?: number;
+  availableDurations?: number[];
+  blockedDurations?: number[];
 }
 
 export interface ActivitySchedulePayload {
   scheduleMode?: "explicit" | "generated";
   schedule_mode?: "explicit" | "generated";
+  bookingMode?: "fixed" | "flexible";
+  booking_mode?: "fixed" | "flexible";
   durationMinutes?: number | null;
   duration_minutes?: number | null;
+  durationOptions?: ActivityDurationOption[] | null;
+  duration_options?: ActivityDurationOption[] | null;
   bufferMinutes?: number | null;
   buffer_minutes?: number | null;
   dayWindowStart?: string | null;
@@ -117,8 +132,12 @@ export interface Activity {
   isFull?: boolean;
   schedule_mode?: "explicit" | "generated";
   scheduleMode?: "explicit" | "generated";
+  booking_mode?: "fixed" | "flexible";
+  bookingMode?: "fixed" | "flexible";
   duration_minutes?: number | null;
   durationMinutes?: number | null;
+  duration_options?: ActivityDurationOption[] | null;
+  durationOptions?: ActivityDurationOption[] | null;
   buffer_minutes?: number | null;
   bufferMinutes?: number | null;
   day_window_start?: string | null;
@@ -213,6 +232,7 @@ export interface InquiryPayload {
   booking_date?: string;
   booking_end_date?: string;
   booking_time?: string;
+  duration_minutes?: number;
   is_gift?: boolean;
   gift_recipient_name?: string;
   gift_recipient_phone?: string;

@@ -21,6 +21,10 @@ export function bookingLabels(locale: Locale) {
     organizerTab: ar ? "المنظم" : "Organizer",
     faq: ar ? "الأسئلة الشائعة" : "FAQ",
     selectTime: ar ? "اختر الوقت" : "Select time",
+    selectDuration: ar ? "اختر المدة" : "Select duration",
+    noTimesForDuration: ar
+      ? "لا توجد أوقات متاحة لهذه المدة في هذا اليوم"
+      : "No start times available for this duration today",
     morningShift: ar ? "الفترة الصباحية" : "Morning shift",
     afternoonShift: ar ? "فترة بعد الظهر" : "Afternoon shift",
     eveningShift: ar ? "الفترة المسائية" : "Evening shift",
