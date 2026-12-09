@@ -280,10 +280,16 @@ export function ActivityCard({
           ) : null}
 
           <Link href={path}>
-            <h3 className="line-clamp-1 text-sm font-bold leading-snug text-white transition group-hover:text-purple-200 sm:text-base">
+            <h3 className="line-clamp-2 text-sm font-bold leading-snug text-white transition group-hover:text-purple-200 sm:text-base">
               {activity.title}
             </h3>
           </Link>
+
+          {activity.description?.trim() ? (
+            <p className="line-clamp-2 text-xs leading-relaxed text-slate-300/90">
+              {activity.description.trim()}
+            </p>
+          ) : null}
 
           <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
             {activity.location ? (
@@ -319,11 +325,11 @@ export function ActivityCard({
           ) : null}
 
           {onBook ? (
-            <button type="button" onClick={onBook} className={cn(bookButtonClass, "mt-1")}>
+            <button type="button" onClick={onBook} className={cn(bookButtonClass, "mt-auto pt-1")}>
               {bookCta}
             </button>
           ) : (
-            <Link href={ctaPath} className={cn(bookButtonClass, "mt-1")}>
+            <Link href={ctaPath} className={cn(bookButtonClass, "mt-auto pt-1")}>
               {bookCta}
             </Link>
           )}

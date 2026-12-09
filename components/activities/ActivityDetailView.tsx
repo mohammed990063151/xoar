@@ -13,6 +13,7 @@ import { AddToCalendarButton } from "@/components/features/AddToCalendarButton";
 import { GroupBookingPanel } from "@/components/features/GroupBookingPanel";
 import { WaitlistPanel } from "@/components/features/WaitlistPanel";
 import { usePlatformFeatures } from "@/hooks/usePlatformFeatures";
+import { activitiesApi } from "@/services/api";
 import type { PlatformFeature } from "@/services/featureService";
 import { ActivityLocationMap } from "@/components/activities/ActivityLocationMap";
 import { ActivityProductHighlights } from "@/components/activities/ActivityProductHighlights";
@@ -78,6 +79,11 @@ export function ActivityDetailView({
     "";
   const offerPeriodActive = Boolean(activity.offerPeriodActive);
   const countdownLive = isEnabled("countdown") && Boolean(activity.countdown?.show);
+
+  useEffect(() => {
+    if (!activity.slug) return;
+    activitiesApi.recordView(locale, activity.slug).catch(() => {});
+  }, [locale, activity.slug]);
 
   const latitude = activity.latitude ?? (activity as Activity & { lat?: number }).lat;
   const longitude = activity.longitude ?? (activity as Activity & { lng?: number }).lng;

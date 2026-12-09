@@ -83,6 +83,12 @@ export const activitiesApi = {
 
   get: (locale: string, slug: string) =>
     api<ApiResponse<Activity>>(`/api/activities/${locale}/${slug}`),
+
+  recordView: (locale: string, slug: string) =>
+    api<ApiResponse<{ viewsCount: number }>>(
+      `/api/activities/${locale}/${encodeURIComponent(slug)}/view`,
+      { method: "POST" },
+    ),
 };
 
 export async function serverFetch<T>(
