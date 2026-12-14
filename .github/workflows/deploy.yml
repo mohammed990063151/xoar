@@ -103,6 +103,21 @@ jobs:
           printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" | tr -d '\r' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
 
+          # Reuse ONE TCP connection for every ssh/rsync call in this job.
+          # The host firewall rate-limits new SSH connections; opening ~15 in a
+          # few minutes caused "Connection timed out" mid-deploy.
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            ControlMaster auto
+            ControlPath ~/.ssh/cm-%C
+            ControlPersist 30m
+            ConnectTimeout 30
+            ConnectionAttempts 4
+            ServerAliveInterval 30
+            ServerAliveCountMax 10
+          EOF
+          chmod 600 ~/.ssh/config
+
           if ! grep -q "BEGIN.*PRIVATE KEY" ~/.ssh/id_ed25519; then
             echo "::error::SSH_PRIVATE_KEY is not a valid private key (expected PEM/OpenSSH format)"
             exit 1
