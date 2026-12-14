@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { useUnoptimizedImage } from "@/lib/image-url";

@@ -84,7 +84,8 @@ export async function pageMetadata(
   locale: Locale,
   path: string,
   vars?: Record<string, string>,
-  fallback?: { title: string; description: string },
+  /** Used when the dashboard has no SEO entry; a missing description falls back to the site one. */
+  fallback?: { title: string; description?: string },
 ) {
   const { buildPageMetadata, fallbackSeo } = await import("@/lib/seo");
 
@@ -93,17 +94,17 @@ export async function pageMetadata(
     return buildPageMetadata(seo, locale, path);
   }
 
+  const siteDescription =
+    locale === "ar" ? "تنظيم فعاليات ومؤتمرات في السعودية" : "Events and conferences in Saudi Arabia";
+
   if (fallback) {
-    return fallbackSeo(locale, fallback.title, fallback.description, path);
+    return fallbackSeo(locale, fallback.title, fallback.description?.trim() || siteDescription, path);
   }
 
   return buildPageMetadata(
     {
       meta_title: locale === "ar" ? "اكزورا" : "Xora",
-      meta_description:
-        locale === "ar"
-          ? "تنظيم فعاليات ومؤتمرات في السعودية"
-          : "Events and conferences in Saudi Arabia",
+      meta_description: siteDescription,
     },
     locale,
     path,

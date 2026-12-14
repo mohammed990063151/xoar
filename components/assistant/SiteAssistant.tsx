@@ -240,7 +240,7 @@ export function SiteAssistant({ locale }: SiteAssistantProps): ReactElement {
                       onClick={() => setOpen(false)}
                     >
                       {image.startsWith("/storage/") || image.startsWith("https://") ? (
-                        <img src={image} alt="" />
+                        <img src={image} alt="" loading="lazy" decoding="async" />
                       ) : (
                         <span className="site-assistant__card-fallback" aria-hidden />
                       )}

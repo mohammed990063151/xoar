@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { cn } from "@/lib/cn";
 
 export function paymentMethodLabel(id: string | undefined, ar: boolean): string {
@@ -87,6 +87,7 @@ export function GeideaWordmark({
         height={40}
         className={cn("h-5 w-auto", imageClassName)}
         unoptimized
+        showLoader={false}
       />
     </span>
   );
@@ -122,6 +123,7 @@ export function PaymentBrandMark({
         height={logo.height}
         className="h-full max-h-full w-auto object-contain"
         unoptimized
+        showLoader={false}
       />
     </span>
   );

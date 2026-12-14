@@ -20,14 +20,6 @@ export async function generateMetadata({
   return pageMetadata("home", loc, `/${loc}`);
 }
 
-const HomeAmbientMotion = dynamic(
-  () =>
-    import("@/components/home/HomeAmbientMotion").then((m) => ({
-      default: m.HomeAmbientMotion,
-    })),
-  { loading: () => null },
-);
-
 const HomePromoBanner = dynamic(
   () =>
     import("@/components/home/HomePromoBanner").then((m) => ({
@@ -40,14 +32,6 @@ const HeroImageGallery = dynamic(
   () =>
     import("@/components/home/HeroImageGallery").then((m) => ({
       default: m.HeroImageGallery,
-    })),
-  { loading: () => null },
-);
-
-const WorksShowcase = dynamic(
-  () =>
-    import("@/components/home/WorksShowcase").then((m) => ({
-      default: m.WorksShowcase,
     })),
   { loading: () => null },
 );
@@ -91,27 +75,21 @@ export default async function HomePage({
   ]);
 
   return (
-    <div className="relative overflow-x-hidden">
-      <HomeAmbientMotion locale={locale} />
-      <HeroSection locale={locale} hero={home.hero} />
+    <div className="home-page relative overflow-x-hidden">
+      {/* Order: what we offer → current offers → book → proof → talk to us. */}
+      <HeroSection locale={locale} hero={home.hero} showcase={home.heroShowcase} />
       <HomePromoBanner locale={locale} slides={home.promoSlides} />
-      <HeroImageGallery
-        locale={locale}
-        images={home.galleryImages}
-        copy={home.heroGallery}
-      />
       <EntertainmentActivitiesSection
         locale={locale}
         section={home.entertainmentActivitiesSection}
         activities={home.entertainmentActivities}
       />
-      <WorksShowcase
+      <HeroImageGallery
         locale={locale}
-        section={home.worksSection}
-        works={home.works}
-        viewDetailsLabel={dict.eventsSection.viewDetails}
-        viewAllWorksLabel={locale === "ar" ? "عرض كل الأعمال" : "View all works"}
+        images={home.galleryImages}
+        copy={home.heroGallery}
       />
+      <Achievements data={home.achievements} />
       <PartnersMarquee
         locale={locale}
         section={home.partnersSection}
@@ -124,8 +102,9 @@ export default async function HomePage({
         subtitle={home.homeContact.subtitle}
         formCopy={site.pages?.contact ?? dict.pages.contact}
         whatsapp={site.settings?.whatsapp}
+        phone={site.settings?.phone?.trim() || dict.footer.phone}
+        email={site.settings?.email?.trim() || dict.footer.email}
       />
-      <Achievements data={home.achievements} />
     </div>
   );
 }

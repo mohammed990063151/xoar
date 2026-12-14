@@ -40,7 +40,7 @@ export function InquiryFab({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={whatsappAria}
-        className="inquiry-fab-wa relative z-10 flex h-[var(--fab-size)] w-[var(--fab-size)] items-center justify-center rounded-full bg-[#25D366] text-white"
+        className="inquiry-fab-wa relative z-10 flex h-[var(--fab-size)] w-[var(--fab-size)] items-center justify-center rounded-full bg-brand-teal text-navy"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 380, damping: 26 }}

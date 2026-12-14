@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import QRCode from "react-qr-code";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n";
@@ -125,7 +125,7 @@ export function BookingInvoiceCard({
         )}
         <div className="booking-invoice-hero-overlay relative bg-gradient-to-b from-[#1A1B4B]/10 via-[#1A1B4B]/70 to-[#1A1B4B]/98 p-4 sm:min-h-[9rem] sm:p-5">
           <div className="flex items-end justify-between gap-3">
-            <Image src="/logo-xora.png" alt="Xora" width={92} height={30} className="h-7 w-auto" />
+            <Image src="/logo-xora.png" alt="Xora" width={92} height={30} className="h-7 w-auto" showLoader={false} />
             <div className="max-w-[62%] text-end">
               <h3 className="booking-invoice-title text-sm font-bold leading-snug sm:text-base">{activityTitle}</h3>
               <p className="booking-invoice-subtitle mt-1 text-[10px] text-white/65">

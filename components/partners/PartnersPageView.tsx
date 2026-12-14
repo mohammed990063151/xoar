@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { isStorageImage } from "@/lib/image-url";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n";
 import type { PartnerItem, PartnersPageContent } from "@/lib/site-page";
@@ -59,7 +58,7 @@ function PartnerLogoCard({
             fill
             sizes={featured ? "224px" : "160px"}
             className="object-contain object-center transition duration-500 group-hover:scale-110"
-            unoptimized={isStorageImage(partner.logo)}
+            unoptimized={false}
           />
         ) : (
           <span className="flex h-full items-center justify-center text-sm font-bold text-slate-300">{partner.name}</span>

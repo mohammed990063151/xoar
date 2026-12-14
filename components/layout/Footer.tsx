@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { BrandCross } from "@/components/brand/BrandCross";
 import { SiteLogo } from "@/components/brand/SiteLogo";
 import { MailIcon, PhoneIcon, WhatsAppIcon } from "@/components/ui/ContactChannelIcons";
-import { getFooterSocialLinks, icons, SocialIconLink } from "@/components/ui/SocialIconLink";
+import { getFooterSocialLinks, icons } from "@/components/ui/SocialIconLink";
 import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/dictionary";
@@ -51,49 +52,38 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
-function SectionTitle({
-  children,
-  ar,
-}: {
-  readonly children: React.ReactNode;
-  readonly ar: boolean;
-}): React.ReactElement {
+function SectionTitle({ children }: { readonly children: React.ReactNode }): React.ReactElement {
   return (
-    <h3 className="flex items-center gap-3">
-      <span
-        className={cn(
-          "h-px w-8 shrink-0 bg-gradient-to-r from-violet-500/70 to-transparent",
-          ar && "bg-gradient-to-l",
-        )}
-        aria-hidden
-      />
-      <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-violet-200/90">
-        {children}
-      </span>
+    <h3 className="flex items-center gap-2.5 text-sm font-bold text-teal-ink">
+      <BrandCross className="h-3.5 w-3.5 shrink-0" />
+      {children}
     </h3>
   );
 }
+
+/* Social tiles share one quiet style; hover brings in the brand turquoise. */
+const SOCIAL_TILE =
+  "group flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] py-3 text-slate-300 transition-colors duration-300";
+const SOCIAL_TILE_HOVER = "hover:border-brand-teal/60 hover:bg-brand-teal/10 hover:text-teal-ink";
+const SOCIAL_SHORT: Record<string, string> = { instagram: "IG", x: "X", facebook: "FB", snapchat: "SC" };
 
 function ContactCard({
   href,
   label,
   value,
   icon,
-  accent,
 }: {
   readonly href: string;
   readonly label: string;
   readonly value: string;
   readonly icon: React.ReactNode;
-  readonly accent: string;
 }): React.ReactElement {
   return (
     <a
       href={href}
       className={cn(
         "group flex min-h-[4.5rem] items-center gap-3 rounded-2xl border border-white/8 bg-slate-950/50 px-4 py-3 transition",
-        "hover:border-white/15 hover:bg-slate-900/70",
-        accent,
+        "hover:border-brand-teal/40",
       )}
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black/35">
@@ -105,7 +95,7 @@ function ContactCard({
         </span>
         <span
           dir="ltr"
-          className="mt-1 block truncate text-sm font-medium text-slate-100 group-hover:text-white"
+          className="mt-1 block truncate text-sm font-medium text-slate-100 transition-colors group-hover:text-teal-ink"
           style={{ unicodeBidi: "plaintext" }}
         >
           {value}
@@ -134,14 +124,6 @@ export function Footer({
 
   return (
     <footer className="relative mt-20 border-t border-white/8 bg-[#020617]">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/45 to-transparent"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_70%_80%_at_50%_0%,rgba(99,102,241,0.12),transparent)]"
-        aria-hidden
-      />
 
       <div className={cn(siteContainer, "relative py-12 sm:py-16")}>
         <motion.div
@@ -160,7 +142,7 @@ export function Footer({
               <Link
                 href={localizedPath(locale, "/")}
                 scroll={false}
-                className="inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500/80"
+                className="inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal"
                 aria-label={companyName}
               >
                 <SiteLogo
@@ -173,12 +155,12 @@ export function Footer({
                 {footer.about}
               </p>
               {tagline ? (
-                <p className="mt-3 text-xs font-medium text-violet-300/80">{tagline}</p>
+                <p className="mt-3 text-xs font-semibold text-teal-ink">{tagline}</p>
               ) : null}
               <Link
                 href={localizedPath(locale, "/contact")}
                 scroll={false}
-                className="mt-6 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-5 py-2.5 text-xs font-semibold text-violet-100 transition hover:border-violet-300/50 hover:bg-violet-500/20 hover:text-white"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-purple px-5 py-2.5 text-xs font-bold text-snow transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal"
               >
                 {nav.contact}
               </Link>
@@ -189,14 +171,14 @@ export function Footer({
               variants={fadeUp}
               className="border-b border-white/8 px-6 py-8 sm:px-8 lg:col-span-3 lg:border-b-0 lg:border-e lg:py-10"
             >
-              <SectionTitle ar={ar}>{footer.quickLinks}</SectionTitle>
+              <SectionTitle>{footer.quickLinks}</SectionTitle>
               <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
                 {navLinks.map(({ href, key }) => (
                   <li key={href}>
                     <Link
                       href={localizedPath(locale, href)}
                       scroll={false}
-                      className="text-slate-400 transition hover:text-cyan-300"
+                      className="text-slate-400 transition hover:text-teal-ink"
                     >
                       {footerNavLabel(locale, key, nav)}
                     </Link>
@@ -207,23 +189,21 @@ export function Footer({
 
             {/* Contact + social */}
             <motion.div variants={fadeUp} className="px-6 py-8 sm:px-8 lg:col-span-5 lg:py-10">
-              <SectionTitle ar={ar}>{footer.contactTitle}</SectionTitle>
+              <SectionTitle>{footer.contactTitle}</SectionTitle>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <ContactCard
                   href={`mailto:${email}`}
                   label={ar ? "البريد الإلكتروني" : "Email"}
                   value={email}
-                  accent="hover:border-cyan-500/25 hover:bg-cyan-500/5"
-                  icon={<MailIcon className="h-[18px] w-[18px] text-cyan-300" />}
+                  icon={<MailIcon className="h-[18px] w-[18px] text-teal-ink" />}
                 />
                 {phoneDisplay ? (
                   <ContactCard
                     href={phoneHref ?? "#"}
                     label={ar ? "الجوال" : "Phone"}
                     value={phoneDisplay}
-                    accent="hover:border-violet-500/25 hover:bg-violet-500/5"
-                    icon={<PhoneIcon className="h-[18px] w-[18px] text-violet-300" />}
+                    icon={<PhoneIcon className="h-[18px] w-[18px] text-teal-ink" />}
                   />
                 ) : null}
               </div>
@@ -240,7 +220,7 @@ export function Footer({
                     rel="noopener noreferrer"
                     aria-label={footer.whatsapp ?? (ar ? "واتساب" : "WhatsApp")}
                     title={footer.whatsapp ?? (ar ? "واتساب" : "WhatsApp")}
-                    className="group flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 py-3 text-emerald-300 transition-all duration-300 hover:border-emerald-400/60 hover:bg-emerald-500/25 hover:text-white hover:shadow-[0_0_20px_rgba(16,185,129,0.3)]"
+                    className={cn(SOCIAL_TILE, SOCIAL_TILE_HOVER)}
                     whileHover={{ y: -3, scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                   >
@@ -249,59 +229,14 @@ export function Footer({
                   </motion.a>
 
                   {socialLinks.map(({ key, href, label, active }) => {
-                    const colorMap: Record<string, { border: string; bg: string; text: string; hover: string; glow: string; short: string }> = {
-                      instagram: {
-                        border: "border-pink-500/30",
-                        bg: "bg-gradient-to-br from-purple-600/15 via-pink-500/15 to-orange-400/10",
-                        text: "text-pink-300",
-                        hover: "hover:border-pink-400/60 hover:from-purple-600/30 hover:via-pink-500/30 hover:to-orange-400/20 hover:text-white",
-                        glow: "hover:shadow-[0_0_20px_rgba(236,72,153,0.35)]",
-                        short: "IG",
-                      },
-                      x: {
-                        border: "border-slate-400/25",
-                        bg: "bg-slate-800/40",
-                        text: "text-slate-200",
-                        hover: "hover:border-white/50 hover:bg-slate-700/70 hover:text-white",
-                        glow: "hover:shadow-[0_0_20px_rgba(148,163,184,0.25)]",
-                        short: "X",
-                      },
-                      facebook: {
-                        border: "border-blue-500/30",
-                        bg: "bg-blue-600/10",
-                        text: "text-blue-300",
-                        hover: "hover:border-blue-400/60 hover:bg-blue-600/25 hover:text-white",
-                        glow: "hover:shadow-[0_0_20px_rgba(59,130,246,0.35)]",
-                        short: "FB",
-                      },
-                      snapchat: {
-                        border: "border-yellow-400/30",
-                        bg: "bg-yellow-500/10",
-                        text: "text-yellow-300",
-                        hover: "hover:border-yellow-300/60 hover:bg-yellow-500/25 hover:text-yellow-50",
-                        glow: "hover:shadow-[0_0_20px_rgba(250,204,21,0.35)]",
-                        short: "SC",
-                      },
-                    };
-                    const c = colorMap[key] ?? {
-                      border: "border-white/15", bg: "bg-white/5", text: "text-slate-300",
-                      hover: "hover:border-violet-400/50 hover:bg-violet-500/15 hover:text-white",
-                      glow: "", short: key.slice(0, 2).toUpperCase(),
-                    };
+                    const short = SOCIAL_SHORT[key] ?? key.slice(0, 2).toUpperCase();
                     const Icon = icons[key];
 
                     if (!active || !href) {
                       return (
-                        <div
-                          key={key}
-                          className={cn(
-                            "flex flex-col items-center justify-center gap-1.5 rounded-2xl border py-3 opacity-30 cursor-default",
-                            c.border, c.bg, c.text,
-                          )}
-                          title={label}
-                        >
+                        <div key={key} className={cn(SOCIAL_TILE, "cursor-default opacity-30")} title={label}>
                           <Icon className="h-6 w-6" />
-                          <span className="text-[9px] font-semibold uppercase tracking-wide">{c.short}</span>
+                          <span className="text-[9px] font-semibold uppercase tracking-wide">{short}</span>
                         </div>
                       );
                     }
@@ -314,15 +249,12 @@ export function Footer({
                         rel="noopener noreferrer"
                         aria-label={label}
                         title={label}
-                        className={cn(
-                          "group flex flex-col items-center justify-center gap-1.5 rounded-2xl border py-3 transition-all duration-300",
-                          c.border, c.bg, c.text, c.hover, c.glow,
-                        )}
+                        className={cn(SOCIAL_TILE, SOCIAL_TILE_HOVER)}
                         whileHover={{ y: -3, scale: 1.03 }}
                         whileTap={{ scale: 0.97 }}
                       >
                         <Icon className="h-6 w-6" />
-                        <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70 group-hover:opacity-100">{c.short}</span>
+                        <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70 group-hover:opacity-100">{short}</span>
                       </motion.a>
                     );
                   })}
@@ -340,21 +272,21 @@ export function Footer({
             <Link
               href={localizedPath(locale, "/privacy-policy")}
               scroll={false}
-              className="transition hover:text-cyan-300"
+              className="transition hover:text-teal-ink"
             >
               {footer.privacy}
             </Link>
             <Link
               href={localizedPath(locale, "/terms")}
               scroll={false}
-              className="transition hover:text-cyan-300"
+              className="transition hover:text-teal-ink"
             >
               {footer.terms}
             </Link>
             <Link
               href={localizedPath(locale, "/data-deletion")}
               scroll={false}
-              className="transition hover:text-cyan-300"
+              className="transition hover:text-teal-ink"
             >
               {footer.dataDeletion}
             </Link>

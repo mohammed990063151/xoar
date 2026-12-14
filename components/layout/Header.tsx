@@ -97,7 +97,7 @@ function NavTextLink({
       {children}
       <span
         className={cn(
-          "absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 transition-opacity",
+          "absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-brand-purple transition-opacity",
           active ? "opacity-100" : "opacity-0 hover:opacity-60",
         )}
         aria-hidden
@@ -159,7 +159,7 @@ export function Header({
         >
           <Link
             href={localizedPath(locale, "/")}
-            className="min-w-0 shrink-0 justify-self-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500/80"
+            className="min-w-0 shrink-0 justify-self-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal"
             aria-label={settings?.companyName?.trim() || "xora"}
           >
             <SiteLogo
@@ -196,7 +196,7 @@ export function Header({
             />
             <Link
               href={switchHref}
-              className="inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-white/15 px-2.5 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] transition hover:border-purple-400/40 hover:text-[color:var(--text)] sm:px-3 sm:text-xs"
+              className="inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-white/15 px-2.5 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] transition hover:border-brand-purple/50 hover:text-[color:var(--text)] sm:px-3 sm:text-xs"
               prefetch={prefetchRoutes}
             >
               {locale === "ar" ? "EN" : "عربي"}
@@ -273,7 +273,7 @@ export function Header({
                       className={cn(
                         "mobile-nav-link flex w-full items-center justify-center rounded-xl px-4 py-3.5 text-center text-base font-semibold transition",
                         active
-                          ? "mobile-nav-link--active bg-purple-600 text-white ring-1 ring-purple-400/50"
+                          ? "mobile-nav-link--active bg-brand-purple text-white"
                           : "text-slate-100 hover:bg-white/8",
                       )}
                     >

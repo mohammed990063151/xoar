@@ -1,10 +1,10 @@
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import Link from "next/link";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import type { AboutPageContent } from "@/lib/site-page";
 import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n";
-import { isStorageImage, useUnoptimizedImage } from "@/lib/image-url";
+import { useUnoptimizedImage } from "@/lib/image-url";
 import { cn } from "@/lib/cn";
 import {
   pageBottom,
@@ -96,7 +96,7 @@ function AboutImage({
       fill
       className={cn("object-cover", className)}
       sizes={sizes ?? "(max-width: 1024px) 100vw, 50vw"}
-      unoptimized={useUnoptimizedImage(src) || isStorageImage(src)}
+      unoptimized={useUnoptimizedImage(src)}
     />
   );
 }

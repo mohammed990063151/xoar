@@ -36,7 +36,7 @@ export function EventRequestLink({
         <Link
           href={href}
           className={cn(
-            "group inline-flex w-full items-center justify-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-6 py-3 text-sm font-semibold text-emerald-50 transition hover:border-emerald-400/50 hover:bg-emerald-500/20 sm:w-auto sm:px-7 sm:py-3.5",
+            "group inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition hover:border-violet-300/50 hover:bg-white/10 sm:w-auto sm:px-7 sm:py-3.5",
             className,
           )}
         >

@@ -1,4 +1,4 @@
-/** Same-origin `/storage/...` (Next rewrites to Laravel), never hard-coded API host. */
+/** Same-origin `/storage/...` (Next serves or proxies Laravel files), never hard-coded API host. */
 export function normalizeStorageImageUrl(url: string): string {
   if (!url) return url;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { SlideInEdge } from "@/components/motion/SlideInEdge";

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { XoraLogo } from "@/components/brand/XoraLogo";
 import { cn } from "@/lib/cn";
-import { isStorageImage, normalizeStorageImageUrl, useUnoptimizedImage } from "@/lib/image-url";
+import { normalizeStorageImageUrl, useUnoptimizedImage } from "@/lib/image-url";
 
 interface SiteLogoProps {
   readonly logoUrl?: string;
@@ -55,8 +55,9 @@ export function SiteLogo({
         height={120}
         className="h-full w-auto max-w-full object-contain object-left"
         sizes="(max-width: 640px) 140px, 200px"
-        unoptimized={useUnoptimizedImage(src) || isStorageImage(src)}
+        unoptimized={useUnoptimizedImage(src)}
         priority={size === "md" || size === "lg"}
+        showLoader={false}
       />
     </span>
   );

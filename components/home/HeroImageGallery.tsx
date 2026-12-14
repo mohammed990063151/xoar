@@ -1,12 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { SlideInEdge } from "@/components/motion/SlideInEdge";
-import { AccordionImageGallery } from "@/components/ui/AccordionImageGallery";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { HomeSectionHeader, homeFocusRing } from "@/components/home/HomeSectionHeader";
+import { revealDelay, useHomeReveal } from "@/components/home/useHomeReveal";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { normalizeStorageImageUrl } from "@/lib/image-url";
 import type { Locale } from "@/lib/i18n";
-import { homeSection, homeSectionTitle, siteContainer } from "@/lib/layout";
+import { cn } from "@/lib/cn";
+import { homeSection, siteContainer } from "@/lib/layout";
 
 export interface HeroGalleryCopy {
   readonly eyebrow: string;
@@ -20,158 +21,186 @@ interface HeroImageGalleryProps {
   readonly copy: HeroGalleryCopy;
 }
 
+const MAX_TILES = 7;
+const TITLE_ID = "home-gallery-title";
+
 export function HeroImageGallery({
   locale,
   images,
   copy,
 }: HeroImageGalleryProps): React.ReactElement | null {
-  const reduceMotion = useReducedMotion();
-  const normalized = useMemo(
+  const ar = locale === "ar";
+  const photos = useMemo(
     () => images.map((src) => normalizeStorageImageUrl(src)).filter(Boolean),
     [images],
   );
+  const count = photos.length;
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const revealRef = useHomeReveal<HTMLElement>();
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const count = normalized.length;
-  const activeSrc = normalized[activeIndex] ?? "";
-
-  const goTo = useCallback(
-    (index: number) => {
-      if (count === 0) return;
-      setActiveIndex(((index % count) + count) % count);
+  const go = useCallback(
+    (delta: number) => {
+      setOpenIndex((i) => (i === null || count === 0 ? i : (i + delta + count) % count));
     },
     [count],
   );
 
-  const goNext = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
-  const goPrev = useCallback(() => goTo(activeIndex - 1), [activeIndex, goTo]);
+  const close = useCallback(() => {
+    setOpenIndex(null);
+    openerRef.current?.focus();
+  }, []);
+
+  const isOpen = openIndex !== null;
 
   useEffect(() => {
-    if (!lightboxOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLightboxOpen(false);
-      if (event.key === "ArrowRight") goNext();
-      if (event.key === "ArrowLeft") goPrev();
+    if (!isOpen) return;
+    closeRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") close();
+      // Arrow keys follow reading direction: in Arabic, left means "next".
+      if (event.key === "ArrowLeft") go(ar ? 1 : -1);
+      if (event.key === "ArrowRight") go(ar ? -1 : 1);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxOpen, goNext, goPrev]);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen, ar, go, close]);
 
   if (count === 0) return null;
 
+  const tiles = photos.slice(0, MAX_TILES);
+  const hiddenCount = count - tiles.length;
   const labels = {
-    expand: locale === "ar" ? "تكبير الصورة" : "Enlarge image",
-    close: locale === "ar" ? "إغلاق" : "Close",
-    prev: locale === "ar" ? "السابقة" : "Previous",
-    next: locale === "ar" ? "التالية" : "Next",
+    open: (n: number) => (ar ? `عرض الصورة ${n} من ${count}` : `View photo ${n} of ${count}`),
+    more: ar ? `عرض ${hiddenCount} صور أخرى` : `View ${hiddenCount} more photos`,
+    close: ar ? "إغلاق" : "Close",
+    prev: ar ? "الصورة السابقة" : "Previous photo",
+    next: ar ? "الصورة التالية" : "Next photo",
+    dialog: copy.title || (ar ? "معرض الصور" : "Photo gallery"),
+  };
+
+  const openAt = (index: number, opener: HTMLElement): void => {
+    openerRef.current = opener;
+    setOpenIndex(index);
   };
 
   return (
-    <section className={homeSection} aria-label={copy.title}>
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(59,130,246,0.1),transparent_55%),radial-gradient(ellipse_60%_40%_at_80%_100%,rgba(168,85,247,0.08),transparent)]"
-        aria-hidden
-      />
-
+    <section ref={revealRef} data-reveal data-home-section="gallery" aria-labelledby={TITLE_ID} className={homeSection}>
       <div className={siteContainer}>
-        <SlideInEdge from={locale === "ar" ? "end" : "start"} className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-400/90">
-            {copy.eyebrow}
-          </p>
-          <h2 className={`mt-3 ${homeSectionTitle}`}>
-            {copy.title}
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-slate-400">{copy.subtitle}</p>
-        </SlideInEdge>
+        <HomeSectionHeader
+          titleId={TITLE_ID}
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          subtitle={copy.subtitle}
+        />
 
-        <SlideInEdge from="bottom" delay={0.1} className="relative mx-auto mt-8 max-w-5xl sm:mt-14">
-          <div className="gradient-border shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
-            <div className="inner overflow-hidden p-1.5 sm:p-3">
-              <AccordionImageGallery
-                images={normalized}
-                locale={locale}
-                title={copy.title}
-                activeIndex={activeIndex}
-                onActiveChange={setActiveIndex}
-                variant="dark"
-                showCaption={false}
-                autoplay={count > 1}
-              />
-            </div>
-          </div>
-
-          <div className="mt-4 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(true)}
-              className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-slate-300 transition hover:border-cyan-400/40 hover:text-white"
-            >
-              {labels.expand}
-            </button>
-          </div>
-        </SlideInEdge>
+        <ul
+          role="list"
+          className="mt-8 grid auto-rows-[9rem] grid-cols-2 gap-2 sm:mt-10 sm:auto-rows-[11rem] sm:gap-3 lg:auto-rows-[13rem] lg:grid-cols-4"
+        >
+          {tiles.map((src, index) => {
+            const isMoreTile = index === tiles.length - 1 && hiddenCount > 0;
+            return (
+              <li
+                key={`${src}-${index}`}
+                className={cn("reveal min-w-0", index === 0 && "col-span-2 row-span-2")}
+                style={revealDelay(index + 1)}
+              >
+                <button
+                  type="button"
+                  onClick={(event) => openAt(index, event.currentTarget)}
+                  aria-label={isMoreTile ? labels.more : labels.open(index + 1)}
+                  className={cn(
+                    "group relative block h-full w-full overflow-hidden rounded-2xl bg-white/[0.04]",
+                    index === 0 && "rounded-se-[4rem]",
+                    homeFocusRing,
+                  )}
+                >
+                  <MediaImage
+                    src={src}
+                    alt=""
+                    fill
+                    sizes={index === 0 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+                    showLoader={false}
+                    className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+                  />
+                  {isMoreTile ? (
+                    <span className="on-media absolute inset-0 flex items-center justify-center bg-brand-purple/80 text-2xl font-extrabold text-snow">
+                      +{hiddenCount}
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      <AnimatePresence>
-        {lightboxOpen && activeSrc ? (
-          <motion.div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020617]/94 p-4 backdrop-blur-xl"
-            role="dialog"
-            aria-modal="true"
-            aria-label={labels.expand}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightboxOpen(false)}
+      {openIndex !== null ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={labels.dialog}
+          className="on-media fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 sm:p-10"
+          onClick={close}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photos[openIndex]}
+            alt=""
+            className="max-h-[82vh] max-w-full rounded-2xl object-contain"
+            onClick={(event) => event.stopPropagation()}
+          />
+
+          <div
+            className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 p-5"
+            onClick={(event) => event.stopPropagation()}
           >
-            <button
-              type="button"
-              className="absolute end-4 top-4 z-[101] flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-2xl text-white transition hover:bg-white/20"
-              onClick={() => setLightboxOpen(false)}
-              aria-label={labels.close}
-            >
-              ×
-            </button>
             {count > 1 ? (
-              <>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    goPrev();
-                  }}
-                  className="absolute start-3 top-1/2 z-[101] hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white sm:flex"
-                  aria-label={labels.prev}
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    goNext();
-                  }}
-                  className="absolute end-3 top-1/2 z-[101] hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white sm:flex"
-                  aria-label={labels.next}
-                >
-                  ›
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                aria-label={labels.prev}
+                className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-snow/10 text-xl text-snow hover:bg-snow/20", homeFocusRing)}
+              >
+                <span className="inline-block rtl:-scale-x-100" aria-hidden>‹</span>
+              </button>
             ) : null}
-            <motion.div
-              className="relative max-h-[88vh] w-full max-w-6xl overflow-hidden rounded-2xl border border-white/12 bg-black/30"
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.97, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeSrc} alt="" className="max-h-[88vh] w-full object-contain" />
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+            <span className="min-w-16 text-center text-sm font-bold text-snow tabular-nums" dir="ltr">
+              {openIndex + 1} / {count}
+            </span>
+            {count > 1 ? (
+              <button
+                type="button"
+                onClick={() => go(1)}
+                aria-label={labels.next}
+                className={cn("flex h-11 w-11 items-center justify-center rounded-full bg-snow/10 text-xl text-snow hover:bg-snow/20", homeFocusRing)}
+              >
+                <span className="inline-block rtl:-scale-x-100" aria-hidden>›</span>
+              </button>
+            ) : null}
+          </div>
+
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={close}
+            aria-label={labels.close}
+            className={cn(
+              "absolute end-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-brand-purple text-2xl text-snow",
+              homeFocusRing,
+            )}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

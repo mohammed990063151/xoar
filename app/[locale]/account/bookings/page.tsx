@@ -1,13 +1,13 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CustomerSpace } from "@/components/account/CustomerSpace";
 import { cn } from "@/lib/cn";
 import { customerCache } from "@/lib/customer-cache";
-import { isStorageImage, normalizeStorageImageUrl } from "@/lib/image-url";
+import { normalizeStorageImageUrl } from "@/lib/image-url";
 import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n";
 import { customerService } from "@/services/customerService";
@@ -105,7 +105,7 @@ function TicketCard({
               fill
               sizes="120px"
               className="object-cover transition duration-500 group-hover:scale-105"
-              unoptimized={isStorageImage(image)}
+              unoptimized={false}
               priority={index < 2}
             />
           ) : (

@@ -7,7 +7,7 @@ import { siteContainer } from "@/lib/layout";
 import { useDocumentTheme } from "@/hooks/useDocumentTheme";
 import type { AboutTeamSection as AboutTeamSectionData } from "@/lib/site-page";
 import type { Locale } from "@/lib/i18n";
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 
 interface AboutTeamSectionProps {
   readonly locale: Locale;

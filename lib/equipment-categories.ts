@@ -14,7 +14,7 @@ export function equipmentCategories(locale: Locale): EquipmentCategoryMeta[] {
     {
       id: "all",
       label: ar ? "الكل" : "All",
-      icon: "✦",
+      icon: "◆",
       hint: ar ? "كل المعدات المتاحة" : "Everything available",
     },
     {

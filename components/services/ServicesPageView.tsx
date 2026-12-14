@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import type { ServicesPageContent, ServiceListItem } from "@/lib/site-page";
 import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n";
-import { isStorageImage } from "@/lib/image-url";
 import { cn } from "@/lib/cn";
 import {
   pageBottom,
@@ -243,7 +242,7 @@ export function ServicesPageView({
                     className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 520px"
                     priority
-                    unoptimized={isStorageImage(content.heroImage)}
+                    unoptimized={false}
                   />
                   <div
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020617]/55 to-transparent"

@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SlideInEdge } from "@/components/motion/SlideInEdge";
 import { PackageDetailsModal } from "@/components/events/PackageDetailsModal";
@@ -34,6 +34,7 @@ interface EventConfiguratorFormProps {
   readonly locale: Locale;
   readonly audience: EventOfferingAudience;
   readonly offerings: EventOffering[];
+  readonly initialOfferingSlug?: string;
   readonly copy: Dictionary["pages"]["requestEvent"];
   readonly page: Dictionary["pages"]["individualEvents"] | Dictionary["pages"]["corporateEvents"];
   /** From admin general settings — falls back to defaults when empty. */
@@ -92,7 +93,7 @@ const toneStyles: Record<
   diamond: {
     ring: "border-cyan-300/55 bg-gradient-to-br from-cyan-300/15 to-indigo-500/10",
     glow: "shadow-[0_0_0_1px_rgba(103,232,249,0.28)]",
-    icon: "✦",
+    icon: "◆",
     chip: "text-cyan-200",
   },
   custom: {
@@ -172,6 +173,7 @@ export function EventConfiguratorForm({
   locale,
   audience,
   offerings,
+  initialOfferingSlug,
   copy,
   page,
   budgetOptions,
@@ -219,6 +221,17 @@ export function EventConfiguratorForm({
   const [error, setError] = useState("");
 
   useFormProfileAutofill({ setName, setEmail, setPhone: setPhoneSeed, setCity });
+  const appliedInitialOffering = useRef(false);
+
+  useEffect(() => {
+    if (appliedInitialOffering.current || !initialOfferingSlug) return;
+    const match = offerings.find((item) => item.slug === initialOfferingSlug);
+    if (!match) return;
+    appliedInitialOffering.current = true;
+    const matchCategory = match.category?.trim() ?? "";
+    if (matchCategory) setCategory(matchCategory);
+    setSelectedOfferingId(match.id);
+  }, [initialOfferingSlug, offerings]);
 
   // Apply saved phone once. Do not depend on phoneNational — otherwise clearing
   // the field to type a new number immediately re-seeds the old value.

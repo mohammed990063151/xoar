@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";

@@ -27,7 +27,7 @@ export function ActivityProductHighlights({
     <div className="grid gap-3 sm:grid-cols-2">
       {items.map((item, index) => {
         const iconKey = item.icon?.trim().toLowerCase() ?? "";
-        const emoji = ICON_MAP[iconKey] ?? "✦";
+        const emoji = ICON_MAP[iconKey] ?? "✓";
 
         return (
           <div

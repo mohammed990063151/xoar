@@ -22,6 +22,30 @@ export type HomeHero = Dictionary["hero"] & {
   gallery?: string[];
 };
 
+export type HeroShowcaseGroupKey = "services" | "activities" | "events";
+
+export interface HeroShowcaseItem {
+  slug: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  href: string;
+}
+
+export interface HeroShowcaseGroup {
+  key: HeroShowcaseGroupKey;
+  label: string;
+  href: string;
+  items: HeroShowcaseItem[];
+}
+
+export interface HeroShowcase {
+  enabled: boolean;
+  autoplay: boolean;
+  intervalSeconds: number;
+  groups: HeroShowcaseGroup[];
+}
+
 export interface HeroGalleryCopy {
   eyebrow: string;
   title: string;
@@ -87,6 +111,7 @@ export interface EntertainmentActivitiesSectionCopy {
 
 export interface HomeContent {
   hero: HomeHero;
+  heroShowcase: HeroShowcase;
   promoSlides: HomePromoSlide[];
   heroGallery: HeroGalleryCopy;
   galleryImages: string[];
@@ -95,7 +120,7 @@ export interface HomeContent {
   ownedActivitiesSection: OwnedActivitiesSectionCopy;
   ownedActivities: ActivityCardData[];
   entertainmentActivitiesSection: EntertainmentActivitiesSectionCopy;
-  /** Curated from `/api/site/{locale}/home` (most-booked, then platform-owned). */
+  /** From `/api/site/{locale}/home`, in the dashboard display order (sort_order). */
   entertainmentActivities: Activity[];
   partnersSection: PartnersSectionCopy;
   partners: HomePartner[];
@@ -105,6 +130,7 @@ export interface HomeContent {
 
 type HomeApiPayload = {
   hero?: Partial<HomeHero> & Record<string, unknown>;
+  heroShowcase?: Partial<HeroShowcase> & { groups?: unknown };
   promoSlides?: HomePromoSlide[];
   worksSection?: Partial<WorksSectionCopy>;
   ownedActivitiesSection?: Partial<OwnedActivitiesSectionCopy>;
@@ -273,6 +299,71 @@ function mapActivities(raw?: Activity[]): Activity[] {
   return raw.map((item) => normalizeActivityFromApi(item));
 }
 
+function emptyHeroShowcase(): HeroShowcase {
+  return {
+    enabled: false,
+    autoplay: true,
+    intervalSeconds: 5,
+    groups: [],
+  };
+}
+
+function isShowcaseGroupKey(value: unknown): value is HeroShowcaseGroupKey {
+  return value === "services" || value === "activities" || value === "events";
+}
+
+function mapHeroShowcase(raw?: HomeApiPayload["heroShowcase"]): HeroShowcase {
+  if (!raw || raw.enabled === false) {
+    return emptyHeroShowcase();
+  }
+
+  const groups = Array.isArray(raw.groups) ? raw.groups : [];
+  const mapped = groups
+    .map((group) => {
+      if (!group || typeof group !== "object") return null;
+      const row = group as Partial<HeroShowcaseGroup>;
+      if (!isShowcaseGroupKey(row.key)) return null;
+
+      const items = Array.isArray(row.items)
+        ? row.items
+            .map((item) => {
+              const title = nonEmpty(item?.title);
+              const href = nonEmpty(item?.href);
+              const slug = nonEmpty(item?.slug);
+              if (!title || !href || !slug) return null;
+
+              return {
+                slug,
+                title,
+                subtitle: nonEmpty(item.subtitle) ?? "",
+                image: mediaUrl(item.image) ?? "",
+                href,
+              };
+            })
+            .filter((item): item is HeroShowcaseItem => item !== null)
+        : [];
+
+      if (items.length === 0) return null;
+
+      return {
+        key: row.key,
+        label: nonEmpty(row.label) ?? row.key,
+        href: nonEmpty(row.href) ?? items[0].href,
+        items,
+      };
+    })
+    .filter((group): group is HeroShowcaseGroup => group !== null);
+
+  const interval = typeof raw.intervalSeconds === "number" ? raw.intervalSeconds : 5;
+
+  return {
+    enabled: mapped.length > 0,
+    autoplay: raw.autoplay !== false,
+    intervalSeconds: Math.min(12, Math.max(3, interval)),
+    groups: mapped,
+  };
+}
+
 function mapPromoSlides(raw?: HomePromoSlide[]): HomePromoSlide[] {
   if (!raw?.length) return [];
 
@@ -321,6 +412,7 @@ function mergeHome(locale: Locale, api: HomeApiPayload): HomeContent {
 
   return {
     hero,
+    heroShowcase: mapHeroShowcase(api.heroShowcase),
     promoSlides: mapPromoSlides(api.promoSlides),
     heroGallery: heroGalleryCopy(dict),
     galleryImages: hero.gallery ?? [],
@@ -388,6 +480,7 @@ async function fetchHomeContent(locale: Locale): Promise<HomeContent> {
       videoUrlMobile: undefined,
       videoPoster: optimizePosterUrl(dict.hero.videoPoster) ?? dict.hero.videoPoster,
     },
+    heroShowcase: emptyHeroShowcase(),
     promoSlides: [],
     heroGallery: heroGalleryCopy(dict),
     galleryImages: [],

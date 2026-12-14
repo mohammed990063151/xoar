@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { SlideInEdge } from "@/components/motion/SlideInEdge";
+import { useId, useState } from "react";
+import { BrandCross } from "@/components/brand/BrandCross";
+import { HomeArrow, homeFocusRing, homePrimaryButton } from "@/components/home/HomeSectionHeader";
+import { revealDelay, useHomeReveal } from "@/components/home/useHomeReveal";
+import { MailIcon, PhoneIcon } from "@/components/ui/ContactChannelIcons";
 import { submitInquiry } from "@/services/inquiryService";
 import { useFormProfileAutofill } from "@/hooks/useFormProfileAutofill";
+import { formatPhoneDisplay, phoneTelHref } from "@/lib/phone";
 import { whatsappHref } from "@/lib/whatsapp";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
+import { cn } from "@/lib/cn";
 import { homeSection, homeSectionTitle, siteContainer } from "@/lib/layout";
 
 interface HomeContactSectionProps {
@@ -17,7 +21,41 @@ interface HomeContactSectionProps {
   readonly subtitle: string;
   readonly formCopy: Dictionary["pages"]["contact"];
   readonly whatsapp?: string;
+  readonly phone?: string;
+  readonly email?: string;
 }
+
+/* On the turquoise block a turquoise ring would vanish, so links there get a navy one. */
+const onTealFocus =
+  "outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-brand-teal";
+
+/** One direct line (phone / email) inside the turquoise block. */
+function ChannelLink({
+  href,
+  icon,
+  children,
+}: {
+  readonly href: string;
+  readonly icon: React.ReactNode;
+  readonly children: React.ReactNode;
+}): React.ReactElement {
+  return (
+    <a
+      href={href}
+      className={cn("group inline-flex min-w-0 max-w-full items-center gap-3 rounded-full text-lg font-bold text-navy sm:text-xl", onTealFocus)}
+    >
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-navy/20 transition-colors group-hover:border-navy group-hover:bg-navy group-hover:text-brand-teal">
+        {icon}
+      </span>
+      <span dir="ltr" className="min-w-0 decoration-2 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline">
+        {children}
+      </span>
+    </a>
+  );
+}
+
+const inputClass =
+  "mt-2 w-full rounded-xl border border-white/15 bg-white/[0.03] px-4 py-3 text-white placeholder:text-slate-500 outline-none transition-colors focus:border-brand-teal focus-visible:ring-2 focus-visible:ring-brand-teal/30";
 
 export function HomeContactSection({
   locale,
@@ -26,7 +64,15 @@ export function HomeContactSection({
   subtitle,
   formCopy,
   whatsapp,
+  phone: companyPhone,
+  email: companyEmail,
 }: HomeContactSectionProps): React.ReactElement {
+  const ar = locale === "ar";
+  const titleId = useId();
+  const revealRef = useHomeReveal<HTMLElement>();
+  const phoneDisplay = formatPhoneDisplay(companyPhone) || companyPhone?.trim() || "";
+  const phoneHref = phoneTelHref(companyPhone);
+  const contactEmail = companyEmail?.trim() ?? "";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -54,106 +100,153 @@ export function HomeContactSection({
       setSent(true);
       setMessage("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : locale === "ar" ? "تعذّر الإرسال" : "Could not send");
+      setError(err instanceof Error ? err.message : ar ? "تعذّر الإرسال" : "Could not send");
     } finally {
       setLoading(false);
     }
   }
 
+  const sendingLabel = (formCopy as { sending?: string }).sending || (ar ? "جارٍ الإرسال…" : "Sending…");
+
   return (
-    <section className={homeSection}>
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_100%,rgba(59,130,246,0.18),transparent)]"
-        aria-hidden
-      />
+    <section ref={revealRef} data-reveal data-home-section="contact" aria-labelledby={titleId} className={homeSection}>
       <div className={siteContainer}>
-        <div className="grid gap-8 md:gap-10 lg:grid-cols-2 lg:items-center">
-          <SlideInEdge from={locale === "ar" ? "end" : "start"}>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-400/90">
-              {eyebrow}
-            </p>
-            <h2 className={`mt-2 ${homeSectionTitle}`}>{title}</h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-400">{subtitle}</p>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
+          {/* Turquoise invitation block */}
+          <div className="reveal relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-[1.75rem] rounded-se-[5rem] bg-brand-teal p-7 sm:gap-10 sm:rounded-se-[7rem] sm:p-10">
+            <BrandCross
+              variant="outline"
+              tone="navy"
+              className="pointer-events-none absolute -bottom-16 -end-14 -z-10 h-56 w-56 opacity-15 sm:h-72 sm:w-72"
+            />
+            <div>
+              {eyebrow.trim() ? (
+                <p className="mb-3 flex items-center gap-2.5 text-sm font-bold text-navy">
+                  <BrandCross tone="navy" className="reveal-mark h-4 w-4 shrink-0" />
+                  {eyebrow}
+                </p>
+              ) : null}
+              <h2 id={titleId} className={cn(homeSectionTitle, "text-balance text-navy!")}>
+                {title}
+              </h2>
+              {subtitle.trim() ? (
+                <p className="mt-4 max-w-md text-base font-medium leading-relaxed text-navy/80 sm:text-lg">
+                  {subtitle}
+                </p>
+              ) : null}
+            </div>
+
+            {phoneDisplay || contactEmail ? (
+              <ul className="flex flex-col gap-3">
+                {phoneDisplay && phoneHref ? (
+                  <li className="min-w-0">
+                    <ChannelLink href={phoneHref} icon={<PhoneIcon className="h-[18px] w-[18px]" />}>
+                      <span className="sr-only">{ar ? "اتصل بنا: " : "Call us: "}</span>
+                      {phoneDisplay}
+                    </ChannelLink>
+                  </li>
+                ) : null}
+                {contactEmail ? (
+                  <li className="min-w-0">
+                    <ChannelLink href={`mailto:${contactEmail}`} icon={<MailIcon className="h-[18px] w-[18px]" />}>
+                      <span className="sr-only">{ar ? "راسلنا بالبريد: " : "Email us: "}</span>
+                      {contactEmail}
+                    </ChannelLink>
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+
             <a
               href={whatsappHref(whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-5 py-2.5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
+              className={cn(
+                "group inline-flex w-full items-center justify-between gap-4 rounded-full bg-navy px-6 py-4 text-base font-bold text-snow transition hover:brightness-125 sm:w-auto sm:justify-start",
+                onTealFocus,
+              )}
             >
-              WhatsApp
+              <span>{ar ? "راسلنا على واتساب" : "Message us on WhatsApp"}</span>
+              <HomeArrow className="text-brand-teal" />
+              <span className="sr-only">{ar ? "(يفتح في نافذة جديدة)" : "(opens in a new tab)"}</span>
             </a>
-          </SlideInEdge>
+          </div>
 
-          <SlideInEdge from={locale === "ar" ? "start" : "end"} delay={0.12}>
+          {/* Form */}
+          <div className="reveal rounded-[1.75rem] border border-white/10 p-6 sm:p-10" style={revealDelay(1)}>
             {sent ? (
-              <motion.p
-                className="rounded-2xl border border-cyan-500/30 bg-cyan-500/10 p-8 text-center text-cyan-100"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-              >
-                {formCopy.success}
-              </motion.p>
+              <div role="status" className="flex h-full flex-col items-start justify-center gap-4 py-10">
+                <BrandCross className="h-10 w-10" />
+                <p className="text-xl font-bold text-white">{formCopy.success}</p>
+                <button
+                  type="button"
+                  onClick={() => setSent(false)}
+                  className={cn("rounded-md text-sm font-bold text-teal-ink hover:text-purple-ink", homeFocusRing)}
+                >
+                  {ar ? "إرسال رسالة أخرى" : "Send another message"}
+                </button>
+              </div>
             ) : (
-              <form className="gradient-border" onSubmit={(e) => void handleSubmit(e)}>
-                <div className="inner flex flex-col gap-4 p-6 sm:p-8">
-                  {error ? (
-                    <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
-                      {error}
-                    </p>
-                  ) : null}
-                  <label className="text-sm text-slate-300">
-                    {formCopy.name}
+              <form className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)}>
+                <p className="text-lg font-bold text-white">
+                  {ar ? "أو اكتب لنا هنا" : "Or write to us here"}
+                </p>
+                {error ? (
+                  <p role="alert" className="text-sm font-semibold text-red-400">
+                    {error}
+                  </p>
+                ) : null}
+                <label className="block text-sm font-semibold text-slate-300">
+                  {formCopy.name}
+                  <input
+                    required
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={inputClass}
+                  />
+                </label>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <label className="block text-sm font-semibold text-slate-300">
+                    {formCopy.email}
                     <input
+                      type="email"
                       required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-cyan-400/50"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={inputClass}
                     />
                   </label>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="text-sm text-slate-300">
-                      {formCopy.email}
-                      <input
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-cyan-400/50"
-                      />
-                    </label>
-                    <label className="text-sm text-slate-300">
-                      {locale === "ar" ? "الجوال" : "Phone"}
-                      <input
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-cyan-400/50"
-                      />
-                    </label>
-                  </div>
-                  <label className="text-sm text-slate-300">
-                    {formCopy.message}
-                    <textarea
-                      required
-                      rows={4}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      className="mt-1 w-full resize-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-cyan-400/50"
+                  <label className="block text-sm font-semibold text-slate-300">
+                    {ar ? "الجوال" : "Phone"}
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      dir="ltr"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className={cn(inputClass, "text-start")}
                     />
                   </label>
-                  <motion.button
-                    type="submit"
-                    disabled={loading}
-                    className="mt-1 rounded-full bg-gradient-to-l from-violet-600 to-cyan-500 py-3.5 font-semibold text-white disabled:opacity-60"
-                    whileHover={{ scale: loading ? 1 : 1.02 }}
-                    whileTap={{ scale: loading ? 1 : 0.98 }}
-                  >
-                    {loading ? "…" : formCopy.send}
-                  </motion.button>
                 </div>
+                <label className="block text-sm font-semibold text-slate-300">
+                  {formCopy.message}
+                  <textarea
+                    required
+                    rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className={cn(inputClass, "resize-none")}
+                  />
+                </label>
+                <button type="submit" disabled={loading} className={cn(homePrimaryButton, "w-full py-3.5 sm:w-auto sm:self-start")}>
+                  {loading ? sendingLabel : formCopy.send}
+                  {loading ? null : <HomeArrow />}
+                </button>
               </form>
             )}
-          </SlideInEdge>
+          </div>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { useEffect, useMemo, useState } from "react";
 import { ACTIVITY_FALLBACK_IMAGE } from "@/lib/activity";
 import { formatMoney } from "@/lib/booking";

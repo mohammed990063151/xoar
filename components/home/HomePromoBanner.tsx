@@ -1,77 +1,149 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { HomeArrow, HomeSectionHeader, homeFocusRing } from "@/components/home/HomeSectionHeader";
+import { revealDelay, useHomeReveal } from "@/components/home/useHomeReveal";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { cn } from "@/lib/cn";
-import { useUnoptimizedImage } from "@/lib/image-url";
-import type { HomePromoSlide } from "@/lib/home-content";
+import type { HomePromoLinkType, HomePromoSlide } from "@/lib/home-content";
 import type { Locale } from "@/lib/i18n";
-import { siteContainer } from "@/lib/layout";
+import { useUnoptimizedImage } from "@/lib/image-url";
+import { homeSection, siteContainer } from "@/lib/layout";
 
 interface HomePromoBannerProps {
   readonly locale: Locale;
   readonly slides: readonly HomePromoSlide[];
 }
 
-const RING_RADIUS = 10;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+/**
+ * Featured offers, all visible at once (no slider):
+ * 1 offer → one wide banner, 2–3 → equal cards side by side (stacked on phones),
+ * more than 3 → a horizontal snap row.
+ */
+type PromoLayout = "single" | "pair" | "trio" | "row";
 
-function StoryProgressRing({
-  durationMs,
-  slideKey,
-  paused,
-  reduceMotion,
-}: {
-  durationMs: number;
-  slideKey: string;
-  paused: boolean;
-  reduceMotion: boolean;
-}): React.ReactElement {
-  return (
-    <svg
-      className="h-7 w-7 -rotate-90"
-      viewBox="0 0 28 28"
-      aria-hidden
-    >
-      <circle
-        cx="14"
-        cy="14"
-        r={RING_RADIUS}
-        fill="none"
-        stroke="rgba(255,255,255,0.35)"
-        strokeWidth="2"
-      />
-      <motion.circle
-        key={slideKey}
-        cx="14"
-        cy="14"
-        r={RING_RADIUS}
-        fill="none"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray={RING_CIRCUMFERENCE}
-        initial={{ strokeDashoffset: reduceMotion ? 0 : RING_CIRCUMFERENCE }}
-        animate={{ strokeDashoffset: 0 }}
-        transition={
-          reduceMotion || paused
-            ? { duration: 0 }
-            : { duration: durationMs / 1000, ease: "linear" }
-        }
-        style={{ animationPlayState: paused ? "paused" : "running" }}
-      />
-    </svg>
-  );
+function promoLayout(count: number): PromoLayout {
+  if (count === 1) return "single";
+  if (count === 2) return "pair";
+  if (count === 3) return "trio";
+  return "row";
 }
 
-function CalendarIcon(): React.ReactElement {
+const LIST_CLASS: Record<PromoLayout, string> = {
+  single: "mt-8 sm:mt-10",
+  pair: "mt-8 grid gap-x-6 gap-y-10 sm:mt-10 sm:grid-cols-2",
+  trio: "mt-8 grid gap-x-6 gap-y-10 sm:mt-10 md:grid-cols-3",
+  // Padding keeps the focus ring visible inside the scroll container.
+  row: "-mx-2 mt-6 flex snap-x snap-mandatory scroll-px-2 gap-4 overflow-x-auto overscroll-x-contain px-2 pb-4 pt-2 sm:mt-8 sm:gap-6 [scrollbar-color:rgba(148,163,184,0.35)_transparent] [scrollbar-width:thin]",
+};
+
+const ITEM_CLASS: Record<PromoLayout, string> = {
+  single: "",
+  pair: "min-w-0",
+  trio: "min-w-0",
+  row: "w-[82%] shrink-0 snap-start sm:w-[44%] lg:w-[29%]",
+};
+
+const PHOTO_CLASS: Record<PromoLayout, string> = {
+  single: "aspect-[16/9] sm:aspect-[16/7] lg:aspect-[16/6]",
+  pair: "aspect-[16/9]",
+  trio: "aspect-[16/9]",
+  row: "aspect-[16/9]",
+};
+
+const TITLE_CLASS: Record<PromoLayout, string> = {
+  single: "text-xl sm:text-2xl",
+  pair: "text-lg sm:text-xl",
+  trio: "text-lg lg:text-xl",
+  row: "text-lg",
+};
+
+const IMAGE_SIZES: Record<PromoLayout, string> = {
+  single: "(min-width: 1536px) 1440px, (min-width: 640px) calc(100vw - 4rem), calc(100vw - 1.5rem)",
+  pair: "(min-width: 1536px) 710px, (min-width: 640px) calc(50vw - 3rem), calc(100vw - 1.5rem)",
+  trio: "(min-width: 1536px) 470px, (min-width: 768px) calc(33vw - 2.5rem), calc(100vw - 1.5rem)",
+  row: "(min-width: 1536px) 420px, (min-width: 1024px) 29vw, (min-width: 640px) 44vw, 82vw",
+};
+
+const TITLE_ID = "home-promo-title";
+
+/** Small turquoise tag on the photo telling what kind of offer it is. */
+function typeLabel(type: HomePromoLinkType, ar: boolean): string | null {
+  switch (type) {
+    case "activity":
+      return ar ? "نشاط ترفيهي" : "Activity";
+    case "event":
+      return ar ? "فعالية" : "Event";
+    case "service":
+      return ar ? "خدمة" : "Service";
+    default:
+      return null;
+  }
+}
+
+function PromoCard({
+  slide,
+  layout,
+  newTabLabel,
+  ar,
+}: {
+  readonly slide: HomePromoSlide;
+  readonly layout: PromoLayout;
+  readonly newTabLabel: string;
+  readonly ar: boolean;
+}): React.ReactElement {
+  const tag = typeLabel(slide.linkType, ar);
+  const external = /^https?:\/\//i.test(slide.href);
+  const linkClass = cn("group block rounded-2xl", homeFocusRing);
+
+  const body = (
+    <>
+      <div className={cn("relative isolate overflow-hidden rounded-2xl rounded-se-[3rem] bg-white/[0.04]", PHOTO_CLASS[layout])}>
+        <div className="absolute inset-0 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]">
+          <MediaImage
+            src={slide.image}
+            alt=""
+            fill
+            sizes={IMAGE_SIZES[layout]}
+            unoptimized={useUnoptimizedImage(slide.image)}
+            showLoader={false}
+            className="object-cover"
+          />
+        </div>
+        {tag ? (
+          <span className="absolute start-3 top-3 rounded-full bg-brand-teal px-3 py-1 text-xs font-bold text-navy">
+            {tag}
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-4 flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <h3 className={cn("font-bold leading-snug text-white text-balance", TITLE_CLASS[layout])}>
+            {slide.title}
+          </h3>
+          {slide.subtitle ? <p className="mt-1 text-sm text-slate-400">{slide.subtitle}</p> : null}
+        </div>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-purple text-lg text-snow transition-transform duration-300 group-hover:scale-105">
+          <HomeArrow />
+        </span>
+      </div>
+      {external ? <span className="sr-only">{newTabLabel}</span> : null}
+    </>
+  );
+
+  if (external) {
+    return (
+      <a href={slide.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        {body}
+      </a>
+    );
+  }
+
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 opacity-90" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M8 3v4M16 3v4M3 10h18" strokeLinecap="round" />
-    </svg>
+    <Link href={slide.href} className={linkClass}>
+      {body}
+    </Link>
   );
 }
 
@@ -79,156 +151,32 @@ export function HomePromoBanner({
   locale,
   slides,
 }: HomePromoBannerProps): React.ReactElement | null {
-  const reduceMotion = useReducedMotion() ?? false;
   const ar = locale === "ar";
-  const items = useMemo(
+  const revealRef = useHomeReveal<HTMLElement>();
+  const filtered = useMemo(
     () => slides.filter((slide) => slide.image.trim() !== "" && slide.title.trim() !== ""),
     [slides],
   );
-  const count = items.length;
 
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [tick, setTick] = useState(0);
+  const items = filtered;
 
-  const current = items[index] ?? items[0];
-  const durationMs = (current?.durationSeconds ?? 6) * 1000;
+  if (items.length === 0) return null;
 
-  const goTo = useCallback(
-    (next: number) => {
-      if (count === 0) return;
-      setIndex(((next % count) + count) % count);
-      setTick((value) => value + 1);
-    },
-    [count],
-  );
-
-  const goNext = useCallback(() => goTo(index + 1), [goTo, index]);
-  const goPrev = useCallback(() => goTo(index - 1), [goTo, index]);
-
-  useEffect(() => {
-    if (count <= 1 || paused || reduceMotion) return;
-
-    const id = window.setTimeout(goNext, durationMs);
-    return () => window.clearTimeout(id);
-  }, [count, paused, reduceMotion, durationMs, index, tick, goNext]);
-
-  if (count === 0) return null;
-
-  const labels = {
-    prev: ar ? "السابق" : "Previous",
-    next: ar ? "التالي" : "Next",
-    banner: ar ? "عروض مميزة" : "Featured offers",
-  };
-
-  const isExternal = /^https?:\/\//i.test(current.href);
-
-  const bannerInner = (
-    <>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={`${current.id}-${index}`}
-          className="absolute inset-0"
-          initial={{ opacity: 0, scale: 1.03 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Image
-            src={current.image}
-            alt=""
-            fill
-            unoptimized={useUnoptimizedImage(current.image)}
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 88rem"
-            priority={index === 0}
-          />
-        </motion.div>
-      </AnimatePresence>
-
-      <div className="promo-overlay pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/50 via-transparent to-transparent rtl:bg-gradient-to-r" />
-
-      <div className="pointer-events-none absolute start-4 top-4 z-20 flex items-center gap-2 sm:start-5 sm:top-5">
-        {count > 1 ? (
-          <StoryProgressRing
-            slideKey={`${current.id}-${index}-${tick}`}
-            durationMs={durationMs}
-            paused={paused}
-            reduceMotion={reduceMotion}
-          />
-        ) : null}
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center px-4 pb-4 pt-20 text-center sm:items-end sm:px-8 sm:pb-7 sm:pt-16 sm:text-end">
-        <h2 className="promo-title max-w-[min(100%,20rem)] text-[clamp(0.95rem,4.2vw,1.65rem)] font-bold leading-snug text-white text-balance sm:max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
-          {current.title}
-        </h2>
-        {current.subtitle ? (
-          <p className="promo-date mt-1.5 flex items-center justify-center gap-2 text-xs text-white/90 sm:mt-2 sm:justify-end sm:text-sm drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-            <CalendarIcon />
-            <span>{current.subtitle}</span>
-          </p>
-        ) : null}
-      </div>
-
-      {isExternal ? (
-        <a
-          href={current.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="absolute inset-0 z-[15]"
-          aria-label={current.title}
-        />
-      ) : (
-        <Link href={current.href} className="absolute inset-0 z-[15]" aria-label={current.title} />
-      )}
-
-      {count > 1 ? (
-        <>
-          <button
-            type="button"
-            className="absolute start-2 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white text-sm font-semibold text-black shadow-lg transition hover:scale-105 sm:start-4 sm:h-10 sm:w-10 sm:text-base"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              goPrev();
-            }}
-            aria-label={labels.prev}
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className="absolute end-2 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white text-sm font-semibold text-black shadow-lg transition hover:scale-105 sm:end-4 sm:h-10 sm:w-10 sm:text-base"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              goNext();
-            }}
-            aria-label={labels.next}
-          >
-            ›
-          </button>
-        </>
-      ) : null}
-    </>
-  );
+  const layout = promoLayout(items.length);
+  const newTabLabel = ar ? "(يفتح في نافذة جديدة)" : "(opens in a new tab)";
 
   return (
-    <section className="relative w-full py-4 sm:py-8" aria-label={labels.banner}>
+    <section ref={revealRef} data-reveal data-home-section="promo" aria-labelledby={TITLE_ID} className={homeSection}>
       <div className={siteContainer}>
-        <div
-          className={cn(
-            "group relative aspect-[5/4] min-h-[200px] max-h-[min(72vw,360px)] overflow-hidden rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:aspect-[16/7] sm:max-h-none sm:min-h-[240px] sm:rounded-3xl lg:aspect-[16/6] lg:min-h-[280px]",
-          )}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-        >
-          {bannerInner}
-        </div>
+        <HomeSectionHeader titleId={TITLE_ID} title={ar ? "عروض مميزة" : "Featured"} />
+
+        <ul role="list" className={LIST_CLASS[layout]}>
+          {items.map((slide, i) => (
+            <li key={`${slide.id}-${i}`} className={cn("reveal", ITEM_CLASS[layout])} style={revealDelay(i + 1)}>
+              <PromoCard slide={slide} layout={layout} newTabLabel={newTabLabel} ar={ar} />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

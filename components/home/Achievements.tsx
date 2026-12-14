@@ -1,221 +1,157 @@
 "use client";
 
-import { motion, animate, useInView } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { useParams } from "next/navigation";
+import { useEffect, useId, useRef } from "react";
+import { BrandCross } from "@/components/brand/BrandCross";
 import { XoraLogo } from "@/components/brand/XoraLogo";
+import { HomeSectionHeader } from "@/components/home/HomeSectionHeader";
+import { revealDelay, useHomeReveal } from "@/components/home/useHomeReveal";
 import type { Dictionary } from "@/lib/dictionary";
-import { homeSectionTitle, siteContainer } from "@/lib/layout";
+import { homeSection, siteContainer } from "@/lib/layout";
 import { cn } from "@/lib/cn";
 
 interface AchievementsProps {
   readonly data: Dictionary["achievements"];
 }
 
-const STAT_STYLES = [
-  {
-    gradient: "from-violet-600 to-purple-700",
-    glow: "shadow-[0_0_40px_rgba(139,92,246,0.35)]",
-    ring: "ring-violet-500/30",
-    iconBg: "bg-violet-500/20 text-violet-300",
-    accent: "text-violet-300",
-    bar: "from-violet-500 to-purple-500",
-  },
-  {
-    gradient: "from-cyan-500 to-blue-600",
-    glow: "shadow-[0_0_40px_rgba(6,182,212,0.35)]",
-    ring: "ring-cyan-500/30",
-    iconBg: "bg-cyan-500/20 text-cyan-300",
-    accent: "text-cyan-300",
-    bar: "from-cyan-400 to-blue-500",
-  },
-  {
-    gradient: "from-emerald-500 to-teal-600",
-    glow: "shadow-[0_0_40px_rgba(16,185,129,0.35)]",
-    ring: "ring-emerald-500/30",
-    iconBg: "bg-emerald-500/20 text-emerald-300",
-    accent: "text-emerald-300",
-    bar: "from-emerald-400 to-teal-500",
-  },
-  {
-    gradient: "from-amber-500 to-orange-600",
-    glow: "shadow-[0_0_40px_rgba(245,158,11,0.35)]",
-    ring: "ring-amber-500/30",
-    iconBg: "bg-amber-500/20 text-amber-300",
-    accent: "text-amber-300",
-    bar: "from-amber-400 to-orange-500",
-  },
-];
-
-function Stat({
-  value,
-  suffix,
-  label,
-  icon,
-  index,
-}: {
+interface AchievementFigure {
+  readonly key: "clients" | "events" | "cities" | "years";
   readonly value: number;
   readonly suffix: string;
   readonly label: string;
-  readonly icon: React.ReactNode;
-  readonly index: number;
-}): React.ReactElement {
-  const [n, setN] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-  const style = STAT_STYLES[index % STAT_STYLES.length];
+}
+
+/* Dividers only between figures: 2x2 up to tablets, one row of four from lg. */
+const CELL_LINES = [
+  "",
+  "border-s ps-5 sm:ps-8",
+  "border-t pt-7 lg:border-s lg:border-t-0 lg:ps-8 lg:pt-0",
+  "border-s border-t ps-5 pt-7 sm:ps-8 lg:border-t-0 lg:pt-0",
+] as const;
+
+const COUNT_MS = 1400;
+
+/**
+ * Counts up from 0 the first time the number scrolls into view. The server renders the
+ * final value, so without JS, with reduced motion, or when it is already on screen at
+ * load, the real number simply stays. Only the text node changes — no re-renders.
+ */
+function CountUp({ value }: { readonly value: number }): React.ReactElement {
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!inView) return;
-    let cancelled = false;
-    const timeout = setTimeout(() => {
-      if (cancelled) return;
-      const controls = animate(0, value, {
-        duration: 1.8,
-        ease: [0.22, 1, 0.36, 1],
-        onUpdate: (v) => { if (!cancelled) setN(Math.round(v)); },
-      });
-      return () => controls.stop();
-    }, index * 120);
+    const el = ref.current;
+    const text = el?.firstChild;
+    if (!el || !text || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = el.getBoundingClientRect();
+    if (box.top < window.innerHeight && box.bottom > 0) return;
+
+    const final = String(value);
+    text.nodeValue = "0";
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        const start = performance.now();
+        const step = (now: number): void => {
+          const t = Math.min(1, (now - start) / COUNT_MS);
+          text.nodeValue = String(Math.round(value * (1 - (1 - t) ** 3)));
+          if (t < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(el);
+
     return () => {
-      cancelled = true;
-      clearTimeout(timeout);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      text.nodeValue = final;
     };
-  }, [value, inView, index]);
+  }, [value]);
 
+  // Reserve the final width so the suffix does not slide while counting.
   return (
-    <motion.div
-      ref={ref}
-      className={cn(
-        "achievements-stat group relative overflow-hidden rounded-3xl border bg-slate-900/60 p-6 backdrop-blur-sm transition-all duration-500 sm:p-7",
-        style.ring,
-        "border-white/10 hover:border-white/20",
-        style.glow,
-      )}
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ delay: index * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -6, scale: 1.02 }}
-    >
-      {/* Background gradient blob */}
-      <div
-        className={cn(
-          "pointer-events-none absolute -end-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br opacity-20 blur-2xl transition-opacity duration-500 group-hover:opacity-40",
-          style.gradient,
-        )}
-        aria-hidden
-      />
-
-      {/* Icon */}
-      <div className={cn("relative mb-4 flex h-12 w-12 items-center justify-center rounded-2xl", style.iconBg)}>
-        {icon}
-      </div>
-
-      {/* Number */}
-      <div className="relative">
-        <span className={cn("text-4xl font-black tabular-nums tracking-tight sm:text-5xl", style.accent)}>
-          {n}
-        </span>
-        <span className={cn("text-2xl font-bold sm:text-3xl", style.accent)}>{suffix}</span>
-      </div>
-
-      {/* Label */}
-      <p className="relative mt-2 text-sm font-medium text-slate-300 sm:text-base">{label}</p>
-
-      {/* Bottom accent bar */}
-      <div
-        className={cn(
-          "absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r opacity-0 transition-opacity duration-500 group-hover:opacity-100",
-          style.bar,
-        )}
-        aria-hidden
-      />
-    </motion.div>
-  );
-}
-
-function IconStar(): React.ReactElement {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.7L12 16.9 6.8 18.9l1-5.7L3.6 9.1l5.8-.8L12 3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function IconPin(): React.ReactElement {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M12 21s7-4.35 7-10a7 7 0 10-14 0c0 5.65 7 10 7 10Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx="12" cy="11" r="2.5" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
-function IconCalendar(): React.ReactElement {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M4 9.5h16M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconUsers(): React.ReactElement {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M4 19c0-2.8 2.2-5 5-5s5 2.2 5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="17" cy="9" r="2.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M21 19c0-2-1.5-3.5-3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    <span ref={ref} className="inline-block text-right" style={{ minWidth: `${String(value).length}ch` }}>
+      {value}
+    </span>
   );
 }
 
 export function Achievements({ data }: AchievementsProps): React.ReactElement {
-  const hasTitle = Boolean(data.title?.trim());
+  const params = useParams();
+  const ar = params?.locale !== "en";
+  const titleId = useId();
+  const revealRef = useHomeReveal<HTMLElement>();
+  const title = data.title?.trim() ?? "";
+  const vision = data.vision?.trim() ?? "";
 
-  const stats = [
-    { value: Number(data.clientsValue) || 150, suffix: data.clientsSuffix || "+", label: data.clients, icon: <IconUsers /> },
-    { value: Number(data.eventsValue) || 350,  suffix: data.eventsSuffix  || "+", label: data.events,  icon: <IconCalendar /> },
-    { value: Number(data.citiesValue) || 20,   suffix: data.citiesSuffix  || "+", label: data.cities,  icon: <IconPin /> },
-    { value: Number(data.yearsValue)  || 10,   suffix: data.yearsSuffix   || "+", label: data.years,   icon: <IconStar /> },
+  const figures: AchievementFigure[] = [
+    { key: "clients", value: Number(data.clientsValue) || 150, suffix: data.clientsSuffix || "+", label: data.clients },
+    { key: "events", value: Number(data.eventsValue) || 350, suffix: data.eventsSuffix || "+", label: data.events },
+    { key: "cities", value: Number(data.citiesValue) || 20, suffix: data.citiesSuffix || "+", label: data.cities },
+    { key: "years", value: Number(data.yearsValue) || 10, suffix: data.yearsSuffix || "+", label: data.years },
   ];
 
   return (
-    <section className={cn(siteContainer, "pb-16 pt-10 sm:pb-20 sm:pt-12")}>
-      {/* Heading */}
-      {hasTitle ? (
-        <ScrollReveal className="mb-10 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-400/90">
-            {data.title?.includes("رق") || data.title?.includes("إنجاز") ? "إنجازاتنا" : "Our achievements"}
-          </p>
-          <h2 className={cn("mt-2 gradient-text", homeSectionTitle)}>{data.title}</h2>
-        </ScrollReveal>
-      ) : null}
+    <section
+      ref={revealRef}
+      data-reveal
+      data-home-section="achievements"
+      className={homeSection}
+      aria-labelledby={titleId}
+    >
+      <div className={siteContainer}>
+        {title ? (
+          <HomeSectionHeader title={title} titleId={titleId} className="mb-8 sm:mb-10" />
+        ) : (
+          <h2 id={titleId} className="sr-only">
+            {ar ? "إنجازاتنا بالأرقام" : "Our achievements in numbers"}
+          </h2>
+        )}
 
-      {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 lg:gap-6">
-        {stats.map((s, i) => (
-          <Stat key={s.label} value={s.value} suffix={s.suffix} label={s.label} icon={s.icon} index={i} />
-        ))}
-      </div>
-
-      {/* Vision strip */}
-      <ScrollReveal>
-        <div className="relative mt-14 overflow-hidden rounded-3xl border border-white/8 bg-gradient-to-br from-slate-900/80 to-slate-950/60 px-8 py-10 text-center backdrop-blur-sm">
-          {/* Glow blobs */}
-          <div className="pointer-events-none absolute -start-16 top-0 h-40 w-40 rounded-full bg-violet-600/20 blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -end-16 bottom-0 h-40 w-40 rounded-full bg-cyan-600/15 blur-3xl" aria-hidden />
-
-          <p className="relative mx-auto max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            {data.vision}
-          </p>
-          <div className="relative mt-5 flex justify-center" role="img" aria-label="xora">
-            <XoraLogo size="md" />
-          </div>
+        {/* One bold purple block: the numbers are the visual. */}
+        <div
+          className="reveal relative isolate overflow-hidden rounded-[1.75rem] rounded-se-[5rem] bg-brand-purple px-6 py-10 sm:rounded-se-[7rem] sm:px-10 sm:py-14 lg:px-14"
+          style={revealDelay(1)}
+        >
+          {/* Logo X cropped by the corner. From lg the figures leave it its own space at the end. */}
+          <BrandCross
+            variant="outline"
+            tone="teal"
+            className="pointer-events-none absolute -bottom-14 -end-14 -z-10 h-40 w-40 opacity-30 sm:h-52 sm:w-52 lg:-bottom-24 lg:-end-24 lg:h-72 lg:w-72 lg:opacity-90"
+          />
+          <ul className="grid grid-cols-2 lg:grid-cols-4 lg:pe-36">
+            {figures.map((figure, i) => (
+              <li key={figure.key} className={cn("min-w-0 border-snow/20 pe-4 sm:pe-6", CELL_LINES[i])}>
+                <p className="text-[2.5rem] font-extrabold leading-none tracking-tight text-snow tabular-nums sm:text-[3.25rem] lg:text-[clamp(2.75rem,4.6vw,4rem)]">
+                  <span className="sr-only">
+                    {figure.value}
+                    {figure.suffix}
+                  </span>
+                  <span dir="ltr" aria-hidden>
+                    <CountUp value={figure.value} />
+                    <span className="text-brand-teal">{figure.suffix}</span>
+                  </span>
+                </p>
+                <p className="mt-3 text-sm font-semibold text-snow/85 sm:text-base">{figure.label}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-      </ScrollReveal>
+
+        {vision ? (
+          <div className="reveal mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-10" style={revealDelay(2)}>
+            <span role="img" aria-label={ar ? "اكزورا" : "Xora"} className="shrink-0">
+              <XoraLogo size="md" />
+            </span>
+            <p className="text-lg font-semibold leading-relaxed text-slate-300">{vision}</p>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }

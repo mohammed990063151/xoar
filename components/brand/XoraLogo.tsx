@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { cn } from "@/lib/cn";
 
 /** Official mark: `public/logo-xora.png` — used everywhere via this component. */
@@ -43,6 +43,7 @@ export function XoraLogo({
         className="h-full w-auto object-contain object-left"
         sizes="(max-width: 640px) 120px, 180px"
         priority
+        showLoader={false}
       />
     </span>
   );

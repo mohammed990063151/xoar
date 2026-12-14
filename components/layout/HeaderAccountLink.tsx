@@ -43,10 +43,10 @@ export function HeaderAccountLink({
           ? "w-full px-4 py-3.5 text-base"
           : "h-9 px-2.5 text-[11px] sm:px-3 sm:text-xs",
         active
-          ? "border-cyan-400/50 bg-cyan-500/15 text-white"
+          ? "border-brand-teal/60 bg-brand-teal/15 text-white"
           : compact
-            ? "border-cyan-400/35 bg-cyan-500/10 text-cyan-50 hover:bg-cyan-500/15"
-            : "border-white/15 text-slate-300 hover:border-cyan-400/40 hover:bg-white/5 hover:text-white",
+            ? "border-brand-teal/40 bg-brand-teal/10 text-snow hover:bg-brand-teal/15"
+            : "border-white/15 text-slate-300 hover:border-brand-teal/50 hover:bg-white/5 hover:text-[color:var(--text)]",
       )}
       aria-label={`${label} — ${loginHint}`}
       title={loginHint}

@@ -12,7 +12,35 @@
   --border-glow: rgba(168, 85, 247, 0.5);
 }
 
+/* ─── Brand identity: the two logo colours (turquoise + purple) ─────────── */
+:root {
+  --brand-teal: #1fe0d2;
+  --brand-purple: #9b3bea;
+  /* Text-safe tints of the same two colours (dark backgrounds). */
+  --brand-teal-ink: #2fe6d8;
+  --brand-purple-ink: #c48bff;
+}
+
+html[data-theme="light"] {
+  --brand-teal-ink: #08857c;
+  --brand-purple-ink: #7a24c7;
+}
+
+/* Surfaces that stay dark in both themes keep the bright inks. */
+.hero-section,
+.on-media {
+  --brand-teal-ink: #2fe6d8;
+  --brand-purple-ink: #c48bff;
+}
+
 @theme inline {
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-purple: var(--brand-purple);
+  --color-teal-ink: var(--brand-teal-ink);
+  --color-purple-ink: var(--brand-purple-ink);
+  /* Fixed colours that the light theme never remaps (text on brand surfaces). */
+  --color-snow: #ffffff;
+  --color-navy: #0b1220;
   --color-bg-deep: var(--bg-deep);
   --color-bg-panel: var(--bg-panel);
   --font-sans: var(--font-tajawal), var(--font-outfit), ui-sans-serif, system-ui;
@@ -687,12 +715,12 @@ html[data-theme="light"] .mobile-nav-divider {
 }
 
 .mobile-nav-panel .mobile-nav-link--active {
-  background-color: #7c3aed !important;
+  background-color: var(--brand-purple) !important;
   color: #ffffff !important;
 }
 
 .mobile-nav-panel .mobile-nav-link--cta {
-  color: #e9d5ff !important;
+  color: var(--brand-purple-ink) !important;
 }
 
 /* Light theme: dark text on white panel */
@@ -705,14 +733,14 @@ html[data-theme="light"] .mobile-nav-panel .mobile-nav-link:hover {
 }
 
 html[data-theme="light"] .mobile-nav-panel .mobile-nav-link--active {
-  background-color: #7c3aed !important;
+  background-color: var(--brand-purple) !important;
   color: #ffffff !important;
 }
 
 html[data-theme="light"] .mobile-nav-panel .mobile-nav-link--cta {
-  background-color: rgba(124, 58, 237, 0.1) !important;
-  border-color: rgba(124, 58, 237, 0.35) !important;
-  color: #5b21b6 !important;
+  background-color: rgba(155, 59, 234, 0.1) !important;
+  border-color: rgba(155, 59, 234, 0.35) !important;
+  color: var(--brand-purple-ink) !important;
 }
 
 html[data-theme="light"] .mobile-nav-panel a:not(.mobile-nav-link--active) {
@@ -723,11 +751,11 @@ html[data-theme="light"] .mobile-nav-panel a.mobile-nav-link--active {
   color: #ffffff !important;
 }
 
-html[data-theme="light"] .mobile-nav-panel a.border-cyan-400\/35,
-html[data-theme="light"] .mobile-nav-panel a.border-cyan-400\/50 {
-  background-color: rgba(6, 182, 212, 0.12) !important;
-  border-color: rgba(6, 182, 212, 0.4) !important;
-  color: #0e7490 !important;
+html[data-theme="light"] .mobile-nav-panel a.border-brand-teal\/40,
+html[data-theme="light"] .mobile-nav-panel a.border-brand-teal\/60 {
+  background-color: rgba(31, 224, 210, 0.14) !important;
+  border-color: rgba(8, 133, 124, 0.45) !important;
+  color: var(--brand-teal-ink) !important;
 }
 
 .card-neon {
@@ -770,12 +798,12 @@ svg {
   z-index: 70;
 }
 
-/* WhatsApp FAB — green glow + expanding rings (button only) */
+/* WhatsApp FAB — brand turquoise + expanding rings (button only) */
 .inquiry-fab-wa {
   overflow: visible;
   box-shadow:
-    0 0 0 0 rgba(37, 211, 102, 0.55),
-    0 0 18px 4px rgba(37, 211, 102, 0.45);
+    0 0 0 0 rgba(31, 224, 210, 0.55),
+    0 0 18px 4px rgba(31, 224, 210, 0.45);
   animation: inquiry-fab-wa-glow 2.4s ease-in-out infinite;
 }
 
@@ -793,9 +821,9 @@ svg {
   width: 100%;
   height: 100%;
   border-radius: 9999px;
-  border: 2px solid rgba(37, 211, 102, 0.75);
+  border: 2px solid rgba(31, 224, 210, 0.75);
   background: transparent;
-  box-shadow: 0 0 12px rgba(37, 211, 102, 0.35);
+  box-shadow: 0 0 12px rgba(31, 224, 210, 0.35);
   animation: inquiry-fab-wa-ripple 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
   opacity: 0;
 }
@@ -826,13 +854,13 @@ svg {
   0%,
   100% {
     box-shadow:
-      0 0 0 0 rgba(37, 211, 102, 0.4),
-      0 0 14px 3px rgba(37, 211, 102, 0.35);
+      0 0 0 0 rgba(31, 224, 210, 0.4),
+      0 0 14px 3px rgba(31, 224, 210, 0.35);
   }
   50% {
     box-shadow:
-      0 0 0 6px rgba(37, 211, 102, 0.12),
-      0 0 28px 8px rgba(37, 211, 102, 0.55);
+      0 0 0 6px rgba(31, 224, 210, 0.12),
+      0 0 28px 8px rgba(31, 224, 210, 0.55);
   }
 }
 
@@ -843,7 +871,7 @@ svg {
   }
 
   .inquiry-fab-wa {
-    box-shadow: 0 0 14px 3px rgba(37, 211, 102, 0.4);
+    box-shadow: 0 0 14px 3px rgba(31, 224, 210, 0.4);
   }
 }
 
@@ -1268,6 +1296,10 @@ html[data-theme="light"] .hero-section p {
 html[data-theme="light"] .hero-section .text-cyan-100\/90 {
   color: #cffafe !important;
 }
+html[data-theme="light"] .hero-section .text-violet-300,
+html[data-theme="light"] .hero-section .text-violet-200 {
+  color: #ddd6fe !important;
+}
 /* Muted badge pill border */
 html[data-theme="light"] .hero-section .border-white\/15 {
   border-color: rgba(255,255,255,0.22) !important;
@@ -1278,20 +1310,15 @@ html[data-theme="light"] .hero-section .bg-black\/40 {
 
 /* ─── FOOTER SOCIAL ICONS: light theme ─────────────────────────────────────── */
 
+/* One neutral tile style for every network; hover adds the brand turquoise (Footer.tsx). */
 html[data-theme="light"] footer .rounded-2xl.border.py-3 {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06) !important;
 }
-html[data-theme="light"] footer .border-emerald-500\/30 { border-color: rgba(16,185,129,0.35) !important; background-color: rgba(236,253,245,0.85) !important; }
-html[data-theme="light"] footer .border-pink-500\/30    { border-color: rgba(236,72,153,0.3)  !important; background-color: rgba(253,242,248,0.85) !important; }
-html[data-theme="light"] footer .border-slate-400\/25   { border-color: rgba(100,116,139,0.3) !important; background-color: rgba(241,245,249,0.85) !important; }
-html[data-theme="light"] footer .border-blue-500\/30    { border-color: rgba(59,130,246,0.3)  !important; background-color: rgba(239,246,255,0.85) !important; }
-html[data-theme="light"] footer .border-yellow-400\/30  { border-color: rgba(234,179,8,0.35)  !important; background-color: rgba(254,252,232,0.85) !important; }
+html[data-theme="light"] footer .rounded-2xl.border.py-3:not(:hover) {
+  background-color: #ffffff;
+}
 
-html[data-theme="light"] footer .text-emerald-300 { color: #059669 !important; }
-html[data-theme="light"] footer .text-pink-300    { color: #db2777 !important; }
 html[data-theme="light"] footer .text-slate-200   { color: #334155 !important; }
-html[data-theme="light"] footer .text-blue-300    { color: #2563eb !important; }
-html[data-theme="light"] footer .text-yellow-300  { color: #ca8a04 !important; }
 
 /* ─── PARTNERS PAGE: light theme (modal + CTA) ──────────────────────────────── */
 
@@ -2073,7 +2100,7 @@ html[data-theme="light"] .text-violet-100 {
   padding: 0.55rem 0.85rem;
   background: rgba(15, 23, 42, 0.92);
   color: #f8fafc;
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  border: 1px solid rgba(155, 59, 234, 0.45);
   font-weight: 700;
   font-size: 0.88rem;
   box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
@@ -2093,8 +2120,8 @@ html[data-theme="light"] .text-violet-100 {
   border-radius: 999px;
   color: white;
   cursor: pointer;
-  background: linear-gradient(145deg, #a855f7, #3b82f6);
-  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.45);
+  background: var(--brand-purple);
+  box-shadow: 0 12px 28px rgba(155, 59, 234, 0.4);
   animation: site-assistant-bob 1.8s ease-in-out infinite;
 }
 
@@ -2137,7 +2164,7 @@ html[data-theme="light"] .text-violet-100 {
   width: 0.78rem;
   height: 0.78rem;
   border-radius: 999px;
-  background: #34d399;
+  background: var(--brand-teal);
   border: 2px solid #fff;
   bottom: 0.18rem;
   inset-inline-end: 0.12rem;
@@ -2154,7 +2181,7 @@ html[data-theme="light"] .text-violet-100 {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  border: 2px solid rgba(168, 85, 247, 0.7);
+  border: 2px solid rgba(155, 59, 234, 0.7);
   animation: site-assistant-ring 2.2s ease-out infinite;
 }
 
@@ -2489,8 +2516,8 @@ html[data-theme="light"] .booking-total-card .text-cyan-200\/90 {
 }
 
 @keyframes site-assistant-dot {
-  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
-  70%, 100% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(31, 224, 210, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 8px rgba(31, 224, 210, 0); }
 }
 
 html[data-theme="light"] .site-assistant__panel {
@@ -2537,13 +2564,327 @@ html[data-theme="light"] .site-assistant__close {
   background: rgba(15, 23, 42, 0.06);
 }
 
+.media-image {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.media-image--fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.media-image--intrinsic {
+  line-height: 0;
+}
+
+.media-image__img {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.media-image__img.is-ready {
+  opacity: 1;
+}
+
+.media-image__loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    linear-gradient(110deg, rgba(15, 23, 42, 0.35) 8%, rgba(148, 163, 184, 0.18) 18%, rgba(15, 23, 42, 0.35) 33%);
+  background-size: 200% 100%;
+  animation: media-image-shimmer 1.15s linear infinite;
+}
+
+.media-image__spinner {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #c4b5fd;
+  animation: media-image-spin 0.7s linear infinite;
+}
+
+.media-image__error {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: #fecaca;
+  font-weight: 800;
+  background: rgba(127, 29, 29, 0.35);
+}
+
+.media-image__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+html[data-theme="light"] .media-image--fill {
+  background: rgba(226, 232, 240, 0.9);
+}
+
+html[data-theme="light"] .hero-showcase .media-image--fill {
+  background: #172033;
+}
+
+html[data-theme="light"] .media-image__loader {
+  background:
+    linear-gradient(110deg, rgba(226, 232, 240, 0.9) 8%, rgba(255, 255, 255, 0.95) 18%, rgba(226, 232, 240, 0.9) 33%);
+  background-size: 200% 100%;
+}
+
+@keyframes media-image-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes media-image-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes hero-showcase-ken {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes hero-showcase-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-showcase-ken {
+  animation: hero-showcase-ken 7s ease-out forwards;
+}
+
+.hero-showcase-shelf {
+  scroll-snap-type: x proximity;
+  mask-image: linear-gradient(to left, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+}
+
+.hero-showcase-shelf > * {
+  scroll-snap-align: center;
+}
+
+.hero-showcase-progress {
+  animation-name: hero-showcase-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* ─── HERO index: numbered list of platform sections ─────────────────────── */
+
+.hero-index-row {
+  transition: opacity 0.25s ease;
+}
+
+@media (hover: hover) {
+  .hero-index:hover .hero-index-row {
+    opacity: 0.45;
+  }
+
+  .hero-index .hero-index-row:hover,
+  .hero-index .hero-index-row:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* Light theme forces hero text white; keep the muted hierarchy readable. */
+html[data-theme="light"] .hero-section .text-slate-300 {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .hero-section .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="light"] .hero-section .text-slate-500 {
+  color: #64748b !important;
+}
+
+html[data-theme="light"] .hero-section .media-image--fill {
+  background: #172033;
+}
+
+/* ─── HOME SECTIONS (shared by components/home/*) ────────────────────────── */
+
+/*
+ * `.on-media`: wrap any text that sits on a photo. Light theme remaps
+ * .text-white / .text-slate-* to dark globally; inside .on-media they stay light.
+ */
+html[data-theme="light"] .on-media.text-white,
+html[data-theme="light"] .on-media .text-white {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .on-media .text-slate-100,
+html[data-theme="light"] .on-media .text-slate-200,
+html[data-theme="light"] .on-media .text-slate-300 {
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .on-media .text-slate-400,
+html[data-theme="light"] .on-media .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .on-media .text-violet-200,
+html[data-theme="light"] .on-media .text-violet-300 {
+  color: #ddd6fe !important;
+}
+
+html[data-theme="light"] .on-media .border-white\/10,
+html[data-theme="light"] .on-media .border-white\/15,
+html[data-theme="light"] .on-media .border-white\/20 {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html[data-theme="light"] .on-media .bg-black\/40,
+html[data-theme="light"] .on-media .bg-black\/50,
+html[data-theme="light"] .on-media .bg-black\/60 {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Home page: flat page background (no extra glow colours beyond the brand pair). */
+body:has(.home-page) {
+  background: var(--bg-deep);
+}
+
+/* The hero forces white text in light mode; brand-coloured text keeps its colour. */
+html[data-theme="light"] .hero-section .text-teal-ink {
+  color: var(--brand-teal-ink) !important;
+}
+
+html[data-theme="light"] .hero-section .text-purple-ink {
+  color: var(--brand-purple-ink) !important;
+}
+
+html[data-theme="light"] .hero-section .text-navy {
+  color: #0b1220 !important;
+}
+
+@keyframes brand-cross-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.brand-cross-spin {
+  animation: brand-cross-spin 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-cross-spin {
+    animation: none;
+  }
+}
+
+/*
+ * Entrance motion. A section with [data-reveal] gets [data-revealed] from
+ * useHomeReveal() once it scrolls into view; its .reveal children then rise in,
+ * staggered by --reveal-i. Without JS or with reduced motion nothing is hidden.
+ */
+@keyframes home-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.75rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The section's X mark gives a quarter twist as the section arrives. */
+@keyframes home-mark-twist {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] .reveal,
+  [data-reveal] .reveal-mark {
+    opacity: 0;
+  }
+
+  /* "backwards" covers the stagger delay; once finished nothing is left applied. */
+  [data-reveal][data-revealed] .reveal {
+    opacity: 1;
+    animation: home-reveal 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(min(var(--reveal-i, 0), 8) * 90ms);
+  }
+
+  [data-reveal][data-revealed] .reveal-mark {
+    opacity: 1;
+    animation: home-mark-twist 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards;
+  }
+}
+
+@media print {
+  [data-reveal] .reveal,
+  [data-reveal] .reveal-mark {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+/* Error text stays legible on the light background. */
+html[data-theme="light"] [data-home-section] .text-red-300,
+html[data-theme="light"] [data-home-section] .text-red-400 {
+  color: #b91c1c !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-assistant__button,
   .site-assistant__rings span,
   .site-assistant__bubble,
   .site-assistant__face img,
   .site-assistant__shine,
-  .site-assistant__live {
+  .site-assistant__live,
+  .media-image__loader,
+  .media-image__spinner,
+  .hero-showcase-ken,
+  .hero-showcase-progress {
     animation: none;
+  }
+
+  .media-image__img {
+    transition: none;
   }
 }

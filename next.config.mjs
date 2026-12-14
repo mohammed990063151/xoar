@@ -1,15 +1,5 @@
 /** @type {import('next').NextConfig} */
 
-const LOCAL_LARAVEL = "http://127.0.0.1:8000";
-const PRODUCTION_LARAVEL = "https://xoraplus.com";
-
-function defaultLaravelOrigin() {
-  return process.env.NODE_ENV === "production" ? PRODUCTION_LARAVEL : LOCAL_LARAVEL;
-}
-
-const apiProxyTarget =
-  process.env.API_PROXY_TARGET?.replace(/\/$/, "") ?? defaultLaravelOrigin();
-
 const nextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
@@ -41,18 +31,10 @@ const nextConfig = {
       },
     ];
   },
-  async rewrites() {
-    return [
-      {
-        source: "/storage/:path*",
-        destination: `${apiProxyTarget}/storage/:path*`,
-      },
-    ];
-  },
   images: {
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
     formats: ["image/avif", "image/webp"],
-    minimumCacheTTL: 60,
+    minimumCacheTTL: 86400,
     qualities: [75, 95],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },

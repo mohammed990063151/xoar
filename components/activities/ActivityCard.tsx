@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { motion } from "framer-motion";
 import { BookButton } from "@/components/ui/BookButton";
 import { cn } from "@/lib/cn";
@@ -85,7 +85,6 @@ export function ActivityCard({
           fill
           className="object-cover"
           sizes="(max-width:640px) 100vw, 32rem"
-          priority
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
       </div>

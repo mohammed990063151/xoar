@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ActivityCardGrid } from "@/components/activities/ActivityCardGrid";
-import { ScrollReveal } from "@/components/motion/ScrollReveal";
-import { EventRequestLink } from "@/components/ui/EventRequestLink";
+import { HomeSectionHeader, homeFocusRing } from "@/components/home/HomeSectionHeader";
+import { revealDelay, useHomeReveal } from "@/components/home/useHomeReveal";
+import { MediaImage } from "@/components/ui/MediaImage";
+import { toActivityCardData } from "@/lib/activity";
+import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n";
-import { homeSection, homeSectionTitle, siteContainer } from "@/lib/layout";
+import { homeSection, siteContainer } from "@/lib/layout";
 import type { Activity } from "@/types/api";
 
 export interface EntertainmentSectionCopy {
@@ -21,62 +23,100 @@ interface EntertainmentActivitiesSectionProps {
   readonly activities: readonly Activity[];
 }
 
+const TITLE_ID = "home-activities-title";
+
+/**
+ * Exactly one row at every width: 2 cards on phones, 3 from tablets, 4 from wide desktops.
+ * Items past the row are hidden with CSS so server and client render the same markup.
+ */
+const ROW_VISIBILITY = ["", "", "hidden md:block", "hidden xl:block"] as const;
+const MAX_CARDS = ROW_VISIBILITY.length;
+
+function ActivityTile({
+  activity,
+  locale,
+}: {
+  readonly activity: Activity;
+  readonly locale: Locale;
+}): React.ReactElement {
+  const card = toActivityCardData(activity);
+  const price = card.price?.trim();
+  const wasPrice = card.comparePrice?.trim();
+  const meta = [activity.city ?? card.location, activity.duration].filter(Boolean).join(" · ");
+
+  return (
+    <Link
+      href={localizedPath(locale, `/activities/${activity.slug}`)}
+      className={cn("group block rounded-2xl", homeFocusRing)}
+    >
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl rounded-se-[2.5rem] bg-white/[0.04]">
+        <MediaImage
+          src={card.image}
+          alt=""
+          fill
+          sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 46vw"
+          showLoader={false}
+          className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+        />
+        {price ? (
+          <span className="absolute bottom-3 start-3 inline-flex items-baseline gap-1.5 rounded-full bg-brand-teal px-3 py-1 text-xs font-bold text-navy sm:text-sm">
+            {price}
+            {wasPrice && wasPrice !== price ? (
+              <s className="text-[0.7rem] font-semibold text-navy/60">{wasPrice}</s>
+            ) : null}
+          </span>
+        ) : null}
+      </div>
+      <h3 className="mt-3 line-clamp-2 text-sm font-bold leading-snug text-white sm:text-base">
+        {activity.title}
+      </h3>
+      {meta ? <p className="mt-1 truncate text-xs text-slate-400 sm:text-sm">{meta}</p> : null}
+    </Link>
+  );
+}
+
 export function EntertainmentActivitiesSection({
   locale,
   section,
   activities,
 }: EntertainmentActivitiesSectionProps): React.ReactElement {
-  const activitiesPath = localizedPath(locale, "/activities");
   const ar = locale === "ar";
+  const revealRef = useHomeReveal<HTMLElement>();
+  const visible = activities.slice(0, MAX_CARDS);
 
   return (
-    <section className={homeSection} id="entertainment-activities">
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(168,85,247,0.12),transparent)]"
-        aria-hidden
-      />
+    <section
+      ref={revealRef}
+      data-reveal
+      id="entertainment-activities"
+      data-home-section="activities"
+      aria-labelledby={TITLE_ID}
+      className={homeSection}
+    >
       <div className={siteContainer}>
-        <ScrollReveal>
-          <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-end sm:justify-between sm:text-start">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-400/90">
-                {ar ? "استكشف" : "Explore"}
-              </p>
-              <h2 className={`mt-2 ${homeSectionTitle}`}>{section.title}</h2>
-              <p className="mt-3 text-base leading-relaxed text-slate-400">{section.subtitle}</p>
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:w-auto">
-              <Link
-                href={activitiesPath}
-                scroll={false}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-5 py-2.5 text-sm font-medium text-violet-100 transition hover:border-violet-400/50 hover:bg-violet-500/20 sm:w-auto"
-              >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-600/40" aria-hidden>
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="M20 20l-3-3" strokeLinecap="round" />
-                  </svg>
-                </span>
-                {ar ? "استكشف الأنشطة الترفيهية" : "Explore entertainment"}
-                <span className="text-lg rtl:rotate-180" aria-hidden>
-                  →
-                </span>
-              </Link>
-              <EventRequestLink
-                locale={locale}
-                label={section.eventRequestCta ?? (ar ? "طلب فعالية" : "Request an event")}
-                className="w-full justify-center sm:w-auto"
-              />
-            </div>
-          </div>
-        </ScrollReveal>
+        <HomeSectionHeader
+          titleId={TITLE_ID}
+          eyebrow={ar ? "احجز تجربتك" : "Book an experience"}
+          title={section.title}
+          subtitle={section.subtitle}
+          action={{
+            href: localizedPath(locale, "/activities"),
+            label: ar ? "عرض كل الأنشطة" : "All activities",
+          }}
+        />
 
-        {activities.length === 0 ? (
-          <p className="mt-12 text-center text-slate-500">
+        {visible.length === 0 ? (
+          <p className="mt-10 text-slate-400">
             {ar ? "لا توجد أنشطة منشورة حالياً." : "No activities published yet."}
           </p>
         ) : (
-          <ActivityCardGrid locale={locale} activities={activities} className="mt-10 sm:mt-14" />
+          <ul role="list" className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+            {visible.map((activity, index) => (
+              <li key={activity.slug} className={cn("reveal min-w-0", ROW_VISIBILITY[index])} style={revealDelay(index + 1)}>
+                <ActivityTile activity={activity} locale={locale} />
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </section>
