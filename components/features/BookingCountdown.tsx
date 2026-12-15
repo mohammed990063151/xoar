@@ -57,10 +57,10 @@ export function BookingCountdown({
 
   if (compact) {
     return (
-      <div className="rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-center text-xs text-amber-100">
+      <div className="rounded-xl border border-brand-purple/25 bg-brand-purple/10 px-3 py-2 text-center text-xs text-purple-ink">
         <div className="flex items-center justify-center gap-1.5">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300" aria-hidden />
-          <span className="font-medium text-amber-200/90">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-purple" aria-hidden />
+          <span className="font-medium text-purple-ink">
             {ar ? "ينتهي العرض خلال" : "Offer ends in"}
           </span>
         </div>
@@ -69,7 +69,7 @@ export function BookingCountdown({
           {String(h).padStart(2, "0")}:{String(m).padStart(2, "0")}:{String(s).padStart(2, "0")}
         </span>
         {endLabel ? (
-          <span className="mt-1 block text-[10px] text-amber-200/70">
+          <span className="mt-1 block text-[10px] text-purple-ink">
             {ar ? "حتى" : "Until"} {endLabel}
           </span>
         ) : null}
@@ -78,22 +78,22 @@ export function BookingCountdown({
   }
 
   return (
-    <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-center text-amber-100">
+    <div className="rounded-2xl border border-brand-purple/30 bg-brand-purple/10 px-4 py-3 text-center text-purple-ink">
       <div className="flex items-center justify-center gap-2">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-amber-300" aria-hidden />
-        <p className="text-xs uppercase tracking-wider text-amber-300/90">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-brand-purple" aria-hidden />
+        <p className="text-xs uppercase tracking-wider text-purple-ink">
           {ar ? "العداد التنازلي — ظاهر الآن" : "Countdown — live now"}
         </p>
       </div>
       <p className="mt-1 text-lg font-bold tabular-nums">
         {d > 0 && `${d} ${ar ? "يوم" : "d"} `}
         {h} {ar ? "ساعة" : "h"} {m} {ar ? "دقيقة" : "m"}{" "}
-        <span className="text-sm font-semibold text-amber-200/80">
+        <span className="text-sm font-semibold text-purple-ink">
           {s} {ar ? "ث" : "s"}
         </span>
       </p>
       {endLabel ? (
-        <p className="mt-2 text-xs text-amber-200/75">
+        <p className="mt-2 text-xs text-purple-ink">
           {ar ? "ينتهي في" : "Ends at"} {endLabel}
         </p>
       ) : null}

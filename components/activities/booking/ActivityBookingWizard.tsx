@@ -125,7 +125,7 @@ export function ActivityBookingWizard({
                             onClick={() => setSelectedDate(day)}
                             className={
                               selected
-                                ? "rounded-xl border border-cyan-400/50 bg-cyan-500/20 px-3 py-2 text-sm font-medium text-cyan-100"
+                                ? "rounded-xl border border-brand-teal/50 bg-brand-teal/20 px-3 py-2 text-sm font-medium text-teal-ink"
                                 : "rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-300 hover:border-white/20"
                             }
                           >
@@ -167,8 +167,8 @@ export function ActivityBookingWizard({
                         ))}
                       </select>
                     </label>
-                    <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3">
-                      <p className="text-xs text-cyan-200/80">{labels.total}</p>
+                    <div className="rounded-xl border border-brand-teal/30 bg-brand-teal/10 p-3">
+                      <p className="text-xs text-teal-ink">{labels.total}</p>
                       <p className="text-2xl font-bold text-white">{totalLabel}</p>
                     </div>
                   </div>
@@ -176,7 +176,7 @@ export function ActivityBookingWizard({
                 <button
                   type="button"
                   onClick={() => setStep("checkout")}
-                  className="mt-8 w-full rounded-2xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/25"
+                  className="mt-8 w-full rounded-2xl bg-gradient-to-l from-brand-purple to-brand-teal py-3.5 font-semibold text-snow shadow-lg shadow-brand-purple/25"
                 >
                   {labels.continuePayment}
                 </button>
@@ -204,7 +204,7 @@ export function ActivityBookingWizard({
                       <input
                         name="name"
                         required
-                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-cyan-400/50"
+                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-brand-teal/50"
                       />
                     </label>
                     <label className="text-sm text-slate-300">
@@ -213,7 +213,7 @@ export function ActivityBookingWizard({
                         name="email"
                         type="email"
                         required
-                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-cyan-400/50"
+                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-brand-teal/50"
                       />
                     </label>
                     <label className="text-sm text-slate-300">
@@ -222,7 +222,7 @@ export function ActivityBookingWizard({
                         name="phone"
                         type="tel"
                         required
-                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-cyan-400/50"
+                        className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-white outline-none focus:border-brand-teal/50"
                       />
                     </label>
                   </div>
@@ -245,7 +245,7 @@ export function ActivityBookingWizard({
                           onClick={() => setPaymentMethod(id)}
                           className={
                             paymentMethod === id
-                              ? "rounded-xl border border-cyan-400/50 bg-cyan-500/15 px-4 py-2 text-sm font-medium text-cyan-100"
+                              ? "rounded-xl border border-brand-teal/50 bg-brand-teal/15 px-4 py-2 text-sm font-medium text-teal-ink"
                               : "rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300"
                           }
                         >
@@ -256,7 +256,7 @@ export function ActivityBookingWizard({
                   </div>
 
                   <p className="flex items-center gap-2 text-xs text-slate-500">
-                    <span className="text-emerald-400">✓</span>
+                    <span className="text-teal-ink">✓</span>
                     {labels.securePayment}
                   </p>
 
@@ -271,7 +271,7 @@ export function ActivityBookingWizard({
                     <button
                       type="submit" data-track="activity_booking_wizard_submit"
                       disabled={loading}
-                      className="flex-1 rounded-2xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-3.5 font-semibold text-white disabled:opacity-50"
+                      className="flex-1 rounded-2xl bg-gradient-to-l from-brand-purple to-brand-teal py-3.5 font-semibold text-snow disabled:opacity-50"
                     >
                       {loading ? "..." : labels.proceed}
                     </button>
@@ -287,15 +287,15 @@ export function ActivityBookingWizard({
                 animate={{ opacity: 1, scale: 1 }}
                 className="p-5 text-center sm:p-10"
               >
-                <p className="text-3xl font-black tracking-tight text-transparent bg-gradient-to-l from-violet-300 via-cyan-300 to-emerald-300 bg-clip-text sm:text-4xl">
+                <p className="text-3xl font-black tracking-tight text-transparent bg-gradient-to-l from-brand-purple via-brand-teal to-brand-teal bg-clip-text sm:text-4xl">
                   {labels.successTitle}
                 </p>
                 <p className="mt-2 text-slate-400">{labels.successSubtitle}</p>
 
-                <div className="mx-auto mt-8 max-w-sm rotate-[-2deg] rounded-2xl border border-dashed border-cyan-400/40 bg-gradient-to-br from-slate-900 to-slate-950 p-6 shadow-xl">
+                <div className="mx-auto mt-8 max-w-sm rotate-[-2deg] rounded-2xl border border-dashed border-brand-teal/40 bg-gradient-to-br from-slate-900 to-slate-950 p-6 shadow-xl">
                   <p className="text-xs uppercase tracking-widest text-slate-500">{labels.ticket}</p>
-                  <p className="mt-2 font-mono text-2xl font-bold text-cyan-300">{confirmationCode}</p>
-                  <span className="mt-3 inline-block rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+                  <p className="mt-2 font-mono text-2xl font-bold text-teal-ink">{confirmationCode}</p>
+                  <span className="mt-3 inline-block rounded-full border border-brand-teal/40 bg-brand-teal/15 px-3 py-1 text-xs font-semibold text-teal-ink">
                     {labels.confirmed}
                   </span>
                   <p className="mt-4 text-sm text-white">{activity.title}</p>

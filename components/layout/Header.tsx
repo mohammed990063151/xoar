@@ -95,21 +95,10 @@ function NavTextLink({
       onClick={(e) => {
         if (isExactPage) e.preventDefault();
       }}
-      className={cn(
-        "relative inline-flex h-9 items-center whitespace-nowrap pb-0.5 text-sm font-medium transition-colors",
-        active
-          ? "text-[color:var(--text)]"
-          : "text-[color:var(--text-muted)] hover:text-[color:var(--text)]",
-      )}
+      aria-current={active ? "page" : undefined}
+      className={cn("nav-pill", active && "is-active")}
     >
       {children}
-      <span
-        className={cn(
-          "absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-brand-purple transition-opacity",
-          active ? "opacity-100" : "opacity-0 hover:opacity-60",
-        )}
-        aria-hidden
-      />
     </Link>
   );
 }
@@ -163,7 +152,7 @@ export function Header({
         <div
           className={cn(
             siteContainer,
-            "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-3 sm:gap-x-4 sm:py-3.5 lg:gap-x-4 xl:gap-x-6",
+            "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-3 sm:gap-x-4 sm:py-3.5 lg:gap-x-4 lg:py-4 2xl:gap-x-8",
           )}
         >
           <Link
@@ -180,7 +169,7 @@ export function Header({
           </Link>
 
           <nav
-            className="hidden min-w-0 items-center justify-center gap-2.5 xl:gap-4 2xl:gap-5 lg:flex"
+            className="nav-shell hidden min-w-0 items-center justify-center gap-0 justify-self-center lg:flex"
             aria-label="Main"
           >
             {navKeys.map(({ href, key }) => {

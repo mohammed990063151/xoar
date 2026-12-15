@@ -1,4 +1,5 @@
 "use client";
+import { BrandCross } from "@/components/brand/BrandCross";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -881,7 +882,7 @@ export function ActivityBookingPanel({
                       }
                     >
                       <span className="block text-sm font-semibold text-white">
-                        🎁 {labels.giftModeGift}
+                        {labels.giftModeGift}
                       </span>
                       <span className="mt-0.5 block text-xs text-slate-400">
                         {labels.giftModeGiftHint}
@@ -895,9 +896,9 @@ export function ActivityBookingPanel({
                     <button
                       type="button"
                       onClick={() => setGiftModalOpen(true)}
-                      className="mt-3 rounded-full bg-gradient-to-l from-brand-purple to-brand-purple px-5 py-2.5 text-sm font-bold text-white"
+                      className="mt-3 rounded-full bg-brand-purple px-5 py-2.5 text-sm font-bold text-snow"
                     >
-                      🎁 {labels.giftModalTitle}
+                      {labels.giftModalTitle}
                     </button>
                   </div>
                 ) : null}
@@ -1343,7 +1344,7 @@ export function ActivityBookingPanel({
                   </div>
                 )}
                 <p className="mt-3 flex items-center justify-center gap-2 text-center text-[11px] text-slate-500">
-                  <span className="text-teal-ink">🔒</span>
+                  <BrandCross className="h-3 w-3" />
                   {labels.securePayment}
                 </p>
               </section>

@@ -93,14 +93,14 @@ export function GiftBookingModal({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="w-full max-w-md overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-b from-slate-900 to-slate-950 shadow-2xl"
+            className="w-full max-w-md overflow-hidden rounded-3xl border border-brand-purple/30 bg-gradient-to-b from-slate-900 to-slate-950 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="border-b border-white/10 bg-violet-600/10 px-5 py-4">
+            <div className="border-b border-white/10 bg-brand-purple/10 px-5 py-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-violet-300">
-                    🎁 {labels.giftBooking}
+                  <p className="text-xs font-medium uppercase tracking-wider text-purple-ink">
+                    {labels.giftBooking}
                   </p>
                   <h2 id="gift-modal-title" className="mt-1 text-lg font-bold text-white">
                     {labels.giftModalTitle}
@@ -142,7 +142,7 @@ export function GiftBookingModal({
                 <input
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-violet-400/50"
+                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-brand-purple/50"
                   autoFocus
                 />
               </label>
@@ -153,7 +153,7 @@ export function GiftBookingModal({
                   type="tel"
                   value={form.phone}
                   onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-violet-400/50"
+                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-brand-purple/50"
                 />
               </label>
 
@@ -163,7 +163,7 @@ export function GiftBookingModal({
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-violet-400/50"
+                  className="mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-brand-purple/50"
                 />
               </label>
 
@@ -174,7 +174,7 @@ export function GiftBookingModal({
                   value={form.message}
                   onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                   placeholder={ar ? "مثال: عيد ميلاد سعيد!" : "e.g. Happy birthday!"}
-                  className="mt-1.5 w-full resize-none rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-violet-400/50"
+                  className="mt-1.5 w-full resize-none rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-brand-purple/50"
                 />
               </label>
 
@@ -189,7 +189,7 @@ export function GiftBookingModal({
                 <button
                   type="button"
                   onClick={saveGift}
-                  className="flex-1 rounded-xl bg-gradient-to-l from-violet-600 to-fuchsia-600 py-3 text-sm font-bold text-white"
+                  className="flex-1 rounded-xl bg-gradient-to-l from-brand-purple to-brand-teal py-3 text-sm font-bold text-snow"
                 >
                   {labels.giftSave}
                 </button>

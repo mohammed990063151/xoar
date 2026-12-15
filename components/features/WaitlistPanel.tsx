@@ -52,7 +52,7 @@ export function WaitlistPanel({
   return (
     <div
       id="book"
-      className="scroll-mt-28 rounded-3xl border border-amber-500/30 bg-gradient-to-b from-amber-950/40 to-slate-950 p-5 sm:p-6"
+      className="scroll-mt-28 rounded-3xl border border-brand-purple/30 bg-gradient-to-b from-brand-purple/10 to-transparent p-5 sm:p-6"
     >
       <h3 className="text-lg font-bold text-white">
         {ar ? "الفعالية ممتلئة — قائمة الانتظار" : "Sold out — join waitlist"}
@@ -63,7 +63,7 @@ export function WaitlistPanel({
           : "We will notify you as soon as a spot opens."}
       </p>
       {done ? (
-        <p className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+        <p className="mt-4 rounded-xl border border-brand-teal/30 bg-brand-teal/10 px-4 py-3 text-sm text-teal-ink">
           {done}
         </p>
       ) : (
@@ -91,7 +91,7 @@ export function WaitlistPanel({
             type="button"
             disabled={loading || !name || !email}
             onClick={() => void join()}
-            className="w-full rounded-2xl bg-gradient-to-l from-amber-600 to-orange-600 py-3.5 text-sm font-bold text-white disabled:opacity-50"
+            className="w-full rounded-2xl bg-gradient-to-l from-brand-purple to-brand-teal py-3.5 text-sm font-bold text-snow disabled:opacity-50"
           >
             {loading ? "…" : ar ? "انضم لقائمة الانتظار" : "Join waitlist"}
           </button>

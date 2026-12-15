@@ -1072,8 +1072,8 @@ export function EventConfiguratorForm({
             ) : null}
           </section>
 
-          <div className="sticky bottom-3 z-20 flex flex-col gap-3 rounded-2xl border border-brand-teal/30 bg-[#0b1220]/95 p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.35)] backdrop-blur sm:static sm:flex-row sm:items-center sm:justify-between sm:border-white/10 sm:bg-black/30 sm:shadow-none">
-            <p className="text-sm text-slate-400">
+          <div className="event-cfg-summary sticky bottom-3 z-20 flex flex-col gap-3 rounded-2xl border border-brand-teal/30 bg-[#0b1220]/95 p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.35)] backdrop-blur sm:static sm:flex-row sm:items-center sm:justify-between sm:border-white/10 sm:bg-black/30 sm:shadow-none">
+            <p className="event-cfg-muted text-sm font-medium text-slate-400">
               {[
                 category ? `${ar ? "النوع" : "Type"}: ${category}` : null,
                 occasionLabel ? `${ar ? "المناسبة" : "Occasion"}: ${occasionLabel}` : null,

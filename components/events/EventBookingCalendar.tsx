@@ -25,6 +25,8 @@ interface EventBookingCalendarProps {
   /** Override heading — e.g. equipment rental */
   readonly heading?: string;
   readonly subheading?: string;
+  /** One-day bookings only (no multi-day range) */
+  readonly singleDay?: boolean;
 }
 
 type DayStatus = "available" | "blocked" | "full" | "past";
@@ -55,6 +57,7 @@ export function EventBookingCalendar({
   daysAhead = 180,
   heading,
   subheading,
+  singleDay = false,
 }: EventBookingCalendarProps): React.ReactElement {
   const ar = locale === "ar";
   const bookable = useMemo(() => new Set(availability?.bookableDates ?? []), [availability]);
@@ -124,7 +127,7 @@ export function EventBookingCalendar({
 
   function pick(iso: string, status: DayStatus): void {
     if (status !== "available") return;
-    if (bookable.size === 1) {
+    if (singleDay || bookable.size === 1) {
       onChange({ dateFrom: iso, dateTo: iso });
       setPickingEnd(false);
       return;
@@ -139,8 +142,15 @@ export function EventBookingCalendar({
     setPickingEnd(false);
   }
 
-  const summary =
-    dateFrom && dateTo
+  const summary = singleDay
+    ? dateFrom
+      ? ar
+        ? `يوم ${dateFrom}`
+        : dateFrom
+      : ar
+        ? "اختر يوم الفعالية"
+        : "Pick the event day"
+    : dateFrom && dateTo
       ? ar
         ? `من ${dateFrom} إلى ${dateTo}`
         : `${dateFrom} → ${dateTo}`
@@ -185,8 +195,8 @@ export function EventBookingCalendar({
           <i className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden />
           {ar ? "متاح" : "Open"}
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/25 bg-rose-500/10 px-2 py-0.5 text-rose-100">
-          <i className="h-1.5 w-1.5 rounded-full bg-rose-300" aria-hidden />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/25 bg-rose-500/10 px-2 py-0.5 text-rose-ink">
+          <i className="h-1.5 w-1.5 rounded-full bg-rose-400" aria-hidden />
           {ar ? "مقفل" : "Locked"}
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-purple/25 bg-brand-purple/10 px-2 py-0.5 text-purple-ink">
@@ -258,8 +268,8 @@ export function EventBookingCalendar({
                       cell.status === "full" &&
                         "border border-brand-purple/30 bg-brand-purple/10 text-purple-ink",
                       cell.status === "blocked" &&
-                        "border border-rose-400/25 bg-rose-500/10 text-rose-200/60 line-through",
-                      cell.status === "past" && "text-slate-700/40 line-through",
+                        "border border-rose-400/25 bg-rose-500/10 text-rose-ink/70 line-through",
+                      cell.status === "past" && "text-slate-ink/50 line-through",
                     )}
                   >
                     <span className="font-semibold leading-none">{cell.date.getDate()}</span>
@@ -285,7 +295,7 @@ export function EventBookingCalendar({
                   className={cn(
                     "flex aspect-square flex-col items-center justify-center rounded-lg text-sm font-semibold transition",
                     selectedEdge &&
-                      "bg-gradient-to-br from-brand-purple to-brand-teal text-white shadow-md",
+                      "bg-gradient-to-br from-brand-purple to-brand-teal text-snow shadow-md",
                     ranged && !selectedEdge && "bg-brand-purple/25 text-purple-ink",
                     !ranged &&
                       !selectedEdge &&

@@ -479,6 +479,7 @@ export function EquipmentDetailView({
 
             <form data-track-form="equipment_booking" className="mt-5 space-y-4" onSubmit={handleSubmit}>
               <EventBookingCalendar
+                singleDay
                 locale={locale}
                 dateFrom={dateFrom}
                 dateTo={dateTo}
@@ -488,11 +489,11 @@ export function EquipmentDetailView({
                 }}
                 availability={offering.availability}
                 daysAhead={offering.bookingDaysAhead ?? offering.availability?.bookingDaysAhead ?? 180}
-                heading={ar ? "أيام التأجير" : "Rental days"}
+                heading={ar ? "يوم التأجير" : "Rental day"}
                 subheading={
                   ar
-                    ? "الأيام المقفلة أو المكتملة غير متاحة — اختر البداية ثم النهاية."
-                    : "Locked or full days are unavailable — pick start, then end."
+                    ? "الأيام المقفلة أو المكتملة غير متاحة — اختر يوم التأجير."
+                    : "Locked or full days are unavailable — pick one rental day."
                 }
               />
 

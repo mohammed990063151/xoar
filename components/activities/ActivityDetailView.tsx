@@ -37,6 +37,7 @@ import type { Activity, FaqItem } from "@/types/api";
 import type { Locale } from "@/lib/i18n";
 import { scrollToHashWhenReady } from "@/lib/scroll-to";
 import { cn } from "@/lib/cn";
+import { BrandCross } from "@/components/brand/BrandCross";
 import { localizedPath } from "@/lib/i18n";
 import { gridCards3, pageBottom, scrollRow, siteContainer } from "@/lib/layout";
 
@@ -163,7 +164,7 @@ export function ActivityDetailView({
           <div id="activity-hero" className="relative scroll-mt-24 space-y-4">
             {rating ? (
               <span className="absolute start-4 top-4 z-10 rounded-full border border-brand-purple/40 bg-black/50 px-3 py-1.5 text-sm font-semibold text-purple-ink backdrop-blur-md">
-                ★ {Number(rating).toFixed(1)}
+                {Number(rating).toFixed(1)}
                 {reviewsCount ? (
                   <span className="ms-1 text-xs font-normal text-slate-400">
                     ({reviewsCount})
@@ -214,15 +215,12 @@ export function ActivityDetailView({
 
           <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:gap-2.5">
             {activity.location ? (
-              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-brand-purple/20 bg-brand-purple/5 px-3.5 py-3 min-[400px]:col-span-2">
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-purple/15 text-lg"
-                  aria-hidden
-                >
-                  📍
+              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3 min-[400px]:col-span-2">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-purple/10" aria-hidden>
+                  <BrandCross className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-purple-ink">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-ink">
                     {locale === "ar" ? "الموقع" : "Location"}
                   </p>
                   <p className="truncate text-sm font-medium text-white" title={activity.location}>
@@ -233,14 +231,11 @@ export function ActivityDetailView({
             ) : null}
             {activity.duration ? (
               <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-lg"
-                  aria-hidden
-                >
-                  ⏱
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-purple/10" aria-hidden>
+                  <BrandCross className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-ink">
                     {locale === "ar" ? "المدة" : "Duration"}
                   </p>
                   <p className="text-sm font-medium text-slate-200">{activity.duration}</p>
@@ -248,12 +243,9 @@ export function ActivityDetailView({
               </div>
             ) : null}
             {hasCoords ? (
-              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-brand-teal/25 bg-brand-teal/10 px-3.5 py-3">
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal/20 text-lg"
-                  aria-hidden
-                >
-                  🗺
+              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-purple/10" aria-hidden>
+                  <BrandCross className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-ink">
@@ -285,9 +277,9 @@ export function ActivityDetailView({
               />
             ) : null}
             {activity.price || activity.activeCoupon ? (
-              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-brand-teal/30 bg-brand-teal/10 px-3.5 py-3 min-[400px]:col-span-2 sm:col-span-1">
+              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3 min-[400px]:col-span-2 sm:col-span-1">
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal/20 text-xs font-bold text-teal-ink"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-purple/10 text-xs font-bold text-purple-ink"
                   aria-hidden
                 >
                   {locale === "ar" ? "ر.س" : "SAR"}
@@ -421,9 +413,7 @@ export function ActivityDetailView({
                 <div className="space-y-4">
                   {activity.location ? (
                     <p className="flex items-start gap-2 text-base text-white">
-                      <span className="text-lg" aria-hidden>
-                        📍
-                      </span>
+                      <BrandCross className="mt-1.5 h-3.5 w-3.5 shrink-0" />
                       <span>{activity.location}</span>
                     </p>
                   ) : null}

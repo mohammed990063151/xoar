@@ -66,32 +66,29 @@ function FilterSelect({
   );
 }
 
-function FilterDateRangeCalendar({
+function FilterDateCalendar({
   locale,
   dateFrom,
-  dateTo,
   availableDates,
   onChange,
 }: {
   readonly locale: Locale;
   readonly dateFrom: string;
-  readonly dateTo: string;
   readonly availableDates: string[];
   readonly onChange: (next: { dateFrom: string; dateTo: string }) => void;
 }): React.ReactElement {
   const ar = locale === "ar";
-  const bookable = useMemo(() => new Set(availableDates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))), [availableDates]);
+  const bookable = useMemo(
+    () => new Set(availableDates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))),
+    [availableDates],
+  );
 
   const fromDate = parseIso(dateFrom);
-  const toDate = parseIso(dateTo);
-  const [viewMonth, setViewMonth] = useState(() =>
-    startOfMonth(fromDate ?? toDate ?? new Date()),
-  );
-  /** First click sets start; second click sets end. */
-  const [pickingEnd, setPickingEnd] = useState(Boolean(dateFrom && !dateTo));
+  const [viewMonth, setViewMonth] = useState(() => startOfMonth(fromDate ?? new Date()));
 
   useEffect(() => {
-    if (fromDate) setViewMonth(startOfMonth(fromDate));
+    const d = parseIso(dateFrom);
+    if (d) setViewMonth(startOfMonth(d));
   }, [dateFrom]);
 
   const monthLabel = viewMonth.toLocaleDateString(ar ? "ar-SA" : "en-US", {
@@ -100,163 +97,127 @@ function FilterDateRangeCalendar({
   });
 
   const weekDays = ar
-    ? ["أح", "إث", "ث", "أر", "خ", "ج", "س"]
+    ? ["أحد", "إثن", "ثلا", "أرب", "خمي", "جمع", "سبت"]
     : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  const todayIso = toIsoDate(new Date());
 
   const cells = useMemo(() => {
     const first = startOfMonth(viewMonth);
     const startPad = first.getDay();
     const daysInMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate();
-    const todayIso = toIsoDate(new Date());
     const items: Array<{ date: Date | null; iso: string; disabled: boolean; hasEvent: boolean }> = [];
-
     for (let i = 0; i < startPad; i++) {
       items.push({ date: null, iso: "", disabled: true, hasEvent: false });
     }
     for (let day = 1; day <= daysInMonth; day++) {
       const date = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), day);
       const iso = toIsoDate(date);
-      items.push({
-        date,
-        iso,
-        disabled: iso < todayIso,
-        hasEvent: bookable.has(iso),
-      });
+      items.push({ date, iso, disabled: iso < todayIso, hasEvent: bookable.has(iso) });
     }
     return items;
-  }, [viewMonth, bookable]);
+  }, [viewMonth, bookable, todayIso]);
 
-  const todayIso = toIsoDate(new Date());
-
-  function inRange(iso: string): boolean {
-    if (!dateFrom) return false;
-    const end = dateTo || dateFrom;
-    const a = dateFrom <= end ? dateFrom : end;
-    const b = dateFrom <= end ? end : dateFrom;
-    return iso >= a && iso <= b;
-  }
-
+  /** One day only: picking the selected day again clears it. */
   function pick(iso: string): void {
-    if (!dateFrom || (dateFrom && dateTo) || !pickingEnd) {
-      onChange({ dateFrom: iso, dateTo: "" });
-      setPickingEnd(true);
-      return;
-    }
-
-    if (iso < dateFrom) {
-      onChange({ dateFrom: iso, dateTo: dateFrom });
-    } else {
-      onChange({ dateFrom, dateTo: iso });
-    }
-    setPickingEnd(false);
+    if (iso === dateFrom) onChange({ dateFrom: "", dateTo: "" });
+    else onChange({ dateFrom: iso, dateTo: iso });
   }
 
-  function clear(): void {
-    onChange({ dateFrom: "", dateTo: "" });
-    setPickingEnd(false);
-  }
-
-  const summary =
-    dateFrom && dateTo
-      ? ar
-        ? `من ${dateFrom} إلى ${dateTo}`
-        : `${dateFrom} → ${dateTo}`
-      : dateFrom
-        ? ar
-          ? `من ${dateFrom} — اختر يوم النهاية`
-          : `From ${dateFrom} — pick end day`
-        : ar
-          ? "اختر يوم البداية ثم يوم النهاية"
-          : "Pick start day, then end day";
+  const prettyDate = fromDate
+    ? fromDate.toLocaleDateString(ar ? "ar-SA" : "en-US", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "";
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-bold text-white">{ar ? "الفترة" : "Date range"}</p>
-        {dateFrom || dateTo ? (
-          <button
-            type="button"
-            onClick={clear}
-            className="rounded-full border border-brand-teal/30 px-2.5 py-1 text-xs font-medium text-teal-ink transition hover:bg-brand-teal/10"
-          >
-            {ar ? "مسح الفترة" : "Clear range"}
-          </button>
-        ) : null}
-      </div>
+      <p className="text-sm font-bold text-white">{ar ? "اليوم" : "Day"}</p>
 
-      <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.01] p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.28)] sm:p-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="filter-cal">
+        <div className="filter-cal__nav">
           <button
             type="button"
             onClick={() =>
               setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1))
             }
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-lg text-slate-300 transition hover:border-brand-teal/40 hover:text-white"
+            className="filter-cal__arrow"
             aria-label={ar ? "الشهر السابق" : "Previous month"}
           >
-            ‹
+            <span aria-hidden className="rtl:-scale-x-100">‹</span>
           </button>
-          <p className="text-sm font-bold text-white">{monthLabel}</p>
+          <p className="filter-cal__month">{monthLabel}</p>
           <button
             type="button"
             onClick={() =>
               setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1))
             }
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-lg text-slate-300 transition hover:border-brand-teal/40 hover:text-white"
+            className="filter-cal__arrow"
             aria-label={ar ? "الشهر التالي" : "Next month"}
           >
-            ›
+            <span aria-hidden className="rtl:-scale-x-100">›</span>
           </button>
         </div>
 
-        <div className="mb-2 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-400">
+        <div className="filter-cal__grid filter-cal__weekdays">
           {weekDays.map((d) => (
             <span key={d}>{d}</span>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1">
+        <div className="filter-cal__grid">
           {cells.map((cell, i) => {
-            if (!cell.date) {
-              return <span key={`empty-${i}`} className="aspect-square" />;
-            }
-            const isStart = dateFrom === cell.iso;
-            const isEnd = (dateTo || dateFrom) === cell.iso && Boolean(dateFrom);
-            const selectedEdge = isStart || (dateTo !== "" && isEnd);
-            const ranged = inRange(cell.iso);
-            const isToday = cell.iso === todayIso;
-
+            if (!cell.date) return <span key={`empty-${i}`} />;
+            const selected = dateFrom === cell.iso;
             return (
               <button
                 key={cell.iso}
                 type="button"
                 disabled={cell.disabled}
+                aria-pressed={selected}
                 onClick={() => pick(cell.iso)}
                 className={cn(
-                  "relative flex aspect-square items-center justify-center rounded-lg text-sm font-semibold transition",
-                  selectedEdge &&
-                    "bg-brand-teal text-slate-950 shadow-md",
-                  ranged && !selectedEdge && "bg-brand-teal/20 text-teal-ink",
-                  isToday && !selectedEdge && !ranged && "text-teal-ink ring-1 ring-inset ring-brand-teal/60",
-                  !ranged &&
-                    !selectedEdge &&
-                    !cell.disabled &&
-                    "text-slate-200 hover:bg-white/10",
-                  cell.disabled && "cursor-not-allowed text-slate-700",
+                  "filter-cal__day",
+                  selected && "is-selected",
+                  !selected && cell.hasEvent && "has-event",
+                  cell.iso === todayIso && "is-today",
                 )}
               >
                 {cell.date.getDate()}
-                {cell.hasEvent && !selectedEdge ? (
-                  <span className="absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand-teal/80" />
-                ) : null}
               </button>
             );
           })}
         </div>
 
-        <p className="mt-3 rounded-xl border border-brand-teal/20 bg-brand-teal/5 px-3 py-2 text-center text-xs font-medium text-teal-ink">
-          {summary}
-        </p>
+        <div className="filter-cal__legend">
+          <span>
+            <i className="filter-cal__dot" aria-hidden />
+            {ar ? "توجد أنشطة" : "Has activities"}
+          </span>
+          <span>
+            <i className="filter-cal__dot filter-cal__dot--today" aria-hidden />
+            {ar ? "اليوم" : "Today"}
+          </span>
+        </div>
+
+        <div className={cn("filter-cal__summary", !dateFrom && "is-empty")}>
+          <span className="min-w-0 flex-1 truncate">
+            {dateFrom ? prettyDate : ar ? "اختر يوماً لعرض أنشطته" : "Pick a day to see its activities"}
+          </span>
+          {dateFrom ? (
+            <button
+              type="button"
+              onClick={() => onChange({ dateFrom: "", dateTo: "" })}
+              className="filter-cal__clear"
+              aria-label={ar ? "مسح اليوم" : "Clear day"}
+            >
+              ✕
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   );
@@ -313,25 +274,20 @@ export function ActivitiesFilters({
         onChange={(city) => onChange({ ...value, city })}
       />
 
-      <FilterDateRangeCalendar
+      <FilterDateCalendar
         locale={locale}
         dateFrom={value.dateFrom}
-        dateTo={value.dateTo}
         availableDates={options.dates}
         onChange={({ dateFrom, dateTo }) => onChange({ ...value, dateFrom, dateTo })}
       />
 
       <div>
         <p className="text-sm font-bold text-white">{labels.filterCategory}</p>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => onChange({ ...value, category: "" })}
-            className={
-              !value.category
-                ? "rounded-full border border-brand-teal/40 bg-brand-teal/15 px-3.5 py-2 text-sm font-semibold text-teal-ink"
-                : "rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-slate-300 transition hover:border-brand-teal/40 hover:text-white"
-            }
+            className={cn("cat-chip", !value.category && "is-active")}
           >
             {labels.all}
           </button>
@@ -340,11 +296,7 @@ export function ActivitiesFilters({
               key={cat}
               type="button"
               onClick={() => onChange({ ...value, category: cat })}
-              className={
-                value.category === cat
-                  ? "rounded-full border border-brand-teal/40 bg-brand-teal/15 px-3.5 py-2 text-sm font-semibold text-teal-ink"
-                  : "rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-slate-300 transition hover:border-brand-teal/40 hover:text-white"
-              }
+              className={cn("cat-chip", value.category === cat && "is-active")}
             >
               {cat}
             </button>

@@ -15,7 +15,7 @@ interface EquipmentRentalPageViewProps {
 }
 
 const fieldClass =
-  "mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-emerald-400/60 focus:shadow-[0_0_0_3px_rgba(52,211,153,0.12)]";
+  "mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-brand-teal/60 focus:shadow-[0_0_0_3px_rgba(31,224,210,0.14)]";
 
 export function EquipmentRentalPageView({
   locale,
@@ -110,11 +110,11 @@ export function EquipmentRentalPageView({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <p className="text-lg font-semibold text-emerald-100">{copy.successTitle}</p>
-              <p className="mt-2 text-sm leading-relaxed text-emerald-100/85">{copy.success}</p>
+              <p className="text-lg font-semibold text-teal-ink">{copy.successTitle}</p>
+              <p className="mt-2 text-sm leading-relaxed text-teal-ink">{copy.success}</p>
               <button
                 type="button"
-                className="mt-6 rounded-full border border-emerald-400/35 px-5 py-2.5 text-sm font-medium text-emerald-100 transition hover:bg-emerald-500/15"
+                className="mt-6 rounded-full border border-emerald-400/35 px-5 py-2.5 text-sm font-medium text-teal-ink transition hover:bg-emerald-500/15"
                 onClick={() => setSent(false)}
               >
                 {copy.sendAnother}

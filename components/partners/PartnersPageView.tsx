@@ -2,180 +2,203 @@
 
 import { MediaImage as Image } from "@/components/ui/MediaImage";
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { BrandCross } from "@/components/brand/BrandCross";
+import { AboutSection } from "@/components/about/AboutSection";
+import { revealDelay } from "@/components/about/reveal-delay";
+import { HomeArrow, HomeSectionHeader, homePrimaryButton } from "@/components/home/HomeSectionHeader";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/lib/i18n";
 import type { PartnerItem, PartnersPageContent } from "@/lib/site-page";
 import { PartnerApplyModal } from "@/components/partners/PartnerApplyModal";
-import { useDocumentTheme } from "@/hooks/useDocumentTheme";
-import {
-  pageBottom,
-  pageEyebrow,
-  pageHeroInner,
-  pageHeroSection,
-  pageIntro,
-  pageTitle,
-  siteContainer,
-} from "@/lib/layout";
+import { homeSection, homeSectionTitle, pageBottom, siteContainer } from "@/lib/layout";
 
 interface PartnersPageViewProps {
   readonly locale: Locale;
   readonly content: PartnersPageContent;
 }
 
-function PartnerLogoCard({
+type Tone = "teal" | "purple";
+
+/* Same rule as the About page: only the two logo colours, alternating. */
+const TONE_TEXT: Record<Tone, string> = { teal: "text-teal-ink", purple: "text-purple-ink" };
+const TONE_BAR: Record<Tone, string> = { teal: "bg-brand-teal", purple: "bg-brand-purple" };
+
+function toneAt(index: number): Tone {
+  return index % 2 === 0 ? "teal" : "purple";
+}
+
+/** Logos sit on a white tile so they read the same in both themes. */
+function LogoTile({
+  partner,
+  className,
+  sizes,
+}: {
+  readonly partner: PartnerItem;
+  readonly className?: string;
+  readonly sizes: string;
+}): React.ReactElement {
+  return (
+    <div className={cn("relative overflow-hidden rounded-xl bg-white", className)}>
+      {partner.logo ? (
+        <Image
+          src={partner.logo}
+          alt={partner.name}
+          fill
+          sizes={sizes}
+          className="object-contain object-center p-3 transition duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <span className="flex h-full items-center justify-center px-2 text-center text-sm font-bold text-navy">
+          {partner.name}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function PartnerCard({
   partner,
   index,
-  featured,
 }: {
   readonly partner: PartnerItem;
   readonly index: number;
-  readonly featured: boolean;
 }): React.ReactElement {
-  const reduceMotion = useReducedMotion();
-
+  const tone = toneAt(index);
+  const className =
+    "reveal group relative block overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition duration-300 hover:-translate-y-1 hover:border-white/20 sm:p-5";
   const inner = (
     <>
-      <div
-        className={cn(
-          "pointer-events-none absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100",
-          featured
-            ? "bg-[radial-gradient(circle_at_30%_20%,rgba(34,211,238,0.16),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(16,185,129,0.14),transparent_50%)]"
-            : "bg-gradient-to-b from-cyan-500/10 to-transparent",
-        )}
-        aria-hidden
-      />
-      <div
-        className={cn(
-          "relative mx-auto w-full",
-          featured ? "h-28 max-w-[12rem] sm:h-32 sm:max-w-[14rem]" : "h-20 max-w-[10rem] sm:h-24",
-        )}
-      >
-        {partner.logo ? (
-          <Image
-            src={partner.logo}
-            alt={partner.name}
-            fill
-            sizes={featured ? "224px" : "160px"}
-            className="object-contain object-center transition duration-500 group-hover:scale-110"
-            unoptimized={false}
-          />
-        ) : (
-          <span className="flex h-full items-center justify-center text-sm font-bold text-slate-300">{partner.name}</span>
-        )}
-      </div>
-      <p className="relative mt-3 text-center text-xs font-medium text-slate-500 transition group-hover:text-cyan-200/90">
-        {partner.name}
-      </p>
+      <span className={cn("absolute inset-x-0 top-0 h-1", TONE_BAR[tone])} aria-hidden />
+      <LogoTile partner={partner} className="aspect-[4/3]" sizes="(max-width: 640px) 45vw, 240px" />
+      <p className="mt-4 truncate text-center text-sm font-bold text-white">{partner.name}</p>
     </>
   );
 
-  const className = cn(
-    "group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/50 p-5 backdrop-blur-sm transition duration-500",
-    featured && "sm:col-span-2 sm:row-span-2 sm:p-8",
-  );
-
-  const motionProps = {
-    className,
-    initial: reduceMotion ? false : { opacity: 0, y: 28, scale: 0.98 },
-    whileInView: reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 },
-    viewport: { once: true, margin: "-40px" as const },
-    transition: { delay: index * 0.06, duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
-    whileHover: reduceMotion ? undefined : { y: -6, borderColor: "rgba(34, 211, 238, 0.45)" },
-  };
-
   if (partner.website) {
     return (
-      <motion.a href={partner.website} target="_blank" rel="noopener noreferrer" {...motionProps}>
+      <a
+        href={partner.website}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+        style={revealDelay(index)}
+      >
         {inner}
-      </motion.a>
+      </a>
     );
   }
-
-  return <motion.div {...motionProps}>{inner}</motion.div>;
+  return (
+    <div className={className} style={revealDelay(index)}>
+      {inner}
+    </div>
+  );
 }
 
-export function PartnersPageView({
-  locale,
-  content,
-}: PartnersPageViewProps): React.ReactElement {
-  const reduceMotion = useReducedMotion();
-  const light = useDocumentTheme() === "light";
+export function PartnersPageView({ locale, content }: PartnersPageViewProps): React.ReactElement {
   const ar = locale === "ar";
   const partners = content.partners;
+  const showcase = partners.filter((p) => p.logo).slice(0, 4);
   const [applyOpen, setApplyOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("apply") === "1") {
-      setApplyOpen(true);
-    }
+    if (params.get("apply") === "1") setApplyOpen(true);
   }, []);
 
   return (
-    <div className={pageBottom}>
-      <section className={pageHeroSection}>
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_-10%,rgba(34,211,238,0.18),transparent),radial-gradient(ellipse_50%_45%_at_10%_90%,rgba(16,185,129,0.12),transparent)]"
-          aria-hidden
-        />
-        <div className={pageHeroInner}>
-          <motion.div
-            className="mx-auto max-w-3xl text-center"
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {content.eyebrow ? <p className={pageEyebrow}>{content.eyebrow}</p> : null}
-            <h1 className={pageTitle}>{content.title}</h1>
-            <p className={pageIntro}>{content.intro}</p>
-            <motion.button
-              type="button"
-              onClick={() => setApplyOpen(true)}
-              className="mt-8 inline-flex items-center justify-center rounded-full bg-gradient-to-l from-cyan-500 to-teal-400 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-[0_16px_40px_rgba(34,211,238,0.25)]"
-              whileHover={reduceMotion ? undefined : { scale: 1.03 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+    <div className={cn(pageBottom, "about-page home-page relative overflow-x-hidden")}>
+      {/* Hero: copy on one side, a framed purple panel with partner logos on the other. */}
+      <AboutSection className={cn(homeSection, "pt-8 sm:pt-12 lg:pt-16")}>
+        <div className={cn(siteContainer, "grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 xl:gap-20")}>
+          <div>
+            {content.eyebrow ? (
+              <p className="reveal mb-4 flex items-center gap-2.5 text-sm font-bold text-teal-ink">
+                <BrandCross className="reveal-mark h-4 w-4 shrink-0" />
+                <span>{content.eyebrow}</span>
+              </p>
+            ) : null}
+            <h1
+              className="reveal text-balance text-[clamp(2rem,6vw,3.75rem)] font-bold leading-[1.1] tracking-tight text-white"
+              style={revealDelay(1)}
             >
-              {ar ? "انضم كشريك" : "Become a partner"}
-            </motion.button>
-          </motion.div>
+              {content.title}
+            </h1>
+            {content.intro ? (
+              <p
+                className="reveal mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg"
+                style={revealDelay(2)}
+              >
+                {content.intro}
+              </p>
+            ) : null}
+            <div className="reveal mt-8" style={revealDelay(3)}>
+              <button type="button" onClick={() => setApplyOpen(true)} className={homePrimaryButton}>
+                {ar ? "انضم كشريك" : "Become a partner"}
+                <HomeArrow />
+              </button>
+            </div>
+          </div>
+
+          <div className="reveal relative" style={revealDelay(2)}>
+            <div className="relative isolate overflow-hidden rounded-[1.75rem] rounded-se-[5rem] bg-brand-purple p-4 sm:rounded-se-[7rem] sm:p-6">
+              {showcase.length >= 2 ? (
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  {showcase.map((partner) => (
+                    <LogoTile
+                      key={partner.id}
+                      partner={partner}
+                      className="aspect-[4/3]"
+                      sizes="(max-width: 1024px) 45vw, 240px"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex aspect-[5/4] items-center justify-center">
+                  <BrandCross variant="outline" tone="snow" className="h-40 w-40 sm:h-52 sm:w-52" />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </section>
+      </AboutSection>
 
       {content.stats.length > 0 ? (
-        <section className="border-y border-white/5 bg-white/[0.02] py-10 sm:py-12">
-          <div className={cn(siteContainer, "grid gap-4 sm:grid-cols-3")}>
-            {content.stats.map((stat, index) => (
-              <motion.div
-                key={`${stat.label}-${index}`}
-                className="text-center"
-                initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-                whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1, duration: 0.5 }}
-              >
-                <p className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                  {stat.value}
-                </p>
-                <p className="mt-2 text-sm text-slate-400">{stat.label}</p>
-              </motion.div>
-            ))}
+        <AboutSection className={cn(homeSection, "mt-6 sm:mt-10")}>
+          <div className={siteContainer}>
+            <ul className="grid gap-4 sm:grid-cols-3 lg:gap-6">
+              {content.stats.map((stat, index) => {
+                const tone = toneAt(index);
+                return (
+                  <li
+                    key={`${stat.label}-${index}`}
+                    className="reveal relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-6 text-center sm:p-8"
+                    style={revealDelay(index)}
+                  >
+                    <span className={cn("absolute inset-x-0 top-0 h-1", TONE_BAR[tone])} aria-hidden />
+                    <p className={cn("text-4xl font-extrabold tracking-tight tabular-nums sm:text-5xl", TONE_TEXT[tone])}>
+                      {stat.value}
+                    </p>
+                    <p className="mt-2 text-sm font-medium text-slate-400">{stat.label}</p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </section>
+        </AboutSection>
       ) : null}
 
-      <section className="py-12 sm:py-16 lg:py-20">
+      <AboutSection className={cn(homeSection, "border-y border-white/5")}>
         <div className={siteContainer}>
+          <HomeSectionHeader
+            eyebrow={ar ? "نثق بهم ويثقون بنا" : "Trusted by and with us"}
+            title={ar ? "شركاء النجاح" : "Our partners"}
+            className="mb-8 sm:mb-12"
+          />
           {partners.length > 0 ? (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
               {partners.map((partner, index) => (
-                <PartnerLogoCard
-                  key={partner.id}
-                  partner={partner}
-                  index={index}
-                  featured={index === 0 && partners.length >= 4}
-                />
+                <PartnerCard key={partner.id} partner={partner} index={index} />
               ))}
             </div>
           ) : (
@@ -184,61 +207,35 @@ export function PartnersPageView({
             </p>
           )}
         </div>
-      </section>
+      </AboutSection>
 
-      <section className="pb-16 sm:pb-20">
-        <div className={siteContainer}>
-          <motion.div
-            className={cn(
-              "relative overflow-hidden rounded-[2rem] px-6 py-10 text-center sm:px-10 sm:py-14",
-              light
-                ? "border border-cyan-600/25 shadow-[0_16px_40px_rgba(15,23,42,0.08)]"
-                : "border border-cyan-400/20",
-            )}
-            style={{ backgroundColor: light ? "#ffffff" : "#071525" }}
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+      {/* Closing band: the one solid purple block, as on About and Home. */}
+      <AboutSection className={cn(siteContainer, "pt-12 sm:pt-14 lg:pt-16")}>
+        <div className="reveal relative isolate overflow-hidden rounded-[1.75rem] rounded-se-[5rem] bg-brand-purple px-6 py-10 text-center sm:rounded-se-[7rem] sm:px-10 sm:py-14">
+          <BrandCross
+            variant="outline"
+            tone="snow"
+            className="pointer-events-none absolute -start-12 -top-12 h-56 w-56 opacity-15"
+            aria-hidden
+          />
+          <h2 className={cn(homeSectionTitle, "relative mx-auto max-w-2xl text-balance text-snow")}>
+            {content.closing.title}
+          </h2>
+          {content.closing.text ? (
+            <p className="relative mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-snow/85 sm:text-base">
+              {content.closing.text}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setApplyOpen(true)}
+            className={cn(homePrimaryButton, "relative mt-7 bg-snow text-navy")}
           >
-            <div
-              className={
-                light
-                  ? "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(6,182,212,0.1),transparent_60%)]"
-                  : "pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(34,211,238,0.16),transparent_60%)]"
-              }
-              aria-hidden
-            />
-            <div className="relative">
-              <h2
-                className="text-[clamp(1.25rem,4vw,1.875rem)] font-bold tracking-tight sm:text-3xl"
-                style={light ? { color: "#0f172a" } : { color: "#ffffff" }}
-              >
-                {content.closing.title}
-              </h2>
-              <p
-                className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base"
-                style={light ? { color: "#475569" } : { color: "#94a3b8" }}
-              >
-                {content.closing.text}
-              </p>
-              <button
-                type="button"
-                onClick={() => setApplyOpen(true)}
-                className={cn(
-                  "mt-6 inline-flex items-center justify-center rounded-full border px-6 py-3 text-sm font-semibold transition",
-                  light
-                    ? "border-cyan-600/40 bg-cyan-50 hover:border-cyan-600/60 hover:bg-cyan-100"
-                    : "border-cyan-400/40 bg-cyan-500/10 hover:border-cyan-300/60 hover:bg-cyan-500/20",
-                )}
-                style={light ? { color: "#0e7490" } : { color: "#ffffff" }}
-              >
-                {ar ? "قدّم طلب الشراكة" : "Apply to partner"}
-              </button>
-            </div>
-          </motion.div>
+            {ar ? "قدّم طلب الشراكة" : "Apply to partner"}
+            <HomeArrow />
+          </button>
         </div>
-      </section>
+      </AboutSection>
 
       <PartnerApplyModal open={applyOpen} locale={locale} onClose={() => setApplyOpen(false)} />
     </div>

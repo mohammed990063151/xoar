@@ -53,7 +53,6 @@ export function BookingDatePicker({
     fromDate ? startOfMonth(fromDate) : null,
   );
   const [todayIso, setTodayIso] = useState<string | null>(null);
-  const [pickingEnd, setPickingEnd] = useState(Boolean(dateFrom && !dateTo));
   const ar = locale === "ar";
 
   useEffect(() => {
@@ -96,41 +95,15 @@ export function BookingDatePicker({
     ? ["أحد", "إثن", "ثلا", "أرب", "خمي", "جمع", "سبت"]
     : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-  function inRange(iso: string): boolean {
-    if (!dateFrom || !bookable.has(iso)) return false;
-    const end = dateTo || dateFrom;
-    const a = dateFrom <= end ? dateFrom : end;
-    const b = dateFrom <= end ? end : dateFrom;
-    return iso >= a && iso <= b;
-  }
-
+  /** One day only: picking the selected day again clears it. */
   function pick(iso: string): void {
     if (!bookable.has(iso) || (todayIso && iso < todayIso)) return;
-
-    // Single available day: select a complete one-day range.
-    if (bookable.size === 1) {
-      onChange({ dateFrom: iso, dateTo: iso });
-      setPickingEnd(false);
-      return;
-    }
-
-    if (!dateFrom || (dateFrom && dateTo) || !pickingEnd) {
-      onChange({ dateFrom: iso, dateTo: "" });
-      setPickingEnd(true);
-      return;
-    }
-
-    if (iso < dateFrom) {
-      onChange({ dateFrom: iso, dateTo: dateFrom });
-    } else {
-      onChange({ dateFrom, dateTo: iso });
-    }
-    setPickingEnd(false);
+    if (iso === dateFrom) onChange({ dateFrom: "", dateTo: "" });
+    else onChange({ dateFrom: iso, dateTo: iso });
   }
 
   function clear(): void {
     onChange({ dateFrom: "", dateTo: "" });
-    setPickingEnd(false);
   }
 
   const canGoPrev = Boolean(
@@ -157,37 +130,22 @@ export function BookingDatePicker({
       }),
   );
 
-  const summary =
-    dateFrom && dateTo
-      ? ar
-        ? `من ${dateFrom} إلى ${dateTo}`
-        : `${dateFrom} → ${dateTo}`
-      : dateFrom
-        ? ar
-          ? `من ${dateFrom} — اختر يوم النهاية (أو نفس اليوم)`
-          : `From ${dateFrom} — pick end day (or same day)`
-        : ar
-          ? "الأيام المتاحة فقط — اختر البداية ثم النهاية"
-          : "Available days only — pick start, then end";
+  const prettyDate = fromDate
+    ? fromDate.toLocaleDateString(ar ? "ar-SA" : "en-US", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "";
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-slate-400">
-          {ar ? "الأيام المتاحة فقط (غير المتاح محجوب)" : "Available days only (others blocked)"}
-        </p>
-        {dateFrom || dateTo ? (
-          <button
-            type="button"
-            onClick={clear}
-            className="text-[11px] font-medium text-cyan-300/90 hover:text-cyan-100"
-          >
-            {ar ? "مسح الفترة" : "Clear range"}
-          </button>
-        ) : null}
-      </div>
+    <div className="filter-cal filter-cal--flat">
+      <p className="mb-3 text-xs text-slate-400">
+        {ar ? "اختر يوماً واحداً من الأيام المتاحة" : "Pick one day from the available days"}
+      </p>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="filter-cal__nav">
         <button
           type="button"
           disabled={!viewMonth || !canGoPrev}
@@ -195,12 +153,12 @@ export function BookingDatePicker({
             if (!viewMonth) return;
             setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1));
           }}
-          className="rounded-lg border border-white/10 px-2.5 py-1.5 text-slate-400 hover:bg-white/5 hover:text-white disabled:opacity-30"
+          className="filter-cal__arrow disabled:opacity-30"
           aria-label={ar ? "الشهر السابق" : "Previous month"}
         >
-          ‹
+          <span aria-hidden className="rtl:-scale-x-100">‹</span>
         </button>
-        <p className="text-sm font-semibold text-white">{monthLabel}</p>
+        <p className="filter-cal__month">{monthLabel}</p>
         <button
           type="button"
           disabled={!viewMonth || !canGoNext}
@@ -208,59 +166,41 @@ export function BookingDatePicker({
             if (!viewMonth) return;
             setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1));
           }}
-          className="rounded-lg border border-white/10 px-2.5 py-1.5 text-slate-400 hover:bg-white/5 hover:text-white disabled:opacity-30"
+          className="filter-cal__arrow disabled:opacity-30"
           aria-label={ar ? "الشهر التالي" : "Next month"}
         >
-          ›
+          <span aria-hidden className="rtl:-scale-x-100">›</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-slate-500">
+      <div className="filter-cal__grid filter-cal__weekdays">
         {weekDays.map((d) => (
           <span key={d}>{d}</span>
         ))}
       </div>
 
-      <div className="grid min-h-[14.5rem] grid-cols-7 gap-1">
+      <div className="filter-cal__grid min-h-[14.5rem] content-start">
         {cells.length === 0
           ? Array.from({ length: 35 }, (_, i) => (
               <span key={`skel-${i}`} className="aspect-square rounded-lg bg-white/[0.03]" />
             ))
           : cells.map((cell, i) => {
-              if (!cell.date) {
-                return <span key={`empty-${i}`} className="aspect-square" />;
-              }
-              const isStart = dateFrom === cell.iso;
-              const isEnd = Boolean(dateFrom) && (dateTo || dateFrom) === cell.iso;
-              const selectedEdge = isStart || (dateTo !== "" && isEnd);
-              const ranged = inRange(cell.iso);
-
+              if (!cell.date) return <span key={`empty-${i}`} />;
               if (!cell.available) {
                 return (
-                  <span
-                    key={cell.iso}
-                    aria-hidden
-                    className="flex aspect-square cursor-not-allowed items-center justify-center rounded-lg text-sm text-slate-700/40 line-through"
-                  >
+                  <span key={cell.iso} aria-hidden className="filter-cal__day" data-off="">
                     {cell.date.getDate()}
                   </span>
                 );
               }
-
+              const selected = dateFrom === cell.iso;
               return (
                 <button
                   key={cell.iso}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => pick(cell.iso)}
-                  className={cn(
-                    "aspect-square rounded-lg text-sm font-semibold transition",
-                    selectedEdge &&
-                      "bg-gradient-to-br from-violet-600 to-cyan-500 text-white shadow-md",
-                    ranged && !selectedEdge && "bg-violet-500/25 text-violet-50",
-                    !ranged &&
-                      !selectedEdge &&
-                      "border border-cyan-400/30 bg-cyan-500/10 text-cyan-50 hover:bg-cyan-500/20",
-                  )}
+                  className={cn("filter-cal__day", selected ? "is-selected" : "has-event")}
                 >
                   {cell.date.getDate()}
                 </button>
@@ -269,13 +209,25 @@ export function BookingDatePicker({
       </div>
 
       {bookable.size === 0 ? (
-        <p className="text-center text-xs text-amber-200/90">
+        <p className="mt-3 text-center text-xs text-purple-ink">
           {ar ? "لا توجد أيام متاحة للحجز حالياً." : "No bookable days available right now."}
         </p>
       ) : (
-        <p className="border-t border-white/10 pt-2.5 text-center text-[11px] text-slate-400">
-          {summary}
-        </p>
+        <div className={cn("filter-cal__summary", !dateFrom && "is-empty")}>
+          <span className="min-w-0 flex-1 truncate">
+            {dateFrom ? prettyDate : ar ? "لم تختر يوماً بعد" : "No day selected yet"}
+          </span>
+          {dateFrom ? (
+            <button
+              type="button"
+              onClick={clear}
+              className="filter-cal__clear"
+              aria-label={ar ? "مسح اليوم" : "Clear day"}
+            >
+              ✕
+            </button>
+          ) : null}
+        </div>
       )}
     </div>
   );

@@ -13,7 +13,7 @@ interface EquipmentCustomRequestFormProps {
 }
 
 const fieldClass =
-  "mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-cyan-400/60 focus:shadow-[0_0_0_3px_rgba(34,211,238,0.12)]";
+  "mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-brand-teal/60 focus:shadow-[0_0_0_3px_rgba(31,224,210,0.14)]";
 
 export function EquipmentCustomRequestForm({
   locale,
@@ -81,13 +81,13 @@ export function EquipmentCustomRequestForm({
 
   if (sent) {
     return (
-      <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-5 py-6 text-center">
-        <p className="text-lg font-semibold text-emerald-100">{copy.successTitle}</p>
-        <p className="mt-2 text-sm text-emerald-50/80">{copy.success}</p>
+      <div className="rounded-2xl border border-brand-teal/30 bg-brand-teal/10 px-5 py-6 text-center">
+        <p className="text-lg font-semibold text-teal-ink">{copy.successTitle}</p>
+        <p className="mt-2 text-sm text-teal-ink">{copy.success}</p>
         <button
           type="button"
           onClick={() => setSent(false)}
-          className="mt-4 text-sm font-medium text-cyan-200 underline-offset-2 hover:underline"
+          className="mt-4 text-sm font-medium text-teal-ink underline-offset-2 hover:underline"
         >
           {copy.sendAnother}
         </button>
@@ -161,12 +161,12 @@ export function EquipmentCustomRequestForm({
           <input value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldClass} />
         </label>
       </div>
-      {error ? <p className="text-sm text-rose-300">{error}</p> : null}
+      {error ? <p className="text-sm text-rose-ink">{error}</p> : null}
       <button
         type="submit" data-track="equipment_custom_request_submit"
         disabled={loading}
         className={cn(
-          "w-full rounded-xl bg-gradient-to-l from-cyan-600 via-sky-500 to-emerald-400 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(6,182,212,0.28)] transition hover:brightness-110 disabled:opacity-60",
+          "w-full rounded-xl bg-gradient-to-l from-brand-purple to-brand-teal py-3 text-sm font-semibold text-snow shadow-[0_10px_30px_rgba(155,59,234,0.25)] transition hover:brightness-110 disabled:opacity-60",
         )}
       >
         {loading ? copy.sending : copy.submit}

@@ -27,7 +27,7 @@ export function ActivitySocialProof({
   if (!message?.trim()) return null;
 
   return (
-    <div className="flex flex-wrap gap-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+    <div className="flex flex-wrap gap-2 rounded-2xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-3 text-sm text-teal-ink">
       <span aria-hidden>✓</span>
       <span>{message}</span>
     </div>

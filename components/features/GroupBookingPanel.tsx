@@ -91,7 +91,7 @@ export function GroupBookingPanel({
   if (!enabled) return null;
 
   return (
-    <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/5 p-4">
+    <div className="rounded-2xl border border-brand-teal/25 bg-brand-teal/5 p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-white">
@@ -110,7 +110,7 @@ export function GroupBookingPanel({
           onClick={() => toggleActive(!active)}
           className={
             active
-              ? "shrink-0 rounded-full bg-cyan-500 px-3 py-1.5 text-xs font-bold text-slate-950"
+              ? "shrink-0 rounded-full bg-brand-teal px-3 py-1.5 text-xs font-bold text-slate-950"
               : "shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-300"
           }
         >
@@ -124,10 +124,10 @@ export function GroupBookingPanel({
             {periodLabel ? (
               <>
                 <span className="text-slate-500">{ar ? "الفترة من الحجز" : "From booking"}: </span>
-                <span className="font-medium text-cyan-100">{periodLabel}</span>
+                <span className="font-medium text-teal-ink">{periodLabel}</span>
               </>
             ) : (
-              <span className="text-amber-200/90">
+              <span className="text-purple-ink">
                 {ar
                   ? "اختر الفترة أولاً من تقويم الحجز بالأسفل"
                   : "Pick dates in the booking calendar below first"}
@@ -161,7 +161,7 @@ export function GroupBookingPanel({
             ) : null}
           </p>
 
-          <p className="rounded-xl border border-amber-400/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-100/90">
+          <p className="rounded-xl border border-brand-purple/20 bg-brand-purple/10 px-3 py-2 text-xs text-purple-ink">
             {ar
               ? "رابط الدعوة ومشاركة واتساب يظهران فقط بعد إتمام الدفع بنجاح."
               : "The invite link and WhatsApp share appear only after successful payment."}

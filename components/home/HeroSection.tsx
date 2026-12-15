@@ -433,7 +433,7 @@ export function HeroSection({ locale, hero, showcase }: HeroSectionProps): React
                 : null}
               <div
                 className={cn(
-                  "absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-black/60 to-transparent px-6 pb-6 pt-20 transition-opacity duration-300",
+                  "hero-caption absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-black/60 to-transparent px-6 pb-6 pt-20 transition-opacity duration-300",
                   shownRow ? "opacity-100" : "opacity-0",
                 )}
                 aria-hidden

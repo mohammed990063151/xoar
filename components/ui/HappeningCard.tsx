@@ -87,7 +87,7 @@ export function HappeningCard({
             onSlideClick={() => router.push(path)}
           />
           {item.categoryLabel || item.location ? (
-            <span className="absolute start-3 top-3 z-20 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-cyan-100 backdrop-blur">
+            <span className="absolute start-3 top-3 z-20 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-snow backdrop-blur">
               {item.categoryLabel || item.location}
             </span>
           ) : null}
@@ -95,7 +95,7 @@ export function HappeningCard({
 
         <div className="flex flex-1 flex-col gap-2.5 p-4">
           <Link href={path}>
-            <h3 className="text-lg font-semibold text-white transition group-hover:text-cyan-200">
+            <h3 className="text-lg font-semibold text-white transition group-hover:text-teal-ink">
               {item.title}
             </h3>
           </Link>
@@ -106,13 +106,13 @@ export function HappeningCard({
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
             {item.location ? (
               <span className="inline-flex items-center gap-1.5">
-                <IconPin className="h-3.5 w-3.5 text-cyan-400/80" />
+                <IconPin className="h-3.5 w-3.5 text-teal-ink" />
                 {item.location}
               </span>
             ) : null}
             {dateLabel ? (
               <span className="inline-flex items-center gap-1.5">
-                <IconCalendar className="h-3.5 w-3.5 text-cyan-400/80" />
+                <IconCalendar className="h-3.5 w-3.5 text-teal-ink" />
                 {dateLabel}
               </span>
             ) : null}
@@ -120,7 +120,7 @@ export function HappeningCard({
 
           <Link
             href={path}
-            className="mt-1 flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-cyan-500 to-sky-600 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(34,211,238,0.25)] transition hover:brightness-110"
+            className="mt-1 flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-brand-purple to-brand-teal py-2.5 text-sm font-semibold text-snow shadow-[0_6px_20px_rgba(155,59,234,0.25)] transition hover:brightness-110"
           >
             {cta || (ar ? "التفاصيل" : "Details")}
           </Link>
