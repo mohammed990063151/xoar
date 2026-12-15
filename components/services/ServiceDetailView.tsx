@@ -73,7 +73,7 @@ export function ServiceDetailView({
               </p>
             ) : (
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                {locale === "ar" ? "خدمة من اكسورا" : "Xora service"}
+                {locale === "ar" ? "خدمة من اكزورا" : "Xora service"}
               </p>
             )}
             <h1 className={`mt-3 max-w-3xl ${pageTitle}`}>{item.title}</h1>

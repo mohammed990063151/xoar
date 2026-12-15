@@ -475,8 +475,8 @@
     },
     "individualEvents": {
       "eyebrow": "Individual events",
-      "title": "Request your event in clear steps",
-      "intro": "Pick the event type, then the occasion — packages appear next. A ready package goes to payment. Other lets you describe your needs and send a request.",
+      "title": "Book your event",
+      "intro": "Pick your occasion and package.",
       "highlights": [
         "Event types from the dashboard",
         "Text packages, no photos",
