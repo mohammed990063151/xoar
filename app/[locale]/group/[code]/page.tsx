@@ -343,6 +343,8 @@ export default function GroupJoinPage(): React.ReactElement {
         {group.whatsappUrl ? (
           <a
             href={group.whatsappUrl}
+                data-track="group_invite_share_whatsapp"
+                data-track-share="group_invite"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white"

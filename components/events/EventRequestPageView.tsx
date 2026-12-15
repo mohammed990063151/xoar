@@ -250,7 +250,7 @@ export function EventRequestPageView({
           </button>
         </motion.div>
       ) : (
-        <form
+        <form data-track-form="event_request"
           onSubmit={handleSubmit}
           className="rounded-2xl border border-white/10 bg-slate-950/70 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:p-8"
         >
@@ -499,7 +499,7 @@ export function EventRequestPageView({
           ) : null}
 
           <button
-            type="submit"
+            type="submit" data-track="event_request_submit"
             disabled={loading}
             className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-emerald-600 via-teal-500 to-cyan-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_28px_rgba(16,185,129,0.28)] transition hover:brightness-110 disabled:opacity-60 sm:w-auto"
           >

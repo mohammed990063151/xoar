@@ -606,7 +606,7 @@ export function EventConfiguratorForm({
           </header>
         </SlideInEdge>
 
-        <form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-4xl space-y-6">
+        <form data-track-form="event_booking" onSubmit={handleSubmit} className="mx-auto mt-10 max-w-4xl space-y-6">
           {/* 01 Details */}
           <section className="rounded-[1.5rem] border border-white/10 bg-slate-950/80 p-5 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
@@ -1085,7 +1085,7 @@ export function EventConfiguratorForm({
                 .join(" · ") || (ar ? "ابدأ باختيار نوع المناسبة" : "Start by picking an event type")}
             </p>
             <button
-              type="submit"
+              type="submit" data-track="event_booking_submit"
               disabled={loading}
               className="rounded-full bg-gradient-to-l from-emerald-400 to-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 disabled:opacity-60"
             >

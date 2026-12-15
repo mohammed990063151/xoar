@@ -1,5 +1,6 @@
 import { laravelFetch } from "@/lib/laravel-fetch";
 import { saveFormProfile } from "@/lib/form-profile-cookie";
+import { trackLead } from "@/lib/analytics/conversions";
 
 export type InquiryType = "booking" | "contact" | "service" | "event_booking";
 
@@ -74,6 +75,7 @@ export async function submitInquiry(
     email: payload.email,
     phone: payload.phone,
   });
+  trackLead(payload);
 
   return {
     id: data.data?.id ?? 0,

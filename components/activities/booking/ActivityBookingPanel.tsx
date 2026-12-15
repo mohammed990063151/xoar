@@ -771,6 +771,8 @@ export function ActivityBookingPanel({
             {groupWhatsappUrl ? (
               <a
                 href={groupWhatsappUrl}
+                data-track="booking_success_share_whatsapp"
+                data-track-share="group_invite"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white"
@@ -810,7 +812,7 @@ export function ActivityBookingPanel({
           {ar ? "جاري التحقق من حسابك…" : "Checking your account…"}
         </div>
       ) : null}
-      <form className="mt-5 space-y-5" onSubmit={(e) => void handleSubmit(e)}>
+      <form data-track-form="activity_booking" className="mt-5 space-y-5" onSubmit={(e) => void handleSubmit(e)}>
         {!authChecking && customer ? (
         <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
           {ar ? "مسجّل الدخول كـ" : "Signed in as"}{" "}
@@ -1351,7 +1353,7 @@ export function ActivityBookingPanel({
                 </p>
               ) : null}
               <button
-                type="submit"
+                type="submit" data-track="activity_booking_submit"
                 disabled={loading}
                 className="w-full rounded-2xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-4 text-base font-bold text-white shadow-[0_12px_40px_rgba(59,130,246,0.35)] transition hover:brightness-110 disabled:opacity-60"
               >

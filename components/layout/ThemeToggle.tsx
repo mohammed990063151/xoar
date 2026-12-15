@@ -55,6 +55,7 @@ export function ThemeToggle(): React.ReactElement {
           : "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-slate-200 transition hover:border-brand-teal/50 hover:bg-white/5 hover:text-white"
       }
       aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
+      data-track={isLight ? "header_theme_to_dark" : "header_theme_to_light"}
       title={isLight ? "Dark" : "Light"}
       onClick={() => {
         const next: "light" | "dark" = isLight ? "dark" : "light";

@@ -203,7 +203,7 @@ export function SiteAssistant({ locale }: SiteAssistantProps): ReactElement {
               >
                 +
               </button>
-              <button type="button" className="site-assistant__close" onClick={() => setOpen(false)} aria-label={text.close}>
+              <button type="button" className="site-assistant__close" data-track="assistant_close_x" onClick={() => setOpen(false)} aria-label={text.close}>
                 ×
               </button>
             </div>
@@ -213,7 +213,7 @@ export function SiteAssistant({ locale }: SiteAssistantProps): ReactElement {
             {messages.length === 0 ? (
               <div className="site-assistant__suggestions">
                 {text.suggestions.map((item) => (
-                  <button key={item} type="button" onClick={() => void ask(item)}>
+                  <button key={item} type="button" data-track="assistant_suggestion" onClick={() => void ask(item)}>
                     {item}
                   </button>
                 ))}
@@ -255,7 +255,7 @@ export function SiteAssistant({ locale }: SiteAssistantProps): ReactElement {
             ) : null}
             {loading ? <p className="is-bot site-assistant__typing">{text.typing}</p> : null}
           </div>
-          <form
+          <form data-track-form="assistant_chat"
             className="site-assistant__form"
             onSubmit={(event) => {
               event.preventDefault();
@@ -269,7 +269,7 @@ export function SiteAssistant({ locale }: SiteAssistantProps): ReactElement {
               aria-label={text.placeholder}
               maxLength={1000}
             />
-            <button type="submit" disabled={loading || draft.trim() === ""} aria-label={text.send}>
+            <button type="submit" data-track="assistant_chat_submit" disabled={loading || draft.trim() === ""} aria-label={text.send}>
               <SendIcon />
             </button>
           </form>
@@ -282,6 +282,7 @@ export function SiteAssistant({ locale }: SiteAssistantProps): ReactElement {
           type="button"
           className="site-assistant__button"
           aria-label={open ? text.close : text.open}
+          data-track={open ? "assistant_close" : "assistant_open"}
           onClick={() => {
             setOpen((value) => !value);
             setShowBubble(false);

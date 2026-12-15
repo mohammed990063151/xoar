@@ -1,7 +1,19 @@
 User-agent: *
 Allow: /
+# Private / transactional pages — no search value, may hold booking codes.
+Disallow: /ar/account
+Disallow: /en/account
+Disallow: /ar/payment/
+Disallow: /en/payment/
+Disallow: /ar/group/
+Disallow: /en/group/
+# NOTE: do not block /api/ — Googlebot needs it to render client-fetched sections.
+# Filtered/sorted duplicates of the activities listing.
+Disallow: /*?*date_from=
+Disallow: /*?*analytics_debug=
 
 Sitemap: https://xoraevents.com/sitemap.xml
 
-# Catalog for AI search engines
-# https://xoraevents.com/llms.txt
+# Product feed (Google Merchant Center): https://xoraevents.com/feeds/merchant.xml?locale=ar
+# Machine-readable catalog:              https://xoraevents.com/catalog.json?locale=ar
+# Catalog for AI search engines:         https://xoraevents.com/llms.txt

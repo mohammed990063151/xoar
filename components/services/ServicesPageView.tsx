@@ -237,7 +237,7 @@ export function ServicesPageView({
                 <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
                   <Image
                     src={content.heroImage}
-                    alt=""
+                    alt={content.title}
                     fill
                     className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 520px"

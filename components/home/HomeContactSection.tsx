@@ -187,7 +187,7 @@ export function HomeContactSection({
                 </button>
               </div>
             ) : (
-              <form className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)}>
+              <form data-track-form="home_contact" className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)}>
                 <p className="text-lg font-bold text-white">
                   {ar ? "أو اكتب لنا هنا" : "Or write to us here"}
                 </p>
@@ -240,7 +240,7 @@ export function HomeContactSection({
                     className={cn(inputClass, "resize-none")}
                   />
                 </label>
-                <button type="submit" disabled={loading} className={cn(homePrimaryButton, "w-full py-3.5 sm:w-auto sm:self-start")}>
+                <button type="submit" data-track="home_contact_submit" disabled={loading} className={cn(homePrimaryButton, "w-full py-3.5 sm:w-auto sm:self-start")}>
                   {loading ? sendingLabel : formCopy.send}
                   {loading ? null : <HomeArrow />}
                 </button>

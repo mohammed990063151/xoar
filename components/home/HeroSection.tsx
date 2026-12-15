@@ -176,10 +176,12 @@ function useDeferredHeroVideo(videoSrc: string | undefined, reduceMotion: boolea
 function HeroFrameMedia({
   videoSrc,
   posterSrc,
+  posterAlt,
   mountVideo,
 }: {
   videoSrc: string | undefined;
   posterSrc: string;
+  posterAlt: string;
   mountVideo: boolean;
 }): React.ReactElement {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -240,11 +242,10 @@ function HeroFrameMedia({
         <source media="(min-width: 1024px)" srcSet={posterSrc.replace(/ /g, "%20")} />
         <img
           src={TRANSPARENT_PIXEL}
-          alt=""
+          alt={posterAlt}
           className="absolute inset-0 h-full w-full object-cover"
           fetchPriority="high"
           decoding="async"
-          aria-hidden
         />
       </picture>
       {mountVideo && videoSrc ? (
@@ -304,7 +305,7 @@ export function HeroSection({ locale, hero, showcase }: HeroSectionProps): React
   const loadPhotos = warm || tick > 0;
 
   return (
-    <section className="hero-section relative overflow-hidden rounded-b-2xl border-b border-white/5 bg-[#0b1220] sm:rounded-b-[2.5rem]">
+    <section data-track-section="hero" className="hero-section relative overflow-hidden rounded-b-2xl border-b border-white/5 bg-[#0b1220] sm:rounded-b-[2.5rem]">
       <div className={cn(siteContainer, "relative pb-10 pt-24 sm:pb-14 sm:pt-28 lg:pb-16")}>
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16">
           <div className="min-w-0">
@@ -331,6 +332,7 @@ export function HeroSection({ locale, hero, showcase }: HeroSectionProps): React
                     <li key={row.key}>
                       <Link
                         href={row.href}
+                        data-track={`hero_index_${row.key}`}
                         className="hero-index-row group relative flex items-center gap-3 border-b border-white/10 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-teal sm:gap-4 sm:py-4 lg:py-3.5"
                         onPointerEnter={() => setActiveKey(row.key)}
                         onFocus={() => {
@@ -390,6 +392,7 @@ export function HeroSection({ locale, hero, showcase }: HeroSectionProps): React
                 {ar ? "غير متأكد مما تحتاجه؟" : "Not sure what you need?"}{" "}
                 <Link
                   href={localizedPath(locale, "/contact")}
+                  data-track="hero_cta_contact"
                   className="rounded-sm font-bold text-teal-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-teal"
                 >
                   {ar ? "تواصل معنا" : "Talk to us"}
@@ -400,7 +403,12 @@ export function HeroSection({ locale, hero, showcase }: HeroSectionProps): React
 
           <div className="relative hidden lg:block">
             <div className="relative h-full min-h-[30rem] overflow-hidden rounded-[1.75rem] rounded-se-[7rem] bg-[#172033]">
-              <HeroFrameMedia videoSrc={videoSrc} posterSrc={posterSrc} mountVideo={mountVideo} />
+              <HeroFrameMedia
+                videoSrc={videoSrc}
+                posterSrc={posterSrc}
+                posterAlt={[hero.title, hero.titleHighlight, hero.titleEnd].filter(Boolean).join(" ")}
+                mountVideo={mountVideo}
+              />
               {loadPhotos
                 ? rows.map((row) => (
                     <div
@@ -414,7 +422,7 @@ export function HeroSection({ locale, hero, showcase }: HeroSectionProps): React
                       <MediaImage
                         src={row.image}
                         fallbackSrc={IMAGE_FALLBACK}
-                        alt=""
+                        alt={row.title}
                         fill
                         sizes="(min-width: 1024px) 45vw, 1px"
                         showLoader={false}

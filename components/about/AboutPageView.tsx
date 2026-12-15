@@ -181,7 +181,7 @@ export function AboutPageView({
                       <div className="inner relative aspect-[4/3] overflow-hidden">
                         <AboutImage
                           src={src}
-                          alt=""
+                          alt={`${content.title} — ${index + 2}`}
                           sizes="(max-width: 1024px) 50vw, 320px"
                         />
                       </div>

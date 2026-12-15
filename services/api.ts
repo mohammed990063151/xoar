@@ -1,5 +1,6 @@
 import { laravelFetch } from "@/lib/laravel-fetch";
 import { skipApiDuringBuild } from "@/lib/skip-api-during-build";
+import { trackLead } from "@/lib/analytics/conversions";
 import type {
   Activity,
   ApiResponse,
@@ -58,11 +59,14 @@ export const siteApi = {
   event: (locale: string, slug: string) =>
     api<ApiResponse<Record<string, unknown>>>(`/api/site/${locale}/events/${slug}`),
 
-  submitInquiry: (payload: InquiryPayload) =>
-    api<ApiResponse<BookingConfirmation>>("/api/inquiries", {
+  submitInquiry: async (payload: InquiryPayload) => {
+    const res = await api<ApiResponse<BookingConfirmation>>("/api/inquiries", {
       method: "POST",
       body: JSON.stringify(payload),
-    }),
+    });
+    trackLead(payload);
+    return res;
+  },
 
   bookingPdfUrl: (confirmationCode: string) =>
     `/api/bookings/${encodeURIComponent(confirmationCode)}/pdf`,

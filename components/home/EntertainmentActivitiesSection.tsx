@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { activityToItem, gaItemAttr } from "@/lib/analytics/items";
 import { HomeSectionHeader, homeFocusRing } from "@/components/home/HomeSectionHeader";
 import { revealDelay, useHomeReveal } from "@/components/home/useHomeReveal";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -47,12 +48,14 @@ function ActivityTile({
   return (
     <Link
       href={localizedPath(locale, `/activities/${activity.slug}`)}
+      data-track="home_activity_tile"
+      data-ga-item={gaItemAttr(activityToItem(activity))}
       className={cn("group block rounded-2xl", homeFocusRing)}
     >
       <div className="relative aspect-[4/5] overflow-hidden rounded-2xl rounded-se-[2.5rem] bg-white/[0.04]">
         <MediaImage
           src={card.image}
-          alt=""
+          alt={[activity.title, activity.city].filter(Boolean).join(" — ")}
           fill
           sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 46vw"
           showLoader={false}
@@ -110,7 +113,7 @@ export function EntertainmentActivitiesSection({
             {ar ? "لا توجد أنشطة منشورة حالياً." : "No activities published yet."}
           </p>
         ) : (
-          <ul role="list" className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+          <ul role="list" data-ga-list="home_activities" data-ga-list-name="Home — activities" className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
             {visible.map((activity, index) => (
               <li key={activity.slug} className={cn("reveal min-w-0", ROW_VISIBILITY[index])} style={revealDelay(index + 1)}>
                 <ActivityTile activity={activity} locale={locale} />

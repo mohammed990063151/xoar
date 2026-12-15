@@ -61,7 +61,7 @@ function BlogPostCard({
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
             <Image
               src={post.image}
-              alt=""
+              alt={post.title}
               fill
               unoptimized={useUnoptimizedImage(post.image)}
               className="object-cover transition duration-500 group-hover:scale-[1.03]"

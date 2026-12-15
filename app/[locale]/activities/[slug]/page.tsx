@@ -7,6 +7,15 @@ import { serverFetch } from "@/services/api";
 import type { PlatformFeature } from "@/services/featureService";
 import type { Activity } from "@/types/api";
 import { notFound } from "next/navigation";
+import { TrackEvent } from "@/components/analytics/TrackEvent";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { activityToItem } from "@/lib/analytics/items";
+import {
+  activityProductSchema,
+  breadcrumbSchema,
+  faqSchema,
+  graph,
+} from "@/lib/seo/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -60,12 +69,36 @@ export default async function ActivityDetailPage({
     .filter((a) => a.slug !== slug)
     .slice(0, 2);
 
+  const ar = loc === "ar";
+  const item = activityToItem(activity);
+
   return (
-    <ActivityDetailView
-      activity={activity}
-      locale={loc}
-      related={related}
-      initialFeatures={featuresRes?.data}
-    />
+    <>
+      <JsonLd
+        data={graph(
+          activityProductSchema(activity, loc),
+          faqSchema(activity.faq),
+          breadcrumbSchema([
+            { name: ar ? "الرئيسية" : "Home", path: `/${loc}` },
+            { name: ar ? "الأنشطة الترفيهية" : "Activities", path: `/${loc}/activities` },
+            { name: activity.title, path: `/${loc}/activities/${activity.slug}` },
+          ]),
+        )}
+      />
+      <TrackEvent
+        event="view_item"
+        dedupeKey={item.item_id}
+        params={{
+          ecommerce: { currency: "SAR", value: item.price ?? 0, items: [item] },
+          booking_type: "activity",
+        }}
+      />
+      <ActivityDetailView
+        activity={activity}
+        locale={loc}
+        related={related}
+        initialFeatures={featuresRes?.data}
+      />
+    </>
   );
 }

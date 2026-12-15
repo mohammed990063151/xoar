@@ -103,7 +103,7 @@ function PromoCard({
         <div className="absolute inset-0 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]">
           <MediaImage
             src={slide.image}
-            alt=""
+            alt={[slide.title, slide.subtitle].filter(Boolean).join(" — ")}
             fill
             sizes={IMAGE_SIZES[layout]}
             unoptimized={useUnoptimizedImage(slide.image)}

@@ -18,6 +18,9 @@ interface ActivityCardGridProps {
   readonly getHighlight?: (slug: string) => ActivityHighlightMeta | undefined;
   readonly showSocialProof?: boolean;
   readonly showCountdown?: boolean;
+  /** Analytics list id (view_item_list / select_item). */
+  readonly listId?: string;
+  readonly listName?: string;
 }
 
 export function ActivityCardGrid({
@@ -27,6 +30,8 @@ export function ActivityCardGrid({
   getHighlight: getHighlightProp,
   showSocialProof: showSocialProofProp,
   showCountdown: showCountdownProp,
+  listId = "activities_grid",
+  listName,
 }: ActivityCardGridProps): React.ReactElement {
   const labels = bookingLabels(locale);
   const reduceMotion = useReducedMotion();
@@ -42,7 +47,7 @@ export function ActivityCardGrid({
   const showCountdown = showCountdownProp ?? isEnabled("countdown");
 
   return (
-    <div className={cn(gridCards3, className)}>
+    <div className={cn(gridCards3, className)} data-ga-list={listId} data-ga-list-name={listName ?? listId}>
       {activities.map((activity, index) => {
         const fromAdmin = activity.cardHighlight;
         const fromRec = getHighlight(activity.slug);

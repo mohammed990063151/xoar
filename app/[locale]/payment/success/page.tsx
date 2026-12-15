@@ -13,6 +13,9 @@ import { normalizeStorageImageUrl } from "@/lib/image-url";
 import { giftConfirmedMessage } from "@/lib/booking-labels";
 import { useDocumentTheme } from "@/hooks/useDocumentTheme";
 import { siteContainer, pageBottom } from "@/lib/layout";
+import { ITEM_BRAND } from "@/lib/analytics/items";
+import { recallCheckout, safeTrack, track, trackPurchaseOnce } from "@/lib/analytics/track";
+import { parsePriceAmount } from "@/lib/booking";
 
 function PaymentSuccessContent(): React.ReactElement {
   const params = useParams();
@@ -57,6 +60,56 @@ function PaymentSuccessContent(): React.ReactElement {
   }, [code]);
 
   const paid = booking?.paymentStatus === "paid";
+
+  // Analytics: `purchase` once per confirmation code (survives refreshes), with the
+  // cart remembered before the gateway redirect; falls back to the booking status payload.
+  useEffect(() => {
+    if (!paid || !booking || !code) return;
+    safeTrack(() => {
+      const value = parsePriceAmount(booking.totalAmount ?? "");
+      const remembered = recallCheckout(code);
+      const guests = (booking.adults ?? 0) + (booking.children ?? 0) || undefined;
+      trackPurchaseOnce(
+        code,
+        remembered
+          ? { ...remembered, value: value || remembered.value }
+          : {
+              booking_type: "activity",
+              value,
+              payment_type: booking.paymentMethod,
+              booking_date: booking.bookingDate,
+              guests,
+              is_gift: booking.isGift,
+              is_group: booking.isGroup,
+              items: [
+                {
+                  item_id: booking.activity?.slug ? `activity_${booking.activity.slug}` : `booking_${code}`,
+                  item_name: booking.activity?.title || "Booking",
+                  item_brand: ITEM_BRAND,
+                  item_category: "activity",
+                  price: value,
+                  quantity: 1,
+                  google_business_vertical: "retail",
+                },
+              ],
+            },
+        booking.paymentStatus,
+      );
+    });
+  }, [paid, booking, code]);
+
+  const failedFromGateway = booking?.paymentStatus === "failed" || result === "cancel" || result === "failure";
+  useEffect(() => {
+    if (!loaded || !failedFromGateway || paid) return;
+    safeTrack(() =>
+      track("checkout_error", {
+        booking_type: recallCheckout(code)?.booking_type ?? "activity",
+        error_stage: "payment",
+        error_message: result === "cancel" ? "payment_cancelled" : booking?.paymentStatus || result || "payment_failed",
+      }),
+    );
+  }, [loaded, failedFromGateway, paid, code, result, booking?.paymentStatus]);
+
   const failed =
     !paid && (booking?.paymentStatus === "failed" || ((result === "cancel" || result === "failure") && loaded));
   const guests = booking ? (booking.adults ?? 0) + (booking.children ?? 0) : undefined;
@@ -182,6 +235,8 @@ function PaymentSuccessContent(): React.ReactElement {
             {booking.whatsappUrl ? (
               <a
                 href={booking.whatsappUrl}
+                data-track="payment_success_share_whatsapp"
+                data-track-share="group_invite"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white"

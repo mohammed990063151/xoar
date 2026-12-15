@@ -44,7 +44,7 @@ export default function AccountWishlistPage(): React.ReactElement {
             : "No wishlist items yet."}
         </p>
       ) : (
-        <div className={gridCards3}>
+        <div className={gridCards3} data-ga-list="account_wishlist" data-ga-list-name="Wishlist">
           {items.map((activity) => (
             <ActivityCard
               key={activity.id}

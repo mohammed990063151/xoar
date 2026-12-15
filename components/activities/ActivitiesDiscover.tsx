@@ -8,6 +8,7 @@ import { bookingLabels } from "@/lib/booking-labels";
 import { scheduleScrollToTop } from "@/lib/scroll-to";
 import type { ActivitiesListingContent } from "@/lib/site-page";
 import { activitiesService } from "@/services/activitiesService";
+import { safeTrack, track } from "@/lib/analytics/track";
 import {
   gridCards3,
   pageBottom,
@@ -112,6 +113,25 @@ export function ActivitiesDiscover({
       .catch(() => setActivities(initialActivities))
       .finally(() => setLoading(false));
   }, [locale, search, geoFilters, initialActivities]);
+
+  // Analytics: one `search` event once the visitor stops typing / changing filters.
+  useEffect(() => {
+    const filters = [
+      geoFilters.city && `city:${geoFilters.city}`,
+      geoFilters.category && `category:${geoFilters.category}`,
+      geoFilters.dateFrom && `date:${geoFilters.dateFrom}${geoFilters.dateTo ? `..${geoFilters.dateTo}` : ""}`,
+    ].filter(Boolean);
+    if (!search.trim() && filters.length === 0) return;
+    const id = window.setTimeout(() => {
+      safeTrack(() =>
+        track("search", {
+          search_term: search.trim() || "(filters only)",
+          ...(filters.length ? { search_filters: filters.join("|") } : {}),
+        }),
+      );
+    }, 1500);
+    return () => window.clearTimeout(id);
+  }, [search, geoFilters]);
 
   const resultLabel =
     locale === "ar"
@@ -223,6 +243,8 @@ export function ActivitiesDiscover({
               <ActivityCardGrid
                 locale={locale}
                 activities={sortedActivities}
+                listId="activities_catalog"
+                listName="Activities catalog"
                 getHighlight={getHighlight}
                 showSocialProof={isEnabled("social_proof")}
                 showCountdown={isEnabled("countdown")}

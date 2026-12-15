@@ -59,6 +59,8 @@ function GroupCard({
           {group.whatsappUrl ? (
             <a
               href={group.whatsappUrl}
+                data-track="account_group_share_whatsapp"
+                data-track-share="group_invite"
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"

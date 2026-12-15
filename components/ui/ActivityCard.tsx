@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/cn";
@@ -17,8 +18,42 @@ import type { ActivityCardSocialProofData } from "@/types/activity-card-social";
 import { useWishlist } from "@/hooks/useWishlist";
 import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n";
+import { gaItemAttr, ITEM_BRAND, itemId } from "@/lib/analytics/items";
+import { ANALYTICS_CURRENCY, safeTrack, track } from "@/lib/analytics/track";
+import type { AnalyticsItem } from "@/lib/analytics/events";
+import { parsePriceAmount } from "@/lib/booking";
+
+/** GA4 item serialized on the card (read by AnalyticsRuntime for view_item_list / select_item). */
+function activityCardGaItem(activity: ActivityCardData): string {
+  const price = parsePriceAmount(activity.price);
+  const compare = parsePriceAmount(activity.comparePrice);
+  return gaItemAttr({
+    item_id: activity.id != null ? itemId.activity(activity.id) : `activity_${activity.slug}`,
+    item_name: activity.title,
+    item_brand: ITEM_BRAND,
+    item_category: "activity",
+    ...(activity.badge ? { item_category2: activity.badge } : {}),
+    ...(activity.city || activity.location ? { item_category3: activity.city ?? activity.location } : {}),
+    price,
+    ...(compare > price ? { discount: Math.round((compare - price) * 100) / 100 } : {}),
+    quantity: 1,
+    google_business_vertical: "retail",
+  });
+}
+
+function trackWishlistAdd(gaItem: string): void {
+  safeTrack(() => {
+    const item = JSON.parse(gaItem) as AnalyticsItem;
+    track("add_to_wishlist", {
+      ecommerce: { currency: ANALYTICS_CURRENCY, value: item.price ?? 0, items: [item] },
+    });
+  });
+}
 
 export interface ActivityCardData {
+  /** Activity id — used for the analytics/Merchant item id (activity_{id}). */
+  readonly id?: number;
+  readonly city?: string;
   readonly slug: string;
   readonly title: string;
   readonly description: string;
@@ -166,9 +201,11 @@ export function ActivityCard({
     "flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(99,102,241,0.3)] transition hover:brightness-110";
 
   const goToDetail = () => router.push(path);
+  const gaItem = useMemo(() => activityCardGaItem(activity), [activity]);
 
   return (
     <motion.div
+      data-ga-item={gaItem}
       className={cn("gradient-border group h-full", className)}
       whileHover={{ y: -6, scale: 1.01 }}
       transition={{ type: "spring", stiffness: 320, damping: 22 }}
@@ -192,8 +229,11 @@ export function ActivityCard({
           {wishlistVisible ? (
             <button
               type="button"
+              data-track={wished ? "activity_card_wishlist_remove" : "activity_card_wishlist_add"}
+              data-ga-select="off"
               onClick={(e) => {
                 e.preventDefault();
+                if (!wished) trackWishlistAdd(gaItem);
                 toggle(activity.slug);
               }}
               className={cn(
@@ -279,7 +319,7 @@ export function ActivityCard({
             </span>
           ) : null}
 
-          <Link href={path}>
+          <Link href={path} data-track="activity_card_title">
             <h3 className="line-clamp-2 text-sm font-bold leading-snug text-white transition group-hover:text-purple-200 sm:text-base">
               {activity.title}
             </h3>
@@ -325,11 +365,11 @@ export function ActivityCard({
           ) : null}
 
           {onBook ? (
-            <button type="button" onClick={onBook} className={cn(bookButtonClass, "mt-auto pt-1")}>
+            <button type="button" onClick={onBook} data-track="activity_card_book" className={cn(bookButtonClass, "mt-auto pt-1")}>
               {bookCta}
             </button>
           ) : (
-            <Link href={ctaPath} className={cn(bookButtonClass, "mt-auto pt-1")}>
+            <Link href={ctaPath} data-track="activity_card_book" className={cn(bookButtonClass, "mt-auto pt-1")}>
               {bookCta}
             </Link>
           )}

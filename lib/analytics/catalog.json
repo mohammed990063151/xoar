@@ -1,0 +1,151 @@
+{
+  "$comment": "Single source of truth for every analytics event the site pushes to window.dataLayer. lib/analytics/events.ts is compile-time checked against these keys (CATALOG_IN_SYNC). It is also served publicly at /catalog.json under analytics_events, so GTM/GA4 setup can be read from it. Add an event here first, then the TypeScript type.",
+  "version": 1,
+  "currency": "SAR",
+  "events": {
+    "page_data": {
+      "category": "context",
+      "description_ar": "يُرسل مع كل صفحة: نوع الصفحة، اللغة، مجموعة المحتوى، وحالة تسجيل الدخول.",
+      "params": ["page_type", "page_locale", "content_group", "page_path", "page_title", "item_id", "logged_in"],
+      "ecommerce": false,
+      "ga4": false,
+      "ads_conversion": false
+    },
+    "view_item_list": {
+      "category": "ecommerce",
+      "description_ar": "ظهور قائمة أنشطة/فعاليات/معدات للزائر.",
+      "params": ["item_list_id", "item_list_name"],
+      "ecommerce": true,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "select_item": {
+      "category": "ecommerce",
+      "description_ar": "نقرة على بطاقة نشاط/فعالية/معدة من قائمة.",
+      "params": ["item_list_id", "item_list_name"],
+      "ecommerce": true,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "view_item": {
+      "category": "ecommerce",
+      "description_ar": "فتح صفحة تفاصيل نشاط أو فعالية أو معدة (السعر والعنوان والمدينة).",
+      "params": ["booking_type"],
+      "ecommerce": true,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "add_to_wishlist": {
+      "category": "ecommerce",
+      "description_ar": "إضافة نشاط للمفضلة.",
+      "params": [],
+      "ecommerce": true,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "begin_checkout": {
+      "category": "ecommerce",
+      "description_ar": "إرسال نموذج الحجز (قبل الدفع): القيمة، عدد الضيوف، التاريخ، الكوبون.",
+      "params": ["booking_type", "booking_date", "guests", "is_gift", "is_group"],
+      "ecommerce": true,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "add_payment_info": {
+      "category": "ecommerce",
+      "description_ar": "اختيار طريقة الدفع والتحويل لبوابة الدفع.",
+      "params": ["booking_type"],
+      "ecommerce": true,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "purchase": {
+      "category": "ecommerce",
+      "description_ar": "حجز مؤكد/مدفوع — رقم التأكيد، القيمة، طريقة الدفع، العناصر. يُرسل مرة واحدة لكل رقم تأكيد.",
+      "params": ["booking_type", "booking_date", "guests", "is_gift", "is_group", "payment_status"],
+      "ecommerce": true,
+      "ga4": true,
+      "ads_conversion": true
+    },
+    "checkout_error": {
+      "category": "ecommerce",
+      "description_ar": "فشل إرسال الحجز أو رفض الدفع (لتحليل نقاط التسرب).",
+      "params": ["booking_type", "error_stage", "error_message"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "generate_lead": {
+      "category": "lead",
+      "description_ar": "إرسال أي نموذج طلب: تواصل، طلب فعالية، طلب معدات، شركات.",
+      "params": ["lead_type", "form_id", "item_id", "item_name", "value", "currency"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": true
+    },
+    "form_start": {
+      "category": "lead",
+      "description_ar": "أول تفاعل للزائر مع نموذج (لقياس معدل إكمال النماذج).",
+      "params": ["form_id"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "contact": {
+      "category": "lead",
+      "description_ar": "نقرة واتساب / اتصال / بريد.",
+      "params": ["contact_method", "element_id", "section", "link_url"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": true
+    },
+    "sign_up": {
+      "category": "account",
+      "description_ar": "إنشاء حساب عميل جديد.",
+      "params": ["method"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": true
+    },
+    "login": {
+      "category": "account",
+      "description_ar": "تسجيل دخول عميل.",
+      "params": ["method"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "search": {
+      "category": "engagement",
+      "description_ar": "بحث أو فلترة في الأنشطة.",
+      "params": ["search_term", "search_filters"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "share": {
+      "category": "engagement",
+      "description_ar": "مشاركة رابط نشاط أو دعوة مجموعة.",
+      "params": ["method", "content_type", "item_id"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "file_download": {
+      "category": "engagement",
+      "description_ar": "تحميل تذكرة PDF أو ملف.",
+      "params": ["file_name", "file_extension", "link_url"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": false
+    },
+    "ui_click": {
+      "category": "engagement",
+      "description_ar": "كل نقرة على زر أو رابط — باسم ثابت (element_id) موحد بين العربي والإنجليزي.",
+      "params": ["element_id", "element_text", "element_type", "section", "link_url", "outbound"],
+      "ecommerce": false,
+      "ga4": true,
+      "ads_conversion": false
+    }
+  }
+}

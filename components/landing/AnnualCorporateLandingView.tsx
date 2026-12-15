@@ -248,7 +248,7 @@ export function AnnualCorporateLandingView({
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+                  <form data-track-form="annual_corporate_request" onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
                     <div>
                       <h2 className="text-lg font-bold text-white sm:text-xl">
                         {copy.formTitle}
@@ -344,7 +344,7 @@ export function AnnualCorporateLandingView({
                     </label>
 
                     <button
-                      type="submit"
+                      type="submit" data-track="annual_corporate_request_submit"
                       disabled={loading}
                       className="mt-1 flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-3.5 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(99,102,241,0.35)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                     >

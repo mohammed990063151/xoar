@@ -1,6 +1,7 @@
 import { getApiBaseUrl } from "@/lib/api-base";
 import { customerCache } from "@/lib/customer-cache";
 import { parseApiError } from "@/lib/parse-api-error";
+import { safeTrack, setHashedUserData, track } from "@/lib/analytics/track";
 import type { Locale } from "@/lib/i18n";
 import type {
   Customer,
@@ -78,6 +79,8 @@ export const customerService = {
     const json = (await res.json()) as { data: CustomerAuthResponse };
     setCustomerToken(json.data.token);
     customerCache.setMe(json.data.customer);
+    safeTrack(() => track("sign_up", { method: "email" }));
+    void setHashedUserData({ email: payload.email, phone: payload.phone });
     return json.data;
   },
 
@@ -105,6 +108,8 @@ export const customerService = {
     const json = (await res.json()) as { data: CustomerAuthResponse };
     setCustomerToken(json.data.token);
     customerCache.setMe(json.data.customer);
+    safeTrack(() => track("login", { method: "email" }));
+    void setHashedUserData({ email });
     return json.data;
   },
 
@@ -186,6 +191,7 @@ export const customerService = {
     }
     setCustomerToken(json.data.token);
     customerCache.clear();
+    safeTrack(() => track("login", { method: "social" }));
     return json.data.token;
   },
 

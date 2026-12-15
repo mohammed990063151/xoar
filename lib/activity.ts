@@ -209,6 +209,8 @@ export function toActivityCardData(activity: Activity): ActivityCardData {
   };
 
   return {
+    id: activity.id,
+    city: activity.city,
     slug: activity.slug,
     title: activity.title,
     description: activityShortLabel(activity) || activity.description,

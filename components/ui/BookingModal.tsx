@@ -216,7 +216,7 @@ export function BookingModal({
                     {labels.success}
                   </p>
                 ) : (
-                  <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+                  <form data-track-form="booking_inquiry_modal" className="flex flex-col gap-4" onSubmit={handleSubmit}>
                     <label className="text-sm text-slate-300">
                       {labels.name}
                       <input
@@ -283,7 +283,7 @@ export function BookingModal({
                       <p className="text-sm text-red-300">{error}</p>
                     ) : null}
                     <motion.button
-                      type="submit"
+                      type="submit" data-track="booking_inquiry_modal_submit"
                       disabled={loading}
                       className="rounded-full bg-gradient-to-l from-violet-600 to-cyan-500 py-3 font-semibold text-white disabled:opacity-60"
                       whileHover={{ scale: loading ? 1 : 1.02 }}

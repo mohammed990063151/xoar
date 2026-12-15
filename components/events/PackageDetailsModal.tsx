@@ -182,6 +182,8 @@ export function PackageDetailsModal({
                     key={`${img.src}-${index}`}
                     type="button"
                     onClick={() => setActiveImage(index)}
+                    aria-label={img.label}
+                    data-track="package_modal_thumbnail"
                     className={cn(
                       "relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border transition",
                       index === activeImage
@@ -189,7 +191,7 @@ export function PackageDetailsModal({
                         : "border-white/15 opacity-75 hover:opacity-100",
                     )}
                   >
-                    <Image src={img.src} alt="" fill className="object-cover" sizes="96px" />
+                    <Image src={img.src} alt={img.label} fill className="object-cover" sizes="96px" />
                   </button>
                 ))}
               </div>

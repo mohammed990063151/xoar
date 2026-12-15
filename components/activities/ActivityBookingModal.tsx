@@ -119,7 +119,7 @@ export function ActivityBookingModal({
               {labels.success}
             </p>
           ) : (
-            <form className="flex flex-col gap-3" onSubmit={(e) => void handleSubmit(e)}>
+            <form data-track-form="activity_inquiry_modal" className="flex flex-col gap-3" onSubmit={(e) => void handleSubmit(e)}>
               {error ? (
                 <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
                   {error}
@@ -142,7 +142,7 @@ export function ActivityBookingModal({
                 <textarea name="message" rows={3} className="mt-1 w-full resize-none rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-cyan-400/50" />
               </label>
               <button
-                type="submit"
+                type="submit" data-track="activity_inquiry_modal_submit"
                 disabled={loading}
                 className="mt-1 rounded-full bg-gradient-to-l from-violet-600 to-cyan-500 py-3 font-semibold text-white disabled:opacity-50"
               >

@@ -37,6 +37,8 @@ export function InquiryFab({
     <div className="safe-fab fixed flex" dir={locale === "ar" ? "rtl" : "ltr"}>
       <motion.a
         href={waLink}
+        data-track="fab_whatsapp"
+        data-track-section="floating"
         target="_blank"
         rel="noopener noreferrer"
         aria-label={whatsappAria}

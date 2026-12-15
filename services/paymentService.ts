@@ -5,6 +5,8 @@ import type { BookingCheckoutResult, PaymentConfig } from "@/types/payment";
 import type { InquiryPayload } from "@/types/api";
 import { getCustomerToken } from "@/services/customerService";
 import { parseApiError } from "@/lib/parse-api-error";
+import type { BookingType } from "@/lib/analytics/events";
+import { trackCheckoutError, trackCheckoutSubmitted } from "@/lib/analytics/conversions";
 
 async function parseJson<T>(res: Response, locale: Locale = "ar"): Promise<T> {
   if (!res.ok) {
@@ -14,6 +16,44 @@ async function parseJson<T>(res: Response, locale: Locale = "ar"): Promise<T> {
     throw new Error(parseApiError(err, fallback, fallback, locale));
   }
   return res.json() as Promise<T>;
+}
+
+/** POST a paid booking to Laravel and report it to analytics (begin_checkout → purchase). */
+async function submitCheckout(
+  type: "booking" | "equipment_booking" | "event_booking",
+  kind: BookingType,
+  payload: InquiryPayload,
+): Promise<BookingCheckoutResult> {
+  const token = getCustomerToken();
+  const headers: HeadersInit = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const locale = (payload.locale === "en" ? "en" : "ar") as Locale;
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/api/inquiries`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ...payload, type }),
+    });
+    const json = await parseJson<{ data: BookingCheckoutResult }>(res, locale);
+
+    saveFormProfile({
+      name: payload.name,
+      email: payload.email,
+      phone: payload.phone,
+    });
+
+    trackCheckoutSubmitted(kind, payload, json.data);
+    return json.data;
+  } catch (error) {
+    trackCheckoutError(kind, error);
+    throw error;
+  }
 }
 
 export const paymentService = {
@@ -52,87 +92,15 @@ export const paymentService = {
   },
 
   async submitBooking(payload: InquiryPayload): Promise<BookingCheckoutResult> {
-    const token = getCustomerToken();
-    const headers: HeadersInit = {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-
-    const res = await fetch(`${getApiBaseUrl()}/api/inquiries`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ ...payload, type: "booking" }),
-    });
-
-    const locale = (payload.locale === "en" ? "en" : "ar") as Locale;
-    const json = await parseJson<{ data: BookingCheckoutResult }>(res, locale);
-
-    saveFormProfile({
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone,
-    });
-
-    return json.data;
+    return submitCheckout("booking", "activity", payload);
   },
 
   async submitEquipmentBooking(payload: InquiryPayload): Promise<BookingCheckoutResult> {
-    const token = getCustomerToken();
-    const headers: HeadersInit = {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-
-    const res = await fetch(`${getApiBaseUrl()}/api/inquiries`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ ...payload, type: "equipment_booking" }),
-    });
-
-    const locale = (payload.locale === "en" ? "en" : "ar") as Locale;
-    const json = await parseJson<{ data: BookingCheckoutResult }>(res, locale);
-
-    saveFormProfile({
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone,
-    });
-
-    return json.data;
+    return submitCheckout("equipment_booking", "equipment", payload);
   },
 
   async submitEventBooking(payload: InquiryPayload): Promise<BookingCheckoutResult> {
-    const token = getCustomerToken();
-    const headers: HeadersInit = {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-
-    const res = await fetch(`${getApiBaseUrl()}/api/inquiries`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ ...payload, type: "event_booking" }),
-    });
-
-    const locale = (payload.locale === "en" ? "en" : "ar") as Locale;
-    const json = await parseJson<{ data: BookingCheckoutResult }>(res, locale);
-
-    saveFormProfile({
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone,
-    });
-
-    return json.data;
+    return submitCheckout("event_booking", "event", payload);
   },
 
   async getBookingStatus(code: string): Promise<BookingCheckoutResult> {

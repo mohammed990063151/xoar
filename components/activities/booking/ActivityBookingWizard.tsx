@@ -192,7 +192,7 @@ export function ActivityBookingWizard({
                 className="p-5 sm:p-8"
               >
                 <h2 className="text-xl font-bold text-white">{labels.checkout}</h2>
-                <form className="mt-6 space-y-4" onSubmit={(e) => void submitBooking(e)}>
+                <form data-track-form="activity_booking_wizard" className="mt-6 space-y-4" onSubmit={(e) => void submitBooking(e)}>
                   {error ? (
                     <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
                       {error}
@@ -269,7 +269,7 @@ export function ActivityBookingWizard({
                       {locale === "ar" ? "رجوع" : "Back"}
                     </button>
                     <button
-                      type="submit"
+                      type="submit" data-track="activity_booking_wizard_submit"
                       disabled={loading}
                       className="flex-1 rounded-2xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-3.5 font-semibold text-white disabled:opacity-50"
                     >

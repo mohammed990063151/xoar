@@ -49,6 +49,8 @@ export default function AccountReferralsPage(): React.ReactElement {
             {data.whatsappUrl ? (
               <a
                 href={data.whatsappUrl}
+                data-track="account_referral_share_whatsapp"
+                data-track-share="referral"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white"

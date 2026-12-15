@@ -47,7 +47,7 @@ export function BlogPostView({
           <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-3xl border border-white/10 bg-slate-900">
             <Image
               src={post.image}
-              alt=""
+              alt={post.title}
               fill
               unoptimized={useUnoptimizedImage(post.image)}
               className="object-cover"

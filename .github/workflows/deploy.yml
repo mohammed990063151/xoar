@@ -16,6 +16,8 @@ env:
   API_PROXY_TARGET: https://xoraplus.com
   NEXT_TELEMETRY_DISABLED: "1"
   NEXT_PUBLIC_GTM_ID: GTM-TX7NM96K
+  # Search Console / Merchant Center HTML-tag verification token (repo Settings → Variables).
+  GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
 
 defaults:
   run:
@@ -51,6 +53,7 @@ jobs:
             echo "NEXT_PUBLIC_PORTAL_URL=${API_PROXY_TARGET}"
             echo "NEXT_PUBLIC_SITE_URL=${SITE_URL}"
             echo "NEXT_PUBLIC_GTM_ID=${NEXT_PUBLIC_GTM_ID}"
+            echo "GOOGLE_SITE_VERIFICATION=${GOOGLE_SITE_VERIFICATION}"
           } >> "$GITHUB_ENV"
 
       - name: Build Next.js (webpack)
@@ -76,6 +79,7 @@ jobs:
             echo "NEXT_PUBLIC_PORTAL_URL=${API_PROXY_TARGET}"
             echo "NEXT_PUBLIC_SITE_URL=${SITE_URL}"
             echo "NEXT_PUBLIC_GTM_ID=${NEXT_PUBLIC_GTM_ID}"
+            echo "GOOGLE_SITE_VERIFICATION=${GOOGLE_SITE_VERIFICATION}"
             if [ -n "${{ secrets.FRONTEND_API_KEY }}" ]; then
               echo "FRONTEND_API_KEY=${{ secrets.FRONTEND_API_KEY }}"
             fi

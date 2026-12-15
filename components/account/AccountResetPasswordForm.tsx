@@ -66,7 +66,7 @@ export function AccountResetPasswordForm({
   return (
     <div className="mx-auto max-w-md">
       <div className="gradient-border">
-        <form className="inner space-y-4 p-6 sm:p-8" onSubmit={(e) => void handleSubmit(e)}>
+        <form data-track-form="account_reset_password" className="inner space-y-4 p-6 sm:p-8" onSubmit={(e) => void handleSubmit(e)}>
           <p className="text-center text-sm text-slate-400">
             {ar
               ? "اختر كلمة مرور جديدة (8 أحرف على الأقل مع حرف ورقم)."
@@ -124,7 +124,7 @@ export function AccountResetPasswordForm({
 
           {!success ? (
             <button
-              type="submit"
+              type="submit" data-track="account_reset_password_submit"
               disabled={loading}
               className="w-full rounded-2xl bg-gradient-to-l from-violet-600 to-cyan-500 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
             >

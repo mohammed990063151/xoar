@@ -4,6 +4,10 @@ import { isLocale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo-service";
 import { equipmentOfferingService } from "@/services/equipmentOfferingService";
 import { notFound } from "next/navigation";
+import { TrackEvent } from "@/components/analytics/TrackEvent";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { equipmentToItem } from "@/lib/analytics/items";
+import { breadcrumbSchema, equipmentSchema, faqSchema, graph } from "@/lib/seo/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -32,5 +36,31 @@ export default async function EquipmentDetailPage({
   const offering = await equipmentOfferingService.get(loc, slug);
   if (!offering) notFound();
 
-  return <EquipmentDetailView locale={loc} offering={offering} />;
+  const ar = loc === "ar";
+  const item = equipmentToItem(offering);
+
+  return (
+    <>
+      <JsonLd
+        data={graph(
+          equipmentSchema(offering, loc),
+          faqSchema(offering.faq),
+          breadcrumbSchema([
+            { name: ar ? "الرئيسية" : "Home", path: `/${loc}` },
+            { name: ar ? "حجز مستلزمات الفعاليات" : "Event equipment", path: `/${loc}/equipment` },
+            { name: offering.title, path: `/${loc}/equipment/${offering.slug}` },
+          ]),
+        )}
+      />
+      <TrackEvent
+        event="view_item"
+        dedupeKey={item.item_id}
+        params={{
+          ecommerce: { currency: "SAR", value: item.price ?? 0, items: [item] },
+          booking_type: "equipment",
+        }}
+      />
+      <EquipmentDetailView locale={loc} offering={offering} />
+    </>
+  );
 }

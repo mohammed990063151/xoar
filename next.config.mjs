@@ -2,6 +2,9 @@
 
 const nextConfig = {
   poweredByHeader: false,
+  // Crawlers that get <title>/<meta> inside <head> (blocking metadata) instead of streamed into <body>.
+  // Keeps Next's Google/Bing/social defaults and adds our own SEO audit tool (scripts/seo-audit.ts).
+  htmlLimitedBots: /Googlebot|Google-InspectionTool|Mediapartners-Google|AdsBot-Google|Google-PageRenderer|bingbot|Twitterbot|Slackbot|XoraSeoAudit/i,
   productionBrowserSourceMaps: false,
   staticPageGenerationTimeout: 120,
   experimental: {

@@ -37,6 +37,7 @@ export function HeaderAccountLink({
   return (
     <Link
       href={localizedPath(locale, "/account")}
+      data-track={compact ? "mobile_nav_account" : "header_account"}
       className={cn(
         "inline-flex items-center justify-center gap-1.5 rounded-full border font-semibold transition",
         compact

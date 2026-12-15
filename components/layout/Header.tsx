@@ -54,6 +54,11 @@ const trailingNavKeys = [
 
 const navKeys = [...coreNavKeys, ...landingNavKeys, ...trailingNavKeys] as const;
 
+/** Stable analytics id segment: "individualEvents" → "individual_events". */
+function snakeKey(key: string): string {
+  return key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+}
+
 function navLabel(locale: Locale, key: NavKey, nav: Dictionary["nav"]): string {
   if (key === "events") return locale === "ar" ? "فعالياتنا" : "Our events";
   if (key === "annualCorporateEvent") {
@@ -71,17 +76,20 @@ function NavTextLink({
   pathname,
   children,
   active,
+  trackId,
 }: {
   readonly href: string;
   readonly pathname: string;
   readonly children: React.ReactNode;
   readonly active: boolean;
+  readonly trackId?: string;
 }): React.ReactElement {
   const isExactPage = pathname === href;
 
   return (
     <Link
       href={href}
+      data-track={trackId}
       prefetch={prefetchRoutes}
       scroll={false}
       onClick={(e) => {
@@ -142,6 +150,7 @@ export function Header({
   return (
     <>
       <header
+        data-track-section="header"
         className={cn(
           "fixed inset-x-0 top-0 z-50 border-b border-white/10 glass transition-[transform,box-shadow] duration-300 ease-out will-change-transform",
           scrolled && "shadow-[0_8px_32px_rgba(0,0,0,0.4)]",
@@ -161,6 +170,7 @@ export function Header({
             href={localizedPath(locale, "/")}
             className="min-w-0 shrink-0 justify-self-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal"
             aria-label={settings?.companyName?.trim() || "xora"}
+            data-track="header_logo_home"
           >
             <SiteLogo
               logoUrl={settings?.logo}
@@ -181,6 +191,7 @@ export function Header({
                   href={resolved}
                   pathname={pathname}
                   active={isActive(href)}
+                  trackId={`header_nav_${snakeKey(key)}`}
                 >
                   {navLabel(locale, key, nav)}
                 </NavTextLink>
@@ -196,6 +207,8 @@ export function Header({
             />
             <Link
               href={switchHref}
+              data-track={`header_language_switch_${locale === "ar" ? "to_en" : "to_ar"}`}
+              hrefLang={locale === "ar" ? "en" : "ar"}
               className="inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-white/15 px-2.5 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] transition hover:border-brand-purple/50 hover:text-[color:var(--text)] sm:px-3 sm:text-xs"
               prefetch={prefetchRoutes}
             >
@@ -207,6 +220,7 @@ export function Header({
               type="button"
               className="mobile-menu-btn inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 lg:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
+              data-track={open ? "header_menu_close" : "header_menu_open"}
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
             >
@@ -241,6 +255,7 @@ export function Header({
               type="button"
               className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px] lg:hidden"
               aria-label="Close menu"
+              data-track="header_menu_backdrop_close"
               onClick={() => setOpen(false)}
             />
             <nav
@@ -264,6 +279,7 @@ export function Header({
                     <Link
                       key={href}
                       href={resolved}
+                      data-track={`mobile_nav_${snakeKey(key)}`}
                       prefetch={prefetchRoutes}
                       scroll={false}
                       onClick={(e) => {

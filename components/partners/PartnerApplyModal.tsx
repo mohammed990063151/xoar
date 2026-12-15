@@ -266,7 +266,7 @@ export function PartnerApplyModal({
                   </button>
                 </div>
               ) : (
-                <form
+                <form data-track-form="partner_application"
                   key={customer?.id ?? "guest"}
                   className="space-y-4"
                   onSubmit={(e) => void handleSubmit(e)}
@@ -357,7 +357,7 @@ export function PartnerApplyModal({
 
                   <div className="flex flex-wrap gap-2 pt-1">
                     <button
-                      type="submit"
+                      type="submit" data-track="partner_application_submit"
                       disabled={submitting}
                       className="flex-1 rounded-full bg-gradient-to-l from-cyan-500 via-teal-400 to-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 disabled:opacity-60"
                     >

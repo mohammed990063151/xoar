@@ -72,7 +72,9 @@ function ContactCard({
   label,
   value,
   icon,
+  trackId,
 }: {
+  readonly trackId: string;
   readonly href: string;
   readonly label: string;
   readonly value: string;
@@ -81,6 +83,7 @@ function ContactCard({
   return (
     <a
       href={href}
+      data-track={trackId}
       className={cn(
         "group flex min-h-[4.5rem] items-center gap-3 rounded-2xl border border-white/8 bg-slate-950/50 px-4 py-3 transition",
         "hover:border-brand-teal/40",
@@ -144,6 +147,7 @@ export function Footer({
                 scroll={false}
                 className="inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal"
                 aria-label={companyName}
+                data-track="footer_logo_home"
               >
                 <SiteLogo
                   logoUrl={settings?.logo}
@@ -160,6 +164,7 @@ export function Footer({
               <Link
                 href={localizedPath(locale, "/contact")}
                 scroll={false}
+                data-track="footer_cta_contact"
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-purple px-5 py-2.5 text-xs font-bold text-snow transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-teal"
               >
                 {nav.contact}
@@ -177,6 +182,7 @@ export function Footer({
                   <li key={href}>
                     <Link
                       href={localizedPath(locale, href)}
+                      data-track={`footer_nav_${key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}`}
                       scroll={false}
                       className="text-slate-400 transition hover:text-teal-ink"
                     >
@@ -194,6 +200,7 @@ export function Footer({
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <ContactCard
                   href={`mailto:${email}`}
+                  trackId="footer_contact_email"
                   label={ar ? "البريد الإلكتروني" : "Email"}
                   value={email}
                   icon={<MailIcon className="h-[18px] w-[18px] text-teal-ink" />}
@@ -201,6 +208,7 @@ export function Footer({
                 {phoneDisplay ? (
                   <ContactCard
                     href={phoneHref ?? "#"}
+                    trackId="footer_contact_phone"
                     label={ar ? "الجوال" : "Phone"}
                     value={phoneDisplay}
                     icon={<PhoneIcon className="h-[18px] w-[18px] text-teal-ink" />}
@@ -216,6 +224,7 @@ export function Footer({
                   {/* WhatsApp */}
                   <motion.a
                     href={waHref}
+                    data-track="footer_social_whatsapp"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={footer.whatsapp ?? (ar ? "واتساب" : "WhatsApp")}
@@ -245,6 +254,7 @@ export function Footer({
                       <motion.a
                         key={key}
                         href={href}
+                        data-track={`footer_social_${key}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={label}
@@ -271,6 +281,7 @@ export function Footer({
           <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link
               href={localizedPath(locale, "/privacy-policy")}
+              data-track="footer_legal_privacy"
               scroll={false}
               className="transition hover:text-teal-ink"
             >
@@ -278,6 +289,7 @@ export function Footer({
             </Link>
             <Link
               href={localizedPath(locale, "/terms")}
+              data-track="footer_legal_terms"
               scroll={false}
               className="transition hover:text-teal-ink"
             >
@@ -285,6 +297,7 @@ export function Footer({
             </Link>
             <Link
               href={localizedPath(locale, "/data-deletion")}
+              data-track="footer_legal_data_deletion"
               scroll={false}
               className="transition hover:text-teal-ink"
             >

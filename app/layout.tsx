@@ -5,6 +5,7 @@ import {
 } from "@/components/analytics/GoogleTagManager";
 import { ThemeInit } from "@/components/providers/ThemeInit";
 import { siteIconMetadata } from "@/lib/site-icons";
+import { siteBaseUrl } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,6 +16,14 @@ export const metadata: Metadata = {
   description:
     "Design and delivery of conferences, exhibitions, celebrations, and recreation in Saudi Arabia.",
   icons: siteIconMetadata(),
+  metadataBase: new URL(siteBaseUrl()),
+  applicationName: "Xora",
+  publisher: "Xora",
+  formatDetection: { telephone: false },
+  // Google Search Console + Merchant Center site verification (HTML tag method).
+  verification: process.env.GOOGLE_SITE_VERIFICATION?.trim()
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION.split(",").map((t) => t.trim()) }
+    : undefined,
 };
 
 export const viewport: Viewport = {

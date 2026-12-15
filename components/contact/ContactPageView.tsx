@@ -438,7 +438,7 @@ export function ContactPageView({
                     </div>
                   </motion.div>
                 ) : (
-                  <motion.form
+                  <motion.form data-track-form="contact_page"
                     key="form"
                     className="rounded-3xl border"
                     style={{
@@ -514,7 +514,7 @@ export function ContactPageView({
                         />
                       </label>
                       <motion.button
-                        type="submit"
+                        type="submit" data-track="contact_page_submit"
                         disabled={loading}
                         className="rounded-full bg-gradient-to-l from-violet-600 to-cyan-500 py-3.5 font-semibold text-white disabled:opacity-60"
                         whileHover={{ scale: loading ? 1 : 1.02 }}

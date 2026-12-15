@@ -96,7 +96,7 @@ export function EquipmentCustomRequestForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3.5">
+    <form data-track-form="equipment_custom_request" onSubmit={handleSubmit} className="space-y-3.5">
       <p className="text-sm font-semibold text-white">{copy.formTitle}</p>
       <label className="block text-sm text-slate-300">
         {copy.requestTitle}
@@ -163,7 +163,7 @@ export function EquipmentCustomRequestForm({
       </div>
       {error ? <p className="text-sm text-rose-300">{error}</p> : null}
       <button
-        type="submit"
+        type="submit" data-track="equipment_custom_request_submit"
         disabled={loading}
         className={cn(
           "w-full rounded-xl bg-gradient-to-l from-cyan-600 via-sky-500 to-emerald-400 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(6,182,212,0.28)] transition hover:brightness-110 disabled:opacity-60",

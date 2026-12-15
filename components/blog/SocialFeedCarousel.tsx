@@ -119,7 +119,7 @@ export function SocialFeedCarousel({
           {current.coverImage ? (
             <Image
               src={current.coverImage}
-              alt=""
+              alt={[current.authorName, current.platformLabel, current.caption.slice(0, 80)].filter(Boolean).join(" — ")}
               fill
               unoptimized={useUnoptimizedImage(current.coverImage)}
               className="object-cover object-center scale-110 blur-md"

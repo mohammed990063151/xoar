@@ -234,7 +234,7 @@ export function AccordionImageGallery({
           ) : (
             <Image
               src={images[mobileIndex] ?? images[0]}
-              alt=""
+              alt={`${title} — ${(images[mobileIndex] ? mobileIndex : 0) + 1}`}
               fill
               className="object-cover"
               sizes="100vw"
@@ -324,7 +324,7 @@ export function AccordionImageGallery({
             >
               <Image
                 src={src}
-                alt=""
+                alt={`${title} — ${index + 1}`}
                 fill
                 className={cn(
                   "object-cover transition-transform duration-700",

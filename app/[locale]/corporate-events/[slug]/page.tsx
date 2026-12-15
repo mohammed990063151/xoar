@@ -6,6 +6,10 @@ import { pageMetadata } from "@/lib/seo-service";
 import { getSiteContent } from "@/services/contentService";
 import { eventOfferingService } from "@/services/eventOfferingService";
 import { notFound, redirect } from "next/navigation";
+import { TrackEvent } from "@/components/analytics/TrackEvent";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { eventOfferingToItem } from "@/lib/analytics/items";
+import { breadcrumbSchema, eventOfferingSchema, faqSchema, graph } from "@/lib/seo/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +56,30 @@ export default async function CorporateEventDetailPage({
     redirect(`/${loc}/corporate-events`);
   }
 
+  const ar = loc === "ar";
+  const item = eventOfferingToItem(offering);
+
   return (
+    <>
+      <JsonLd
+        data={graph(
+          eventOfferingSchema(offering, loc, "/corporate-events"),
+          faqSchema(offering.faq),
+          breadcrumbSchema([
+            { name: ar ? "الرئيسية" : "Home", path: `/${loc}` },
+            { name: ar ? "فعاليات الشركات" : "Corporate events", path: `/${loc}/corporate-events` },
+            { name: offering.title, path: `/${loc}/corporate-events/${offering.slug}` },
+          ]),
+        )}
+      />
+      <TrackEvent
+        event="view_item"
+        dedupeKey={item.item_id}
+        params={{
+          ecommerce: { currency: "SAR", value: item.price ?? 0, items: [item] },
+          booking_type: "event",
+        }}
+      />
     <EventConfiguratorForm
       locale={loc}
       audience="corporate"
@@ -63,5 +90,6 @@ export default async function CorporateEventDetailPage({
       budgetOptions={site.settings?.eventBudgetOptions}
       hourOptions={site.settings?.eventHourOptions}
     />
+    </>
   );
 }

@@ -477,7 +477,7 @@ export function EquipmentDetailView({
               </div>
             ) : null}
 
-            <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+            <form data-track-form="equipment_booking" className="mt-5 space-y-4" onSubmit={handleSubmit}>
               <EventBookingCalendar
                 locale={locale}
                 dateFrom={dateFrom}
@@ -583,7 +583,7 @@ export function EquipmentDetailView({
               {error ? <p className="text-sm text-rose-300">{error}</p> : null}
 
               <button
-                type="submit"
+                type="submit" data-track="equipment_booking_submit"
                 disabled={loading}
                 className="flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-cyan-600 via-sky-500 to-emerald-400 py-3 text-sm font-semibold text-white shadow-[0_8px_28px_rgba(6,182,212,0.3)] transition hover:brightness-110 disabled:opacity-60"
               >
