@@ -65,7 +65,6 @@ function SectionTitle({ children }: { readonly children: React.ReactNode }): Rea
 const SOCIAL_TILE =
   "group flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] py-3 text-slate-300 transition-colors duration-300";
 const SOCIAL_TILE_HOVER = "hover:border-brand-teal/60 hover:bg-brand-teal/10 hover:text-teal-ink";
-const SOCIAL_SHORT: Record<string, string> = { instagram: "IG", x: "X", facebook: "FB", snapchat: "SC" };
 
 function ContactCard({
   href,
@@ -234,18 +233,15 @@ export function Footer({
                     whileTap={{ scale: 0.97 }}
                   >
                     <WhatsAppIcon className="h-6 w-6" />
-                    <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70 group-hover:opacity-100">WA</span>
                   </motion.a>
 
                   {socialLinks.map(({ key, href, label, active }) => {
-                    const short = SOCIAL_SHORT[key] ?? key.slice(0, 2).toUpperCase();
                     const Icon = icons[key];
 
                     if (!active || !href) {
                       return (
                         <div key={key} className={cn(SOCIAL_TILE, "cursor-default opacity-30")} title={label}>
                           <Icon className="h-6 w-6" />
-                          <span className="text-[9px] font-semibold uppercase tracking-wide">{short}</span>
                         </div>
                       );
                     }
@@ -264,7 +260,6 @@ export function Footer({
                         whileTap={{ scale: 0.97 }}
                       >
                         <Icon className="h-6 w-6" />
-                        <span className="text-[9px] font-semibold uppercase tracking-wide opacity-70 group-hover:opacity-100">{short}</span>
                       </motion.a>
                     );
                   })}

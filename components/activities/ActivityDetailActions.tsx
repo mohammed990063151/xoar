@@ -26,7 +26,7 @@ export function ActivityDetailActions({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex rounded-full bg-gradient-to-l from-violet-600 to-cyan-500 px-8 py-3 font-semibold text-white"
+          className="inline-flex rounded-full bg-gradient-to-l from-brand-purple to-brand-teal px-8 py-3 font-semibold text-white"
         >
           {bookLabel}
         </button>

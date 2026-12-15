@@ -115,36 +115,36 @@ export function ActivityBookingModal({
           </div>
 
           {sent ? (
-            <p className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4 text-sm text-cyan-100">
+            <p className="rounded-xl border border-brand-teal/30 bg-brand-teal/10 p-4 text-sm text-teal-ink">
               {labels.success}
             </p>
           ) : (
             <form data-track-form="activity_inquiry_modal" className="flex flex-col gap-3" onSubmit={(e) => void handleSubmit(e)}>
               {error ? (
-                <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
+                <p className="rounded-xl border border-brand-purple/30 bg-brand-purple/10 p-3 text-sm text-purple-ink">
                   {error}
                 </p>
               ) : null}
               <label className="text-sm text-slate-300">
                 {labels.name}
-                <input name="name" required className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-cyan-400/50" />
+                <input name="name" required className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-brand-teal/50" />
               </label>
               <label className="text-sm text-slate-300">
                 {labels.email}
-                <input name="email" type="email" required className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-cyan-400/50" />
+                <input name="email" type="email" required className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-brand-teal/50" />
               </label>
               <label className="text-sm text-slate-300">
                 {labels.phone}
-                <input name="phone" type="tel" required className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-cyan-400/50" />
+                <input name="phone" type="tel" required className="mt-1 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-brand-teal/50" />
               </label>
               <label className="text-sm text-slate-300">
                 {labels.message}
-                <textarea name="message" rows={3} className="mt-1 w-full resize-none rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-cyan-400/50" />
+                <textarea name="message" rows={3} className="mt-1 w-full resize-none rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-white outline-none focus:border-brand-teal/50" />
               </label>
               <button
                 type="submit" data-track="activity_inquiry_modal_submit"
                 disabled={loading}
-                className="mt-1 rounded-full bg-gradient-to-l from-violet-600 to-cyan-500 py-3 font-semibold text-white disabled:opacity-50"
+                className="mt-1 rounded-full bg-gradient-to-l from-brand-purple to-brand-teal py-3 font-semibold text-white disabled:opacity-50"
               >
                 {loading ? "..." : labels.submit}
               </button>

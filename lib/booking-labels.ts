@@ -4,8 +4,8 @@ import type { Locale } from "@/lib/i18n";
 export function giftConfirmedMessage(locale: Locale, recipientName: string): string {
   const ar = locale === "ar";
   return ar
-    ? `تم إهداء هذا الحجز إلى ${recipientName}. ثم أكمل التاريخ والدفع.`
-    : `This booking is gifted to ${recipientName}. Then complete the date and payment.`;
+    ? `مُهدى إلى ${recipientName}`
+    : `Gifted to ${recipientName}`;
 }
 
 export function bookingLabels(locale: Locale) {
@@ -22,9 +22,7 @@ export function bookingLabels(locale: Locale) {
     faq: ar ? "الأسئلة الشائعة" : "FAQ",
     selectTime: ar ? "اختر الوقت" : "Select time",
     selectDuration: ar ? "اختر المدة" : "Select duration",
-    noTimesForDuration: ar
-      ? "لا توجد أوقات متاحة لهذه المدة في هذا اليوم"
-      : "No start times available for this duration today",
+    noTimesForDuration: ar ? "لا أوقات متاحة" : "No times available",
     morningShift: ar ? "الفترة الصباحية" : "Morning shift",
     afternoonShift: ar ? "فترة بعد الظهر" : "Afternoon shift",
     eveningShift: ar ? "الفترة المسائية" : "Evening shift",
@@ -37,43 +35,31 @@ export function bookingLabels(locale: Locale) {
     giftModeSelf: ar ? "حجز لنفسي" : "Book for myself",
     giftModeSelfHint: ar ? "بدون إهداء" : "Standard booking",
     giftModeGroup: ar ? "حجز جماعي" : "Group booking",
-    giftModeGroupHint: ar ? "عدة أشخاص — السعر حسب العدد" : "Multiple people — price by count",
+    giftModeGroupHint: ar ? "السعر حسب العدد" : "Price by count",
     giftModeGift: ar ? "إهداء النشاط" : "Gift this activity",
     giftModeGiftHint: ar ? "لشخص آخر" : "For someone else",
-    groupMembersTitle: ar ? "أسماء وأرقام المشاركين" : "Participant names & phones",
-    groupMembersHint: ar
-      ? "أدخل اسم ورقم جوال كل مشارك — يظهران في بوليصة الحجز"
-      : "Enter each guest’s name and phone — shown on the booking policy",
+    groupMembersTitle: ar ? "بيانات المشاركين" : "Guest details",
+    groupMembersHint: ar ? "اسم وجوال المشارك" : "Name and phone",
     groupMemberName: ar ? "اسم المشارك" : "Guest name",
     groupMemberPhone: ar ? "جوال المشارك" : "Guest phone",
-    groupRequired: ar
-      ? "أكمل أسماء وأرقام جميع المشاركين"
-      : "Complete name and phone for every participant",
+    groupRequired: ar ? "أكمل بيانات المشاركين" : "Complete guest details",
     groupBadge: ar ? "حجز جماعي" : "Group booking",
     peopleCount: ar ? "عدد الأشخاص" : "Number of people",
     giftModalTitle: ar ? "بيانات المهدى إليه" : "Recipient details",
-    giftModalHint: ar
-      ? "أدخل بيانات الشخص الذي تهديه — لن تُكرَّر هذه الخطوة بعد التأكيد."
-      : "Enter the recipient details — you will not repeat this step after confirming.",
+    giftModalHint: ar ? "أدخل بياناته هنا" : "Enter their details",
     giftRecipientName: ar ? "اسم المهدى إليه" : "Recipient name",
     giftRecipientPhone: ar ? "جوال المهدى إليه" : "Recipient phone",
-    giftRecipientEmail: ar ? "بريد المهدى إليه (اختياري)" : "Recipient email (optional)",
+    giftRecipientEmail: ar ? "البريد (اختياري)" : "Email (optional)",
     giftMessage: ar ? "رسالة شخصية" : "Personal message",
-    giftSave: ar ? "تأكيد الإهداء والمتابعة" : "Confirm gift & continue",
-    giftConfirmedBanner: ar
-      ? "تم إهداء هذا الحجز إلى"
-      : "This booking is gifted to",
-    giftThenContinue: ar
-      ? "أكمل الآن اختيار التاريخ والدفع لإتمام الحجز"
-      : "Now choose the date and complete payment to finish booking",
+    giftSave: ar ? "تأكيد الإهداء" : "Confirm gift",
+    giftConfirmedBanner: ar ? "مُهدى إلى" : "Gifted to",
+    giftThenContinue: ar ? "أكمل التاريخ والدفع" : "Pick date, pay",
     giftStepTitle: ar ? "إهداء الحجز" : "Gift this booking",
     giftCancel: ar ? "إلغاء" : "Cancel",
     giftEdit: ar ? "تعديل" : "Edit",
     giftSummary: ar ? "إهداء إلى" : "Gift for",
-    giftCompleteHint: ar ? "أكمل بيانات المهدى إليه للمتابعة" : "Complete recipient details to continue",
-    giftRequiredOnSubmit: ar
-      ? "يرجى إدخال بيانات المهدى إليه قبل إتمام الحجز"
-      : "Please add recipient details before completing booking",
+    giftCompleteHint: ar ? "أكمل بيانات المهدى" : "Add recipient details",
+    giftRequiredOnSubmit: ar ? "أضف بيانات المهدى" : "Add recipient details",
     ticketIncludes: ar ? "ما تشمله التذكرة" : "Ticket includes",
     promoVideo: ar ? "فيديو تعريفي" : "Promo video",
     filterCity: ar ? "المدينة" : "City",
@@ -85,7 +71,7 @@ export function bookingLabels(locale: Locale) {
     included: ar ? "ما يشمله" : "What's included",
     policies: ar ? "السياسات" : "Policies",
     recommended: ar ? "قد يعجبك أيضاً" : "Recommended for you",
-    selectDate: ar ? "اختر الفترة والمشاركين" : "Select dates & guests",
+    selectDate: ar ? "الفترة والمشاركون" : "Dates & guests",
     adults: ar ? "بالغون" : "Adults",
     children: ar ? "أطفال" : "Children",
     total: ar ? "الإجمالي" : "Total",
@@ -96,17 +82,11 @@ export function bookingLabels(locale: Locale) {
     card: ar ? "بطاقة" : "Card",
     applePay: "Apple Pay",
     googlePay: "Google Pay",
-    successTitle: ar ? "تم الحجز بنجاح!" : "Booking success!",
-    successSubtitle: ar
-      ? "تم إرسال رمز التأكيد والإيصال إلى بريدك الإلكتروني."
-      : "Confirmation code and receipt sent to your email.",
-    successGiftSubtitle: ar
-      ? "تم تسجيل الإهداء — يتضمن PDF بيانات المهدى إليه. وصل إشعار للإدارة ولحسابك إن كنت مسجّلاً."
-      : "Gift registered — PDF includes recipient details. Admin and your account were notified if logged in.",
+    successTitle: ar ? "تم الحجز!" : "Booked!",
+    successSubtitle: ar ? "وصلك رمز التأكيد." : "Confirmation sent.",
+    successGiftSubtitle: ar ? "تم تسجيل الإهداء." : "Gift registered.",
     proceedGift: ar ? "إتمام حجز الإهداء" : "Complete gift booking",
-    giftIncludedInPdf: ar
-      ? "سيظهر في PDF: اسم المهدى، الجوال، والرسالة"
-      : "PDF will show recipient name, phone, and message",
+    giftIncludedInPdf: ar ? "يظهر في PDF" : "Shown in PDF",
     ticket: ar ? "تذكرة" : "Ticket",
     confirmed: ar ? "مؤكد" : "Confirmed",
     backActivities: ar ? "العودة للأنشطة" : "Back to activities",
@@ -119,8 +99,8 @@ export function bookingLabels(locale: Locale) {
     filterLocation: ar ? "الموقع" : "Location",
     filterCategory: ar ? "الفئة" : "Category",
     all: ar ? "الكل" : "All",
-    noResults: ar ? "لا توجد أنشطة مطابقة" : "No matching activities",
+    noResults: ar ? "لا توجد نتائج" : "No results",
     loading: ar ? "جاري التحميل..." : "Loading...",
-    downloadPdf: ar ? "تحميل تأكيد الحجز (PDF)" : "Download booking PDF",
+    downloadPdf: ar ? "تحميل التأكيد (PDF)" : "Download PDF",
   };
 }

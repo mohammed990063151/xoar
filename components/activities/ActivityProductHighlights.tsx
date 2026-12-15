@@ -34,7 +34,7 @@ export function ActivityProductHighlights({
             key={`${item.title}-${index}`}
             className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-lg" aria-hidden>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-purple/15 text-lg" aria-hidden>
               {emoji}
             </span>
             <div>

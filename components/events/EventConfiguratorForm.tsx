@@ -11,7 +11,8 @@ import { ACTIVITY_FALLBACK_IMAGE } from "@/lib/activity";
 import { cn } from "@/lib/cn";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
-import { pageBottom, pageTitle, siteContainer } from "@/lib/layout";
+import { pageBottom, siteContainer } from "@/lib/layout";
+import { BrandCross } from "@/components/brand/BrandCross";
 import {
   formatGccE164,
   isValidGccMobile,
@@ -61,7 +62,7 @@ function normalizeNumberOptions(
 }
 
 const fieldClass =
-  "event-cfg-field mt-1.5 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none transition focus:border-emerald-400/60 focus:shadow-[0_0_0_3px_rgba(52,211,153,0.12)]";
+  "event-cfg-field mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3.5 text-base text-white outline-none transition focus:border-brand-teal/60 focus:shadow-[0_0_0_3px_rgba(31,224,210,0.12)]";
 
 type PackageTone = "silver" | "gold" | "diamond" | "custom" | "default";
 
@@ -85,28 +86,28 @@ const toneStyles: Record<
     chip: "text-slate-200",
   },
   gold: {
-    ring: "border-amber-400/55 bg-gradient-to-br from-amber-300/15 to-yellow-700/10",
-    glow: "shadow-[0_0_0_1px_rgba(251,191,36,0.28)]",
+    ring: "border-brand-purple/55 bg-gradient-to-br from-brand-purple/15 to-brand-purple/10",
+    glow: "shadow-[0_0_0_1px_rgba(155,59,234,0.28)]",
     icon: "♛",
-    chip: "text-amber-200",
+    chip: "text-purple-ink",
   },
   diamond: {
-    ring: "border-cyan-300/55 bg-gradient-to-br from-cyan-300/15 to-indigo-500/10",
-    glow: "shadow-[0_0_0_1px_rgba(103,232,249,0.28)]",
+    ring: "border-brand-teal/55 bg-gradient-to-br from-brand-teal/15 to-brand-purple/10",
+    glow: "shadow-[0_0_0_1px_rgba(31,224,210,0.28)]",
     icon: "◆",
-    chip: "text-cyan-200",
+    chip: "text-teal-ink",
   },
   custom: {
-    ring: "border-violet-400/50 bg-gradient-to-br from-violet-400/12 to-fuchsia-500/8",
-    glow: "shadow-[0_0_0_1px_rgba(167,139,250,0.25)]",
+    ring: "border-brand-purple/50 bg-gradient-to-br from-brand-purple/12 to-brand-purple/8",
+    glow: "shadow-[0_0_0_1px_rgba(155,59,234,0.25)]",
     icon: "✎",
-    chip: "text-violet-200",
+    chip: "text-purple-ink",
   },
   default: {
-    ring: "border-emerald-400/40 bg-gradient-to-br from-emerald-400/10 to-teal-500/5",
-    glow: "shadow-[0_0_0_1px_rgba(52,211,153,0.2)]",
+    ring: "border-brand-teal/40 bg-gradient-to-br from-brand-teal/10 to-brand-teal/5",
+    glow: "shadow-[0_0_0_1px_rgba(31,224,210,0.2)]",
     icon: "◆",
-    chip: "text-emerald-200",
+    chip: "text-teal-ink",
   },
 };
 
@@ -557,8 +558,8 @@ export function EventConfiguratorForm({
   if (sent) {
     return (
       <div className={cn(pageBottom, siteContainer)}>
-        <div className="mx-auto max-w-xl rounded-3xl border border-emerald-400/25 bg-emerald-500/10 p-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">
+        <div className="mx-auto max-w-xl rounded-3xl border border-brand-teal/25 bg-brand-teal/10 p-8 text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-ink">
             {paidCode ? (ar ? "تم الدفع" : "Paid") : copy.successTitle}
           </p>
           <h2 className="mt-3 text-2xl font-bold text-white">
@@ -598,18 +599,16 @@ export function EventConfiguratorForm({
       <div className={siteContainer}>
         <SlideInEdge>
           <header className="mx-auto max-w-3xl text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-400/90">
-              {page.eyebrow}
-            </p>
-            <h1 className={pageTitle}>{page.title}</h1>
-            <p className="mt-4 text-base text-slate-300 sm:text-lg">{page.intro}</p>
+            <br />
+            <h1 className="text-balance text-[clamp(2rem,6vw,3.5rem)] font-bold leading-[1.1] tracking-tight text-white">{page.title}</h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">{page.intro}</p>
           </header>
         </SlideInEdge>
 
         <form data-track-form="event_booking" onSubmit={handleSubmit} className="mx-auto mt-10 max-w-4xl space-y-6">
           {/* 01 Details */}
-          <section className="rounded-[1.5rem] border border-white/10 bg-slate-950/80 p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-300">
+          <section className="rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.01] p-5 sm:p-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-ink">
               01 — {ar ? "التفاصيل" : "Details"}
             </p>
             <h2 className="mt-1 text-xl font-bold text-white">
@@ -689,7 +688,7 @@ export function EventConfiguratorForm({
               ) : null}
 
               {fixedVenue && offeringVenue ? (
-                <p className="sm:col-span-2 text-sm text-cyan-200/90">
+                <p className="sm:col-span-2 text-sm text-teal-ink">
                   {ar ? "الموقع:" : "Venue:"} {offeringVenue}
                 </p>
               ) : null}
@@ -872,7 +871,7 @@ export function EventConfiguratorForm({
                 exit={{ opacity: 0, y: -8 }}
                 className="rounded-[1.5rem] border border-white/10 bg-slate-950/80 p-5 sm:p-6"
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-purple-ink">
                   02 — {ar ? "الباقة" : "Package"}
                 </p>
                 <h2 className="mt-1 text-xl font-bold text-white">
@@ -888,7 +887,7 @@ export function EventConfiguratorForm({
                 {showPackages ? (
                   <>
                     {hasBudgetFilter && filteredPackages.length === 0 ? (
-                      <p className="mt-4 rounded-xl border border-amber-400/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+                      <p className="mt-4 rounded-xl border border-brand-purple/25 bg-brand-purple/10 px-4 py-3 text-sm text-purple-ink">
                         {copy.noPackagesInBudget}
                       </p>
                     ) : null}
@@ -956,12 +955,12 @@ export function EventConfiguratorForm({
           </AnimatePresence>
 
           {/* 03 Notes */}
-          <section className="rounded-[1.5rem] border border-white/10 bg-slate-950/80 p-5 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-300">
+          <section className="rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.01] p-5 sm:p-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-ink">
               03 — {ar ? "الطلبات الخاصة" : "Special requests"}
             </p>
             <h2 className="mt-1 text-xl font-bold text-white">
-              {ar ? "تفاصيل إضافية أو ملاحظات (اختياري)" : "Extra details or notes (optional)"}
+              {ar ? "ملاحظات (اختياري)" : "Notes (optional)"}
             </h2>
             <textarea
               rows={3}
@@ -970,8 +969,8 @@ export function EventConfiguratorForm({
               className={fieldClass}
               placeholder={
                 ar
-                  ? "أي تفاصيل تبغى فريق إكزورا يعرفها قبل التواصل معك"
-                  : "Anything you want the Xora team to know before we contact you"
+                  ? "اكتب ملاحظتك هنا"
+                  : "Write your note here"
               }
             />
 
@@ -989,7 +988,7 @@ export function EventConfiguratorForm({
                         onClick={() => setPaymentMethod(method.id)}
                         className={
                           paymentMethod === method.id
-                            ? "w-full rounded-xl border border-cyan-400/50 bg-cyan-500/10 px-3 py-3 text-start"
+                            ? "w-full rounded-xl border border-brand-teal/50 bg-brand-teal/10 px-3 py-3 text-start"
                             : "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-start hover:border-white/20"
                         }
                       >
@@ -1049,7 +1048,7 @@ export function EventConfiguratorForm({
                         onClick={() => setPaymentMethod(method.id)}
                         className={
                           paymentMethod === method.id
-                            ? "flex flex-col items-center gap-2 rounded-xl border border-cyan-400/50 bg-cyan-500/15 px-2 py-3 text-xs font-semibold text-cyan-100"
+                            ? "flex flex-col items-center gap-2 rounded-xl border border-brand-teal/50 bg-brand-teal/15 px-2 py-3 text-xs font-semibold text-teal-ink"
                             : "flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-2 py-3 text-xs text-slate-300 hover:border-white/20"
                         }
                       >
@@ -1059,7 +1058,7 @@ export function EventConfiguratorForm({
                     ))}
                   </div>
                 )}
-                <p className="mt-3 text-sm text-emerald-300">
+                <p className="mt-3 text-sm text-teal-ink">
                   {ar ? "المبلغ:" : "Amount:"} {formatSar(payableTotal, locale)}
                 </p>
                 {paymentConfig.methods.some((m) => m.brands?.includes("apple")) ? (
@@ -1073,7 +1072,7 @@ export function EventConfiguratorForm({
             ) : null}
           </section>
 
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="sticky bottom-3 z-20 flex flex-col gap-3 rounded-2xl border border-brand-teal/30 bg-[#0b1220]/95 p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.35)] backdrop-blur sm:static sm:flex-row sm:items-center sm:justify-between sm:border-white/10 sm:bg-black/30 sm:shadow-none">
             <p className="text-sm text-slate-400">
               {[
                 category ? `${ar ? "النوع" : "Type"}: ${category}` : null,
@@ -1082,12 +1081,12 @@ export function EventConfiguratorForm({
                 hours ? `${ar ? "الساعات" : "Hours"}: ${hours}` : null,
               ]
                 .filter(Boolean)
-                .join(" · ") || (ar ? "ابدأ باختيار نوع المناسبة" : "Start by picking an event type")}
+                .join(" · ") || (ar ? "اختر نوع المناسبة" : "Pick an event type")}
             </p>
             <button
               type="submit" data-track="event_booking_submit"
               disabled={loading}
-              className="rounded-full bg-gradient-to-l from-emerald-400 to-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 disabled:opacity-60"
+              className="w-full rounded-full bg-brand-purple px-6 py-3.5 text-base font-bold text-snow disabled:opacity-60 sm:w-auto sm:py-3 sm:text-sm"
             >
               {loading
                 ? copy.sending
@@ -1173,13 +1172,13 @@ function PackageCard({
   const featurePreview = (pkg?.features ?? []).filter(Boolean).slice(0, 2);
 
   const bookButtonClass =
-    "flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(99,102,241,0.3)] transition hover:brightness-110";
+    "flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-brand-purple via-brand-purple to-brand-teal py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(99,102,241,0.3)] transition hover:brightness-110";
 
   return (
     <motion.div
       className={cn(
         "gradient-border group h-full",
-        active && "ring-2 ring-emerald-400/70 ring-offset-2 ring-offset-slate-950",
+        active && "ring-2 ring-brand-teal/70 ring-offset-2 ring-offset-slate-950",
       )}
       whileHover={{ y: -6, scale: 1.01 }}
       transition={{ type: "spring", stiffness: 320, damping: 22 }}
@@ -1216,13 +1215,13 @@ function PackageCard({
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-[#05050c]/90 via-transparent to-black/15" />
             {pkg?.badge ? (
-              <span className="absolute start-3 top-3 z-10 rounded-full border border-amber-300/35 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-amber-100 backdrop-blur">
+              <span className="absolute start-3 top-3 z-10 rounded-full border border-brand-purple/35 bg-brand-purple/20 px-2.5 py-0.5 text-[10px] font-semibold text-purple-ink backdrop-blur">
                 {pkg.badge}
               </span>
             ) : null}
             {price ? (
               <div className="activity-card-price-strip pointer-events-none absolute inset-x-0 bottom-0 z-10 border-t border-white/10 bg-gradient-to-t from-[#05050c] to-[#05050c]/85 px-3 py-2 backdrop-blur-sm">
-                <p className="text-sm font-bold text-emerald-300">{price}</p>
+                <p className="text-sm font-bold text-teal-ink">{price}</p>
               </div>
             ) : null}
           </div>
@@ -1233,14 +1232,14 @@ function PackageCard({
             className={cn(
               "w-fit rounded-full border px-2.5 py-0.5 text-[10px] font-medium",
               custom
-                ? "border-violet-500/30 bg-violet-500/10 text-violet-200"
-                : "border-cyan-500/30 bg-cyan-500/10 text-cyan-200",
+                ? "border-brand-purple/30 bg-brand-purple/10 text-purple-ink"
+                : "border-brand-teal/30 bg-brand-teal/10 text-teal-ink",
             )}
           >
             {custom ? (ar ? "طلب مخصص" : "Custom request") : style.icon + " " + (ar ? "باقة" : "Package")}
           </span>
 
-          <h3 className="line-clamp-1 text-sm font-bold leading-snug text-white transition group-hover:text-purple-200 sm:text-base">
+          <h3 className="line-clamp-1 text-sm font-bold leading-snug text-white transition group-hover:text-purple-ink sm:text-base">
             {label}
           </h3>
 
@@ -1265,7 +1264,7 @@ function PackageCard({
               <button
                 type="button"
                 onClick={onOpenDetails}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] py-2 text-xs font-semibold text-slate-200 transition hover:border-cyan-300/40 hover:bg-cyan-500/10 hover:text-white"
+                className="w-full rounded-xl border border-white/15 bg-white/[0.04] py-2 text-xs font-semibold text-slate-200 transition hover:border-brand-teal/40 hover:bg-brand-teal/10 hover:text-white"
               >
                 {detailsLabel}
               </button>
@@ -1275,7 +1274,7 @@ function PackageCard({
               onClick={onSelect}
               className={cn(
                 bookButtonClass,
-                active && "ring-2 ring-emerald-300/60",
+                active && "ring-2 ring-brand-teal/60",
               )}
             >
               {selectLabel}

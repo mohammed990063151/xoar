@@ -16,10 +16,10 @@ const LABELS: Record<ActivityBadgeId, { ar: string; en: string }> = {
 };
 
 const STRIP_COLORS: Record<ActivityBadgeId, string> = {
-  exclusive: "from-violet-600 to-purple-800",
-  bestseller: "from-amber-500 to-orange-600",
-  special_offer: "from-rose-500 to-pink-700",
-  new: "from-cyan-500 to-blue-600",
+  exclusive: "from-brand-purple to-brand-purple",
+  bestseller: "from-brand-purple to-brand-purple",
+  special_offer: "from-brand-purple to-brand-purple",
+  new: "from-brand-purple to-brand-purple",
   limited: "from-slate-500 to-slate-700",
 };
 
@@ -36,6 +36,6 @@ export function activityBadgeLabel(
 }
 
 export function activityBadgeStripClass(badge: string | undefined | null): string {
-  if (!badge) return "from-violet-600 to-purple-800";
+  if (!badge) return "from-brand-purple to-brand-purple";
   return STRIP_COLORS[badge as ActivityBadgeId] ?? STRIP_COLORS.exclusive;
 }

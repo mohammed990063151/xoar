@@ -18,6 +18,7 @@ import type { PlatformFeature } from "@/services/featureService";
 import { ActivityLocationMap } from "@/components/activities/ActivityLocationMap";
 import { ActivityProductHighlights } from "@/components/activities/ActivityProductHighlights";
 import { ActivityBadgeRibbon } from "@/components/ui/ActivityBadgeRibbon";
+import { ActivityMobileBookBar } from "@/components/activities/ActivityMobileBookBar";
 import { ActivityCard } from "@/components/ui/ActivityCard";
 import { AccordionImageGallery } from "@/components/ui/AccordionImageGallery";
 import {
@@ -29,7 +30,6 @@ import {
   activityShortLabel,
   toActivityCardData,
 } from "@/lib/activity";
-import { activityCategoryIcon } from "@/lib/activity-category-icon";
 import { bookingLabels } from "@/lib/booking-labels";
 import { ActivityPriceDisplay } from "@/components/ui/ActivityPriceDisplay";
 import { formatSarPrice } from "@/lib/format-price";
@@ -65,7 +65,6 @@ export function ActivityDetailView({
   const promoVideoMobile = activityPromoVideoMobileUrl(activity);
   const organizer = activity.organizer ?? activity.provider?.name ?? "Xora";
   const categoryLabel = activityShortLabel(activity);
-  const categoryIcon = activityCategoryIcon(activity.slug);
   const ticketHighlights =
     activity.ticket_highlights ?? activity.ticketHighlights ?? [];
   const faqItems = (activity.faq ?? []) as FaqItem[];
@@ -103,6 +102,7 @@ export function ActivityDetailView({
   });
   const [partySize, setPartySize] = useState(1);
   const [groupBookingActive, setGroupBookingActive] = useState(false);
+  const [groupOpen, setGroupOpen] = useState(false);
   const onBookingScheduleChange = useCallback((schedule: BookingScheduleSelection) => {
     setBookingSchedule(schedule);
   }, []);
@@ -146,7 +146,7 @@ export function ActivityDetailView({
   return (
     <div className={cn(siteContainer, pageBottom, "relative py-8 sm:py-10 lg:py-12")}>
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_70%_60%_at_50%_-20%,rgba(99,102,241,0.2),transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_70%_60%_at_50%_-20%,rgba(155,59,234,0.2),transparent)]"
         aria-hidden
       />
 
@@ -162,7 +162,7 @@ export function ActivityDetailView({
         <div className="min-w-0 space-y-6">
           <div id="activity-hero" className="relative scroll-mt-24 space-y-4">
             {rating ? (
-              <span className="absolute start-4 top-4 z-10 rounded-full border border-amber-400/40 bg-black/50 px-3 py-1.5 text-sm font-semibold text-amber-200 backdrop-blur-md">
+              <span className="absolute start-4 top-4 z-10 rounded-full border border-brand-purple/40 bg-black/50 px-3 py-1.5 text-sm font-semibold text-purple-ink backdrop-blur-md">
                 ★ {Number(rating).toFixed(1)}
                 {reviewsCount ? (
                   <span className="ms-1 text-xs font-normal text-slate-400">
@@ -206,7 +206,7 @@ export function ActivityDetailView({
                   <span className="mx-1.5 text-slate-600" aria-hidden>
                     ·
                   </span>
-                  <span className="text-violet-300">{categoryLabel}</span>
+                  <span className="text-purple-ink">{categoryLabel}</span>
                 </>
               ) : null}
             </p>
@@ -214,15 +214,15 @@ export function ActivityDetailView({
 
           <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:gap-2.5">
             {activity.location ? (
-              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/5 px-3.5 py-3 min-[400px]:col-span-2">
+              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-brand-purple/20 bg-brand-purple/5 px-3.5 py-3 min-[400px]:col-span-2">
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-lg"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-purple/15 text-lg"
                   aria-hidden
                 >
                   📍
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-rose-200/70">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-purple-ink">
                     {locale === "ar" ? "الموقع" : "Location"}
                   </p>
                   <p className="truncate text-sm font-medium text-white" title={activity.location}>
@@ -247,32 +247,16 @@ export function ActivityDetailView({
                 </div>
               </div>
             ) : null}
-            {categoryLabel ? (
-              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-violet-500/25 bg-violet-500/10 px-3.5 py-3">
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/20 text-lg"
-                  aria-hidden
-                >
-                  {categoryIcon}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-300/80">
-                    {locale === "ar" ? "التصنيف" : "Category"}
-                  </p>
-                  <p className="text-sm font-medium text-violet-100">{categoryLabel}</p>
-                </div>
-              </div>
-            ) : null}
             {hasCoords ? (
-              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-3">
+              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-brand-teal/25 bg-brand-teal/10 px-3.5 py-3">
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-lg"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal/20 text-lg"
                   aria-hidden
                 >
                   🗺
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300/80">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-ink">
                     {locale === "ar" ? "الخريطة" : "Map"}
                   </p>
                   <button
@@ -285,7 +269,7 @@ export function ActivityDetailView({
                           ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
                       });
                     }}
-                    className="text-start text-sm font-medium text-emerald-100 underline-offset-2 hover:underline"
+                    className="text-start text-sm font-medium text-teal-ink underline-offset-2 hover:underline"
                   >
                     {locale === "ar" ? "عرض على الخريطة" : "View on map"}
                   </button>
@@ -301,15 +285,15 @@ export function ActivityDetailView({
               />
             ) : null}
             {activity.price || activity.activeCoupon ? (
-              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-3 min-[400px]:col-span-2 sm:col-span-1">
+              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-brand-teal/30 bg-brand-teal/10 px-3.5 py-3 min-[400px]:col-span-2 sm:col-span-1">
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/20 text-xs font-bold text-cyan-100"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal/20 text-xs font-bold text-teal-ink"
                   aria-hidden
                 >
                   {locale === "ar" ? "ر.س" : "SAR"}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300/80">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-ink">
                     {locale === "ar" ? "السعر" : "Price"}
                   </p>
                   <ActivityPriceDisplay
@@ -336,7 +320,7 @@ export function ActivityDetailView({
 
           <a
             href="#book"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/40 bg-gradient-to-l from-cyan-600/90 to-violet-600/90 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-cyan-950/40 transition hover:brightness-110 lg:hidden"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand-teal/40 bg-gradient-to-l from-brand-teal/90 to-brand-purple/90 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-teal/40 transition hover:brightness-110 lg:hidden"
           >
             {labels.bookNow}
             {activity.price ? (
@@ -363,7 +347,7 @@ export function ActivityDetailView({
                   onClick={() => setTab(t.id)}
                   className={
                     tab === t.id
-                      ? "shrink-0 border-b-2 border-cyan-400 px-3 py-2.5 text-sm font-semibold text-cyan-100 sm:px-4"
+                      ? "shrink-0 border-b-2 border-brand-teal px-3 py-2.5 text-sm font-semibold text-teal-ink sm:px-4"
                       : "shrink-0 px-3 py-2.5 text-sm text-slate-500 transition hover:text-slate-300 sm:px-4"
                   }
                 >
@@ -375,8 +359,8 @@ export function ActivityDetailView({
               {tab === "description" ? (
                 <div className="space-y-6">
                   {ticketHighlights.length > 0 ? (
-                    <section className="rounded-2xl border border-violet-500/20 bg-violet-500/5 p-4 sm:p-5">
-                      <h3 className="mb-3 text-sm font-bold text-violet-100">
+                    <section className="rounded-2xl border border-brand-purple/20 bg-brand-purple/5 p-4 sm:p-5">
+                      <h3 className="mb-3 text-sm font-bold text-purple-ink">
                         {labels.ticketIncludes}
                       </h3>
                       <ActivityProductHighlights locale={locale} items={ticketHighlights} />
@@ -480,6 +464,17 @@ export function ActivityDetailView({
             locale={locale}
             enabled={isEnabled("calendar_export")}
           />
+          {isEnabled("group_booking") && !groupOpen && !groupBookingActive ? (
+            <button
+              type="button"
+              data-track="activity_group_open"
+              onClick={() => setGroupOpen(true)}
+              className="flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-bold text-white transition hover:border-brand-teal/40"
+            >
+              <span>{locale === "ar" ? "حجز جماعي" : "Group booking"}</span>
+              <span className="text-lg text-teal-ink" aria-hidden>+</span>
+            </button>
+          ) : (
           <GroupBookingPanel
             activity={activity}
             locale={locale}
@@ -492,6 +487,7 @@ export function ActivityDetailView({
             membersCount={partySize}
             onMembersCountChange={setPartySize}
           />
+          )}
           {activity.isFull && isEnabled("waitlist") ? (
             <WaitlistPanel slug={activity.slug} locale={locale} enabled />
           ) : (
@@ -507,6 +503,14 @@ export function ActivityDetailView({
           )}
         </aside>
       </div>
+
+      {!(activity.isFull && isEnabled("waitlist")) ? (
+        <ActivityMobileBookBar
+          priceText={activity.price ? formatSarPrice(activity.price, locale) : ""}
+          perLabel={labels.perPerson}
+          cta={labels.bookNow}
+        />
+      ) : null}
 
       {related.length > 0 ? (
         <section className="relative mt-10 border-t border-white/10 pt-10 sm:mt-12 sm:pt-12">

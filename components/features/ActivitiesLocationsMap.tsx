@@ -162,10 +162,10 @@ export function ActivitiesLocationsMap({
 
         const icon = L.divIcon({
           className: "activity-map-pin-icon",
-          html: `<div class="activity-map-pin" title="${escapeHtml(pin.title)}"><img src="${escapeHtml(imgSrc)}" alt="" /></div>`,
-          iconSize: [48, 48],
-          iconAnchor: [24, 48],
-          popupAnchor: [0, -48],
+          html: `<div class="activity-map-pin-wrap"><div class="activity-map-pin" title="${escapeHtml(pin.title)}"><img src="${escapeHtml(imgSrc)}" alt="" /></div><span class="activity-map-pin-label">${escapeHtml(pin.title)}</span></div>`,
+          iconSize: [76, 76],
+          iconAnchor: [38, 38],
+          popupAnchor: [0, -40],
         });
 
         const dir = locale === "ar" ? "rtl" : "ltr";
@@ -267,20 +267,20 @@ export function ActivitiesLocationsMap({
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-cyan-500/20 bg-slate-950/80">
+    <section className="overflow-hidden rounded-[1.5rem] border border-brand-teal/20 bg-slate-950/80">
       <div className="border-b border-white/10 px-5 py-4">
         <h2 className="text-lg font-bold text-white">
           {ar ? "خريطة الأنشطة" : "Activities map"}
         </h2>
         <p className="mt-1 text-sm text-slate-400">
           {ar
-            ? `${pins.length} نشاط على الخريطة — اضغط العلامة لعرض التفاصيل`
-            : `${pins.length} activities on the map — tap a marker for details`}
+            ? `${pins.length} نشاط — اضغط الصورة للتفاصيل`
+            : `${pins.length} activities — tap a photo for details`}
         </p>
       </div>
       <div
         ref={containerRef}
-        className="activity-map-canvas relative h-[min(420px,55vh)] w-full min-h-[280px] sm:h-[480px]"
+        className="activity-map-canvas relative h-[min(460px,60vh)] w-full min-h-[300px] sm:h-[540px]"
         role="application"
         aria-label={ar ? "خريطة مواقع الأنشطة" : "Activities location map"}
       />
@@ -289,21 +289,26 @@ export function ActivitiesLocationsMap({
           {ar ? "جاري تحميل الخريطة…" : "Loading map…"}
         </p>
       ) : null}
-      <ul className="flex gap-3 overflow-x-auto border-t border-white/10 px-4 py-3">
+      <ul className="flex gap-3 overflow-x-auto border-t border-white/10 px-4 py-4 sm:gap-4">
         {pins.map((pin) => (
           <li key={pin.slug} className="shrink-0">
             <Link
               href={localizedPath(locale, `/activities/${pin.slug}`)}
-              className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 pe-3 ps-1 py-1 hover:border-cyan-400/40"
+              className="group flex w-60 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 transition hover:border-brand-teal/50 hover:bg-brand-teal/5"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={pin.image || "/images/xora-logo.png"}
-                alt=""
-                className="h-9 w-9 rounded-lg object-cover"
+                alt={pin.title}
+                className="h-20 w-20 shrink-0 rounded-xl object-cover transition group-hover:scale-[1.03]"
               />
-              <span className="max-w-[120px] truncate text-xs font-medium text-white">
-                {pin.title}
+              <span className="min-w-0">
+                <span className="line-clamp-2 block text-sm font-bold leading-snug text-white">
+                  {pin.title}
+                </span>
+                {pin.price ? (
+                  <span className="mt-1 block text-sm font-bold text-teal-ink">{pin.price}</span>
+                ) : null}
               </span>
             </Link>
           </li>

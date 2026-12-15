@@ -9,15 +9,11 @@ import { scheduleScrollToTop } from "@/lib/scroll-to";
 import type { ActivitiesListingContent } from "@/lib/site-page";
 import { activitiesService } from "@/services/activitiesService";
 import { safeTrack, track } from "@/lib/analytics/track";
+import { cn } from "@/lib/cn";
+import { BrandCross } from "@/components/brand/BrandCross";
 import {
   gridCards3,
   pageBottom,
-  pageEyebrow,
-  pageHeroCentered,
-  pageHeroInner,
-  pageHeroSection,
-  pageIntro,
-  pageTitle,
   sectionBlockTight,
   siteContainer,
 } from "@/lib/layout";
@@ -157,18 +153,16 @@ export function ActivitiesDiscover({
 
   return (
     <div className={pageBottom}>
-      <section className={pageHeroSection}>
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_-10%,rgba(168,85,247,0.16),transparent)]"
-          aria-hidden
-        />
-        <div className={pageHeroInner}>
-          <div className={pageHeroCentered}>
-            {page.eyebrow ? <p className={pageEyebrow}>{page.eyebrow}</p> : null}
-            <h1 className={pageTitle}>
+      <section className="relative overflow-hidden pb-6 pt-8 sm:pt-12 lg:pt-16">
+        <div className={cn(siteContainer, "relative")}>
+          <div className="mx-auto max-w-3xl text-center">
+           <br />
+            <h1 className="text-balance text-[clamp(2rem,6vw,3.5rem)] font-bold leading-[1.1] tracking-tight text-white">
               {locale === "ar" ? "الأنشطة الترفيهية" : page.title}
             </h1>
-            <p className={`${pageIntro} text-slate-400`}>{page.intro}</p>
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
+              {locale === "ar" ? "اختر نشاطك واحجزه." : "Pick your activity. Book it."}
+            </p>
           </div>
 
           <div className="relative mx-auto mt-8 max-w-2xl">
@@ -177,7 +171,7 @@ export function ActivitiesDiscover({
               placeholder={labels.search}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-2xl border border-white/12 bg-slate-950/90 py-3.5 pe-4 ps-11 text-sm text-white shadow-[0_12px_40px_rgba(0,0,0,0.35)] outline-none transition focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-500/20"
+              className="w-full rounded-2xl border border-white/12 bg-slate-950/90 py-3.5 pe-4 ps-11 text-base text-white sm:text-sm shadow-[0_12px_40px_rgba(0,0,0,0.35)] outline-none transition focus:border-brand-teal/50 focus:ring-2 focus:ring-brand-teal/20"
             />
             <span
               className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-slate-500"
@@ -229,7 +223,7 @@ export function ActivitiesDiscover({
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-slate-500">{resultLabel}</p>
               {loading ? (
-                <span className="text-xs text-cyan-400/80">{labels.loading}</span>
+                <span className="text-xs text-teal-ink">{labels.loading}</span>
               ) : null}
             </div>
 
@@ -248,14 +242,13 @@ export function ActivitiesDiscover({
                 getHighlight={getHighlight}
                 showSocialProof={isEnabled("social_proof")}
                 showCountdown={isEnabled("countdown")}
+                compact
               />
             ) : (
               <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] px-6 py-16 text-center">
                 <p className="text-lg font-medium text-slate-300">{labels.noResults}</p>
                 <p className="mt-2 text-sm text-slate-500">
-                  {locale === "ar"
-                    ? "جرّب تغيير المدينة أو التاريخ أو الفئة."
-                    : "Try a different city, date, or category."}
+                  {locale === "ar" ? "جرّب فلتراً آخر." : "Try another filter."}
                 </p>
               </div>
             )}

@@ -109,7 +109,7 @@ function GuestStepper({
 
 function StepBadge({ n }: { readonly n: number }): React.ReactElement {
   return (
-    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-600/30 text-xs text-violet-200">
+    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-purple/30 text-xs text-purple-ink">
       {n}
     </span>
   );
@@ -571,7 +571,7 @@ export function ActivityBookingPanel({
       setAppliedCoupon(result);
     } catch {
       setAppliedCoupon(null);
-      setCouponError(ar ? "تعذّر التحقق من الكوبون" : "Could not validate coupon");
+      setCouponError(ar ? "تعذّر التحقق" : "Could not validate");
     } finally {
       setCouponLoading(false);
     }
@@ -623,11 +623,11 @@ export function ActivityBookingPanel({
       return;
     }
     if (!dateFrom) {
-      setError(ar ? "اختر فترة الحجز." : "Please select a booking date range.");
+      setError(ar ? "اختر فترة الحجز." : "Select dates.");
       return;
     }
     if (selectedDays.length < 1) {
-      setError(ar ? "لا توجد أيام متاحة ضمن الفترة المختارة." : "No bookable days in the selected range.");
+      setError(ar ? "لا أيام متاحة." : "No bookable days.");
       return;
     }
     if (isFlexibleBooking && !selectedDuration) {
@@ -713,9 +713,9 @@ export function ActivityBookingPanel({
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="booking-success-panel rounded-3xl border border-emerald-500/30 bg-gradient-to-b from-emerald-950/40 to-slate-950 p-4 text-center sm:p-6"
+        className="booking-success-panel rounded-3xl border border-brand-teal/30 bg-gradient-to-b from-brand-teal/40 to-slate-950 p-4 text-center sm:p-6"
       >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-2xl text-emerald-300">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-teal/20 text-2xl text-teal-ink">
           ✓
         </div>
         <h2 className="mt-4 text-xl font-bold text-white">{labels.successTitle}</h2>
@@ -738,7 +738,7 @@ export function ActivityBookingPanel({
             isPaid
           />
           {giftReady && giftDetails ? (
-            <p className="mt-3 text-start text-xs font-medium text-violet-200">
+            <p className="mt-3 text-start text-xs font-medium text-purple-ink">
               {giftConfirmedMessage(locale, giftDetails.name)}
             </p>
           ) : null}
@@ -756,8 +756,8 @@ export function ActivityBookingPanel({
           </a>
         ) : null}
         {groupInviteUrl ? (
-          <div className="mt-5 space-y-3 rounded-2xl border border-cyan-400/25 bg-cyan-500/10 p-4 text-start">
-            <p className="text-sm font-semibold text-cyan-100">
+          <div className="mt-5 space-y-3 rounded-2xl border border-brand-teal/25 bg-brand-teal/10 p-4 text-start">
+            <p className="text-sm font-semibold text-teal-ink">
               {ar
                 ? "تم الدفع — شارك رابط الدعوة مع أصدقائك"
                 : "Paid — share the invite link with friends"}
@@ -775,14 +775,14 @@ export function ActivityBookingPanel({
                 data-track-share="group_invite"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex rounded-full bg-brand-teal px-4 py-2.5 text-sm font-semibold text-white"
               >
                 {ar ? "مشاركة واتساب" : "Share on WhatsApp"}
               </a>
             ) : null}
           </div>
         ) : isGroupParty ? (
-          <p className="mt-5 text-xs text-amber-200/90">
+          <p className="mt-5 text-xs text-purple-ink">
             {ar
               ? "رابط الدعوة يظهر بعد تأكيد الدفع. إن لم يظهر، راجع مجموعاتك في الحساب."
               : "The invite link appears after payment is confirmed. Otherwise check My Groups in your account."}
@@ -794,36 +794,36 @@ export function ActivityBookingPanel({
   return (
     <div
       id="book"
-      className="booking-panel scroll-mt-24 rounded-3xl border border-violet-500/20 bg-gradient-to-b from-slate-900/95 via-slate-950/98 to-slate-950 p-4 shadow-2xl shadow-black/40 ring-1 ring-white/5 sm:p-6"
+      className="booking-panel scroll-mt-24 rounded-3xl border border-brand-purple/20 bg-gradient-to-b from-slate-900/95 via-slate-950/98 to-slate-950 p-4 shadow-2xl shadow-black/40 ring-1 ring-white/5 sm:p-6"
     >
       <div className="flex flex-col gap-3 border-b border-white/10 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
           <p className="line-clamp-2 text-sm font-semibold text-white sm:text-base">{activity.title}</p>
-          <p className="text-xs font-medium uppercase tracking-wider text-cyan-400/90">
+          <p className="text-xs font-medium uppercase tracking-wider text-teal-ink">
             {ar ? "احجز تجربتك" : "Book your experience"}
           </p>
         </div>
-        <span className="inline-flex w-fit shrink-0 self-start rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-medium text-emerald-300">
+        <span className="inline-flex w-fit shrink-0 self-start rounded-full border border-brand-teal/30 bg-brand-teal/10 px-2.5 py-1 text-[10px] font-medium text-teal-ink">
           {labels.securePayment}
         </span>
       </div>
       {authChecking ? (
         <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-2.5 text-center text-xs text-slate-500">
-          {ar ? "جاري التحقق من حسابك…" : "Checking your account…"}
+          {ar ? "جاري التحقق…" : "Checking…"}
         </div>
       ) : null}
       <form data-track-form="activity_booking" className="mt-5 space-y-5" onSubmit={(e) => void handleSubmit(e)}>
         {!authChecking && customer ? (
-        <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+        <div className="rounded-xl border border-brand-teal/25 bg-brand-teal/10 px-4 py-3 text-sm text-teal-ink">
           {ar ? "مسجّل الدخول كـ" : "Signed in as"}{" "}
           <strong className="text-white">{customer.name}</strong>
-          <span className="mx-1.5 text-emerald-300/60" aria-hidden>
+          <span className="mx-1.5 text-teal-ink" aria-hidden>
             ·
           </span>
-          <span className="text-emerald-200/80">{customer.email}</span>
+          <span className="text-teal-ink">{customer.email}</span>
         </div>
         ) : !authChecking ? (
-        <div className="rounded-xl border border-violet-500/25 bg-violet-500/10 px-4 py-3 text-sm text-violet-100">
+        <div className="rounded-xl border border-brand-purple/25 bg-brand-purple/10 px-4 py-3 text-sm text-purple-ink">
           <p>
             {ar
               ? "يمكنك إتمام الحجز مباشرة بدون حساب. تسجيل الدخول اختياري لمتابعة حجوزاتك."
@@ -863,7 +863,7 @@ export function ActivityBookingPanel({
                     onClick={selectSelfBooking}
                     className={
                       bookingMode === "self"
-                        ? "rounded-xl border border-cyan-400/50 bg-cyan-500/15 px-4 py-3 text-start"
+                        ? "rounded-xl border border-brand-teal/50 bg-brand-teal/15 px-4 py-3 text-start"
                         : "rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-start hover:border-white/20"
                     }
                   >
@@ -876,7 +876,7 @@ export function ActivityBookingPanel({
                       onClick={selectGiftBooking}
                       className={
                         isGift
-                          ? "rounded-xl border border-violet-400/50 bg-violet-500/15 px-4 py-3 text-start"
+                          ? "rounded-xl border border-brand-purple/50 bg-brand-purple/15 px-4 py-3 text-start"
                           : "rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-start hover:border-white/20"
                       }
                     >
@@ -890,12 +890,12 @@ export function ActivityBookingPanel({
                   ) : null}
                 </div>
                 {isGift && !giftDetails ? (
-                  <div className="mt-4 rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-4 text-center">
-                    <p className="text-sm text-violet-100">{labels.giftCompleteHint}</p>
+                  <div className="mt-4 rounded-xl border border-brand-purple/30 bg-brand-purple/10 px-4 py-4 text-center">
+                    <p className="text-sm text-purple-ink">{labels.giftCompleteHint}</p>
                     <button
                       type="button"
                       onClick={() => setGiftModalOpen(true)}
-                      className="mt-3 rounded-full bg-gradient-to-l from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white"
+                      className="mt-3 rounded-full bg-gradient-to-l from-brand-purple to-brand-purple px-5 py-2.5 text-sm font-bold text-white"
                     >
                       🎁 {labels.giftModalTitle}
                     </button>
@@ -906,15 +906,15 @@ export function ActivityBookingPanel({
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="rounded-xl border border-violet-400/40 bg-gradient-to-br from-violet-600/20 to-fuchsia-600/10 px-4 py-4"
+                className="rounded-xl border border-brand-purple/40 bg-gradient-to-br from-brand-purple/20 to-brand-purple/10 px-4 py-4"
               >
-                <p className="text-sm font-semibold leading-relaxed text-violet-50">
+                <p className="text-sm font-semibold leading-relaxed text-purple-ink">
                   {giftConfirmedMessage(locale, giftDetails.name)}
                 </p>
                 <button
                   type="button"
                   onClick={() => setGiftModalOpen(true)}
-                  className="mt-3 text-xs font-medium text-violet-300 underline-offset-2 hover:text-violet-100 hover:underline"
+                  className="mt-3 text-xs font-medium text-purple-ink underline-offset-2 hover:text-purple-ink hover:underline"
                 >
                   {labels.giftEdit}
                 </button>
@@ -962,7 +962,7 @@ export function ActivityBookingPanel({
                             onClick={() => setSelectedDuration(option.minutes)}
                             className={
                               active
-                                ? "min-w-[6.5rem] rounded-xl border border-cyan-400/50 bg-cyan-500/15 px-3 py-2.5 text-xs font-semibold text-cyan-100 shadow-[0_0_0_1px_rgba(34,211,238,0.15)]"
+                                ? "min-w-[6.5rem] rounded-xl border border-brand-teal/50 bg-brand-teal/15 px-3 py-2.5 text-xs font-semibold text-teal-ink shadow-[0_0_0_1px_rgba(34,211,238,0.15)]"
                                 : "min-w-[6.5rem] rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-slate-300 hover:border-white/25 hover:bg-white/[0.08]"
                             }
                           >
@@ -993,7 +993,7 @@ export function ActivityBookingPanel({
                     {isFlexibleBooking &&
                     selectedDuration !== null &&
                     !slotOptions.some((s) => s.available !== false) ? (
-                      <p className="mb-3 text-xs text-amber-200/90">{labels.noTimesForDuration}</p>
+                      <p className="mb-3 text-xs text-purple-ink">{labels.noTimesForDuration}</p>
                     ) : null}
                     <div className={showShiftGroups ? "space-y-3" : undefined}>
                       {shiftGroups.map((group) => {
@@ -1056,7 +1056,7 @@ export function ActivityBookingPanel({
                                       full
                                         ? "min-w-[4.5rem] cursor-not-allowed rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-xs text-slate-600 line-through"
                                         : active
-                                          ? "min-w-[4.5rem] rounded-xl border border-cyan-400/50 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-100 shadow-[0_0_0_1px_rgba(34,211,238,0.15)]"
+                                          ? "min-w-[4.5rem] rounded-xl border border-brand-teal/50 bg-brand-teal/15 px-3 py-2 text-xs font-semibold text-teal-ink shadow-[0_0_0_1px_rgba(34,211,238,0.15)]"
                                           : "min-w-[4.5rem] rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-300 hover:border-white/25 hover:bg-white/[0.08]"
                                     }
                                   >
@@ -1107,7 +1107,7 @@ export function ActivityBookingPanel({
                 />
               </section>
               {isGroupParty ? (
-                <p className="rounded-xl border border-teal-400/25 bg-teal-500/10 px-3 py-2 text-xs text-teal-100">
+                <p className="rounded-xl border border-brand-teal/25 bg-brand-teal/10 px-3 py-2 text-xs text-teal-ink">
                   {labels.groupBadge}: {adults} {ar ? "أشخاص" : "people"} · {labels.total}{" "}
                   {totalLabel}
                 </p>
@@ -1128,7 +1128,7 @@ export function ActivityBookingPanel({
                     type="button"
                     onClick={() => void applyCouponCode()}
                     disabled={couponLoading || !couponInput.trim()}
-                    className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                    className="rounded-xl bg-brand-purple px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
                   >
                     {couponLoading ? "…" : ar ? "تطبيق" : "Apply"}
                   </button>
@@ -1143,17 +1143,17 @@ export function ActivityBookingPanel({
                   ) : null}
                 </div>
                 {couponError ? (
-                  <p className="mt-2 text-xs text-red-300">{couponError}</p>
+                  <p className="mt-2 text-xs text-purple-ink">{couponError}</p>
                 ) : null}
                 {appliedCoupon?.valid ? (
-                  <p className="mt-2 text-xs text-emerald-300">
+                  <p className="mt-2 text-xs text-teal-ink">
                     {ar ? "تم تطبيق الكود" : "Coupon applied"}: {appliedCoupon.code}
                     {appliedCoupon.label ? ` — ${appliedCoupon.label}` : ""}
                   </p>
                 ) : null}
               </section>
               <motion.div
-                className="booking-total-card relative overflow-hidden rounded-2xl border border-cyan-400/40 bg-gradient-to-br from-cyan-500/15 via-violet-500/10 to-slate-950 px-4 py-4 shadow-[0_10px_40px_rgba(34,211,238,0.18)]"
+                className="booking-total-card relative overflow-hidden rounded-2xl border border-brand-teal/40 bg-gradient-to-br from-brand-teal/15 via-brand-purple/10 to-slate-950 px-4 py-4 shadow-[0_10px_40px_rgba(34,211,238,0.18)]"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: "spring", stiffness: 260, damping: 24 }}
@@ -1163,7 +1163,7 @@ export function ActivityBookingPanel({
                   aria-hidden
                 />
                 <div className="relative">
-                  <span className="block text-xs font-semibold text-cyan-200/90">{labels.total}</span>
+                  <span className="block text-xs font-semibold text-teal-ink">{labels.total}</span>
                   <div className="mt-1 min-h-[2.75rem] overflow-hidden">
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.p
@@ -1180,7 +1180,7 @@ export function ActivityBookingPanel({
                   </div>
                 </div>
                 {discountAmount > 0 ? (
-                  <p className="mt-1 text-xs text-emerald-300">
+                  <p className="mt-1 text-xs text-teal-ink">
                     {ar ? "خصم" : "Discount"}: −{formatMoney(discountAmount, locale)}
                   </p>
                 ) : null}
@@ -1217,7 +1217,7 @@ export function ActivityBookingPanel({
                           ? "الاسم الكامل *"
                           : "Full name *"
                     }
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-cyan-400/50"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-brand-teal/50"
                   />
                   <input
                     name="email"
@@ -1227,7 +1227,7 @@ export function ActivityBookingPanel({
                     onChange={(event) => setCheckoutEmail(event.target.value)}
                     key={`booking-email-${customer?.id ?? "guest"}`}
                     placeholder={ar ? "البريد الإلكتروني *" : "Email *"}
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-cyan-400/50"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-brand-teal/50"
                   />
                   <input
                     name="phone"
@@ -1237,7 +1237,7 @@ export function ActivityBookingPanel({
                     onChange={(event) => setCheckoutPhone(event.target.value)}
                     key={`booking-phone-${customer?.id ?? "guest"}`}
                     placeholder={ar ? "رقم الجوال *" : "Phone *"}
-                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-cyan-400/50"
+                    className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-brand-teal/50"
                   />
                 </div>
               </section>
@@ -1246,14 +1246,14 @@ export function ActivityBookingPanel({
                   {ar ? "بوابة الدفع" : "Payment gateway"}
                 </p>
                 {!livePayments ? (
-                  <p className="mb-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-100/90">
+                  <p className="mb-3 rounded-xl border border-brand-purple/25 bg-brand-purple/10 px-3 py-2 text-[11px] text-purple-ink">
                     {ar
                       ? "وضع تجريبي — أضف مفاتيح البوابة في الإعدادات لتفعيل الدفع الحقيقي."
                       : "Demo mode — add gateway keys in .env to enable live payments."}
                   </p>
                 ) : null}
                 {paymentConfig?.driver === "geidea" && paymentConfig.configured === false ? (
-                  <p className="mb-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-100/90">
+                  <p className="mb-3 rounded-xl border border-brand-purple/25 bg-brand-purple/10 px-3 py-2 text-[11px] text-purple-ink">
                     {ar
                       ? "مفاتيح Geidea غير مكتملة على الخادم. الصق المفتاح العام وكلمة سر API ثم أعد المحاولة."
                       : "Geidea keys are missing on the server. Add the public key and API password, then try again."}
@@ -1275,7 +1275,7 @@ export function ActivityBookingPanel({
                           tamaraDisabled
                             ? "w-full cursor-not-allowed rounded-xl border border-white/5 bg-white/[0.03] px-3 py-3 text-start opacity-45"
                             : paymentMethod === method.id
-                              ? "w-full rounded-xl border border-cyan-400/50 bg-cyan-500/10 px-3 py-3 text-start"
+                              ? "w-full rounded-xl border border-brand-teal/50 bg-brand-teal/10 px-3 py-3 text-start"
                               : "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-start hover:border-white/20"
                         }
                       >
@@ -1332,7 +1332,7 @@ export function ActivityBookingPanel({
                         onClick={() => setPaymentMethod(method.id)}
                         className={
                           paymentMethod === method.id
-                            ? "flex flex-col items-center gap-2 rounded-xl border border-cyan-400/50 bg-cyan-500/15 px-2 py-3 text-xs font-semibold text-cyan-100"
+                            ? "flex flex-col items-center gap-2 rounded-xl border border-brand-teal/50 bg-brand-teal/15 px-2 py-3 text-xs font-semibold text-teal-ink"
                             : "flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-2 py-3 text-xs text-slate-300 hover:border-white/20"
                         }
                       >
@@ -1343,19 +1343,19 @@ export function ActivityBookingPanel({
                   </div>
                 )}
                 <p className="mt-3 flex items-center justify-center gap-2 text-center text-[11px] text-slate-500">
-                  <span className="text-emerald-400">🔒</span>
+                  <span className="text-teal-ink">🔒</span>
                   {labels.securePayment}
                 </p>
               </section>
               {error ? (
-                <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+                <p className="rounded-xl border border-brand-purple/30 bg-brand-purple/10 px-3 py-2 text-sm text-purple-ink">
                   {error}
                 </p>
               ) : null}
               <button
                 type="submit" data-track="activity_booking_submit"
                 disabled={loading}
-                className="w-full rounded-2xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-4 text-base font-bold text-white shadow-[0_12px_40px_rgba(59,130,246,0.35)] transition hover:brightness-110 disabled:opacity-60"
+                className="w-full rounded-2xl bg-gradient-to-l from-brand-purple via-brand-purple to-brand-teal py-4 text-base font-bold text-white shadow-[0_12px_40px_rgba(59,130,246,0.35)] transition hover:brightness-110 disabled:opacity-60"
               >
                 {loading
                   ? ar
@@ -1384,7 +1384,7 @@ export function ActivityBookingPanel({
           scriptUrl={paymentConfig?.hppScriptUrl}
           onClose={() => {
             setGeideaSession(null);
-            setError(ar ? "تم إلغاء الدفع. يمكنك المحاولة مرة أخرى." : "Payment cancelled. You can try again.");
+            setError(ar ? "تم إلغاء الدفع." : "Payment cancelled.");
           }}
           onError={(message) => {
             setGeideaSession(null);

@@ -18,6 +18,8 @@ interface ActivityCardGridProps {
   readonly getHighlight?: (slug: string) => ActivityHighlightMeta | undefined;
   readonly showSocialProof?: boolean;
   readonly showCountdown?: boolean;
+  /** Minimal cards for the activities page. */
+  readonly compact?: boolean;
   /** Analytics list id (view_item_list / select_item). */
   readonly listId?: string;
   readonly listName?: string;
@@ -30,6 +32,7 @@ export function ActivityCardGrid({
   getHighlight: getHighlightProp,
   showSocialProof: showSocialProofProp,
   showCountdown: showCountdownProp,
+  compact = false,
   listId = "activities_grid",
   listName,
 }: ActivityCardGridProps): React.ReactElement {
@@ -81,6 +84,7 @@ export function ActivityCardGrid({
               showWishlist={activity.showWishlist ?? true}
               showCountdown={showCountdown}
               imagePriority={index < 4}
+              compact={compact}
             />
           </motion.div>
         );

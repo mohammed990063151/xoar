@@ -104,6 +104,8 @@ interface ActivityCardProps {
   readonly highlightVariant?: RecommendationHighlightVariant;
   readonly highlightHint?: string;
   readonly showSocialProof?: boolean;
+  /** Minimal listing card: title, price, place, date and the book button only. */
+  readonly compact?: boolean;
   readonly showCountdown?: boolean;
   readonly imagePriority?: boolean;
 }
@@ -143,6 +145,7 @@ export function ActivityCard({
   highlightVariant = "trending",
   highlightHint,
   showSocialProof = true,
+  compact = false,
   showCountdown = false,
   imagePriority = false,
 }: ActivityCardProps): React.ReactElement {
@@ -187,18 +190,18 @@ export function ActivityCard({
       ? highlightHintResolved.trim()
       : "";
   const periodLabel = offerPeriod || periodHint;
-  const hasPriceStats = cardRating !== null || monthlyBookings > 0 || Boolean(periodLabel);
+  const hasPriceStats = !compact && (cardRating !== null || monthlyBookings > 0 || Boolean(periodLabel));
   const hasCoupon = Boolean(activity.activeCoupon);
   const hasPrice = Boolean(activity.price?.trim());
   const urgencyMessage =
-    proofOn && activity.socialProofCard?.urgency?.show
+    !compact && proofOn && activity.socialProofCard?.urgency?.show
       ? activity.socialProofCard.urgency.message?.trim()
       : "";
   const statChipClass =
     "inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm backdrop-blur-md";
 
   const bookButtonClass =
-    "flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-violet-600 via-blue-500 to-cyan-400 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(99,102,241,0.3)] transition hover:brightness-110";
+    "flex w-full items-center justify-center rounded-xl bg-gradient-to-l from-brand-purple via-brand-purple to-brand-teal py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(99,102,241,0.3)] transition hover:brightness-110";
 
   const goToDetail = () => router.push(path);
   const gaItem = useMemo(() => activityCardGaItem(activity), [activity]);
@@ -239,7 +242,7 @@ export function ActivityCard({
               className={cn(
                 "absolute end-3 top-3 z-30 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition",
                 wished
-                  ? "border-rose-400/50 bg-rose-500/25 text-rose-300"
+                  ? "border-brand-purple/50 bg-brand-purple/25 text-purple-ink"
                   : "border-white/20 bg-black/40 text-white hover:bg-black/60",
               )}
               aria-pressed={wished}
@@ -254,8 +257,8 @@ export function ActivityCard({
           <ActivityCardMediaOverlays
             locale={locale}
             socialProof={activity.socialProofCard}
-            showSocialProof={showSocialProof}
-            highlightLabel={highlightLabelResolved}
+            showSocialProof={showSocialProof && !compact}
+            highlightLabel={compact ? undefined : highlightLabelResolved}
             highlightVariant={highlightVariantResolved}
           />
 
@@ -272,7 +275,7 @@ export function ActivityCard({
                       size="md"
                     />
                     {activity.activeCoupon?.badge ? (
-                      <span className="w-fit rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[9px] font-semibold text-emerald-200">
+                      <span className="w-fit rounded-full border border-brand-teal/35 bg-brand-teal/15 px-2 py-0.5 text-[9px] font-semibold text-teal-ink">
                         {activity.activeCoupon.badge}
                       </span>
                     ) : null}
@@ -281,7 +284,7 @@ export function ActivityCard({
                 {hasPriceStats ? (
                   <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
                     {cardRating !== null ? (
-                      <span className={cn(statChipClass, "text-amber-200")}>
+                      <span className={cn(statChipClass, "text-purple-ink")}>
                         <span aria-hidden>★</span>
                         {cardRating.toFixed(1)}/5
                       </span>
@@ -300,7 +303,7 @@ export function ActivityCard({
                           variant="card"
                         />
                       ) : (
-                        <span className={cn(statChipClass, "border-amber-400/30 text-amber-100")}>
+                        <span className={cn(statChipClass, "border-brand-purple/30 text-purple-ink")}>
                           {periodLabel}
                         </span>
                       )
@@ -313,19 +316,19 @@ export function ActivityCard({
         </div>
 
         <div className="flex flex-1 flex-col justify-start gap-1.5 p-3">
-          {activity.shortLabel ? (
-            <span className="w-fit rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-[10px] font-medium text-violet-200">
+          {!compact && activity.shortLabel ? (
+            <span className="w-fit rounded-full border border-brand-purple/30 bg-brand-purple/10 px-2.5 py-0.5 text-[10px] font-medium text-purple-ink">
               {activity.shortLabel}
             </span>
           ) : null}
 
           <Link href={path} data-track="activity_card_title">
-            <h3 className="line-clamp-2 text-sm font-bold leading-snug text-white transition group-hover:text-purple-200 sm:text-base">
+            <h3 className="line-clamp-2 text-sm font-bold leading-snug text-white transition group-hover:text-purple-ink sm:text-base">
               {activity.title}
             </h3>
           </Link>
 
-          {activity.description?.trim() ? (
+          {!compact && activity.description?.trim() ? (
             <p className="line-clamp-2 text-xs leading-relaxed text-slate-300/90">
               {activity.description.trim()}
             </p>
@@ -334,28 +337,28 @@ export function ActivityCard({
           <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
             {activity.location ? (
               <span className="inline-flex items-center gap-1">
-                <IconPin className="h-3.5 w-3.5 text-purple-400" />
+                <IconPin className="h-3.5 w-3.5 text-purple-ink" />
                 {activity.location}
               </span>
             ) : null}
             {activity.eventDate ? (
               <span className="inline-flex items-center gap-1">
-                <IconCalendar className="h-3.5 w-3.5 text-purple-400" />
+                <IconCalendar className="h-3.5 w-3.5 text-purple-ink" />
                 {activity.eventDate}
               </span>
             ) : null}
           </div>
 
           {urgencyMessage ? (
-            <p className="text-[10px] font-bold text-red-300">
-              <span className="inline-flex items-center gap-1 rounded-full border border-red-400/35 bg-red-950/50 px-2 py-0.5">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" aria-hidden />
+            <p className="text-[10px] font-bold text-purple-ink">
+              <span className="inline-flex items-center gap-1 rounded-full border border-brand-purple/40 bg-brand-purple/15 px-2 py-0.5">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-purple" aria-hidden />
                 {urgencyMessage}
               </span>
             </p>
           ) : null}
 
-          {showCountdown && activity.showCountdown && activity.endsAt ? (
+          {!compact && showCountdown && activity.showCountdown && activity.endsAt ? (
             <BookingCountdown
               endsAt={activity.endsAt}
               enabled

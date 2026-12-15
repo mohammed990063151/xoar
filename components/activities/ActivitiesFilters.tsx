@@ -47,14 +47,14 @@ function FilterSelect({
   const listId = `${label.replace(/\s/g, "-")}-suggestions`;
 
   return (
-    <label className="block text-sm text-slate-400">
+    <label className="block text-sm font-bold text-white">
       {label}
       <input
         list={listId}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400/50"
+        className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-3 text-base text-white outline-none transition focus:border-brand-teal/50 sm:text-sm"
         autoComplete="off"
       />
       <datalist id={listId}>
@@ -100,7 +100,7 @@ function FilterDateRangeCalendar({
   });
 
   const weekDays = ar
-    ? ["أحد", "إثن", "ثلا", "أرب", "خمي", "جمع", "سبت"]
+    ? ["أح", "إث", "ث", "أر", "خ", "ج", "س"]
     : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   const cells = useMemo(() => {
@@ -125,6 +125,8 @@ function FilterDateRangeCalendar({
     }
     return items;
   }, [viewMonth, bookable]);
+
+  const todayIso = toIsoDate(new Date());
 
   function inRange(iso: string): boolean {
     if (!dateFrom) return false;
@@ -170,44 +172,44 @@ function FilterDateRangeCalendar({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-slate-400">{ar ? "الفترة" : "Date range"}</p>
+        <p className="text-sm font-bold text-white">{ar ? "الفترة" : "Date range"}</p>
         {dateFrom || dateTo ? (
           <button
             type="button"
             onClick={clear}
-            className="text-[11px] font-medium text-cyan-300/90 hover:text-cyan-100"
+            className="rounded-full border border-brand-teal/30 px-2.5 py-1 text-xs font-medium text-teal-ink transition hover:bg-brand-teal/10"
           >
             {ar ? "مسح الفترة" : "Clear range"}
           </button>
         ) : null}
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-black/40 p-3 sm:p-3.5">
+      <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.01] p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.28)] sm:p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() =>
               setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1))
             }
-            className="rounded-lg border border-white/10 px-2.5 py-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-lg text-slate-300 transition hover:border-brand-teal/40 hover:text-white"
             aria-label={ar ? "الشهر السابق" : "Previous month"}
           >
             ‹
           </button>
-          <p className="text-sm font-semibold text-white">{monthLabel}</p>
+          <p className="text-sm font-bold text-white">{monthLabel}</p>
           <button
             type="button"
             onClick={() =>
               setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1))
             }
-            className="rounded-lg border border-white/10 px-2.5 py-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-lg text-slate-300 transition hover:border-brand-teal/40 hover:text-white"
             aria-label={ar ? "الشهر التالي" : "Next month"}
           >
             ›
           </button>
         </div>
 
-        <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-slate-500">
+        <div className="mb-2 grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-400">
           {weekDays.map((d) => (
             <span key={d}>{d}</span>
           ))}
@@ -222,6 +224,7 @@ function FilterDateRangeCalendar({
             const isEnd = (dateTo || dateFrom) === cell.iso && Boolean(dateFrom);
             const selectedEdge = isStart || (dateTo !== "" && isEnd);
             const ranged = inRange(cell.iso);
+            const isToday = cell.iso === todayIso;
 
             return (
               <button
@@ -230,10 +233,11 @@ function FilterDateRangeCalendar({
                 disabled={cell.disabled}
                 onClick={() => pick(cell.iso)}
                 className={cn(
-                  "relative aspect-square rounded-lg text-sm font-medium transition",
+                  "relative flex aspect-square items-center justify-center rounded-lg text-sm font-semibold transition",
                   selectedEdge &&
-                    "bg-gradient-to-br from-cyan-500 to-teal-400 text-slate-950 shadow-md",
-                  ranged && !selectedEdge && "bg-cyan-500/20 text-cyan-50",
+                    "bg-brand-teal text-slate-950 shadow-md",
+                  ranged && !selectedEdge && "bg-brand-teal/20 text-teal-ink",
+                  isToday && !selectedEdge && !ranged && "text-teal-ink ring-1 ring-inset ring-brand-teal/60",
                   !ranged &&
                     !selectedEdge &&
                     !cell.disabled &&
@@ -243,14 +247,14 @@ function FilterDateRangeCalendar({
               >
                 {cell.date.getDate()}
                 {cell.hasEvent && !selectedEdge ? (
-                  <span className="absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-cyan-400/80" />
+                  <span className="absolute bottom-1 start-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand-teal/80" />
                 ) : null}
               </button>
             );
           })}
         </div>
 
-        <p className="mt-3 border-t border-white/10 pt-2.5 text-center text-[11px] text-slate-400">
+        <p className="mt-3 rounded-xl border border-brand-teal/20 bg-brand-teal/5 px-3 py-2 text-center text-xs font-medium text-teal-ink">
           {summary}
         </p>
       </div>
@@ -286,7 +290,7 @@ export function ActivitiesFilters({
   return (
     <div className="space-y-5">
       <p className="flex items-center gap-2 text-sm font-semibold text-white">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-teal/15 text-teal-ink">
           <svg
             viewBox="0 0 20 20"
             fill="none"
@@ -318,15 +322,15 @@ export function ActivitiesFilters({
       />
 
       <div>
-        <p className="text-sm text-slate-400">{labels.filterCategory}</p>
+        <p className="text-sm font-bold text-white">{labels.filterCategory}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => onChange({ ...value, category: "" })}
             className={
               !value.category
-                ? "rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-100"
-                : "rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200"
+                ? "rounded-full border border-brand-teal/40 bg-brand-teal/15 px-3.5 py-2 text-sm font-semibold text-teal-ink"
+                : "rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-slate-300 transition hover:border-brand-teal/40 hover:text-white"
             }
           >
             {labels.all}
@@ -338,8 +342,8 @@ export function ActivitiesFilters({
               onClick={() => onChange({ ...value, category: cat })}
               className={
                 value.category === cat
-                  ? "rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-medium text-cyan-100"
-                  : "rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200"
+                  ? "rounded-full border border-brand-teal/40 bg-brand-teal/15 px-3.5 py-2 text-sm font-semibold text-teal-ink"
+                  : "rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-slate-300 transition hover:border-brand-teal/40 hover:text-white"
               }
             >
               {cat}

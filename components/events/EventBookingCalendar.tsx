@@ -153,7 +153,7 @@ export function EventBookingCalendar({
           : "Pick start day, then end day";
 
   return (
-    <div className="space-y-3 rounded-2xl border border-white/10 bg-gradient-to-b from-violet-500/10 via-transparent to-cyan-500/5 p-3.5 sm:p-4">
+    <div className="space-y-3 rounded-2xl border border-white/10 bg-gradient-to-b from-brand-purple/10 via-transparent to-brand-teal/5 p-3.5 sm:p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-white">
@@ -173,7 +173,7 @@ export function EventBookingCalendar({
               onChange({ dateFrom: "", dateTo: "" });
               setPickingEnd(false);
             }}
-            className="text-[11px] font-medium text-cyan-300/90 hover:text-cyan-100"
+            className="text-[11px] font-medium text-teal-ink hover:text-teal-ink"
           >
             {ar ? "مسح" : "Clear"}
           </button>
@@ -181,16 +181,16 @@ export function EventBookingCalendar({
       </div>
 
       <div className="flex flex-wrap gap-2 text-[10px] text-slate-400">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-emerald-100">
-          <i className="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-teal/25 bg-brand-teal/10 px-2 py-0.5 text-teal-ink">
+          <i className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden />
           {ar ? "متاح" : "Open"}
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/25 bg-rose-500/10 px-2 py-0.5 text-rose-100">
           <i className="h-1.5 w-1.5 rounded-full bg-rose-300" aria-hidden />
           {ar ? "مقفل" : "Locked"}
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-500/10 px-2 py-0.5 text-amber-100">
-          <i className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-purple/25 bg-brand-purple/10 px-2 py-0.5 text-purple-ink">
+          <i className="h-1.5 w-1.5 rounded-full bg-brand-purple" aria-hidden />
           {ar ? "مكتمل" : "Full"}
         </span>
       </div>
@@ -256,7 +256,7 @@ export function EventBookingCalendar({
                     className={cn(
                       "flex aspect-square flex-col items-center justify-center rounded-lg text-sm",
                       cell.status === "full" &&
-                        "border border-amber-400/30 bg-amber-500/10 text-amber-200/70",
+                        "border border-brand-purple/30 bg-brand-purple/10 text-purple-ink",
                       cell.status === "blocked" &&
                         "border border-rose-400/25 bg-rose-500/10 text-rose-200/60 line-through",
                       cell.status === "past" && "text-slate-700/40 line-through",
@@ -285,11 +285,11 @@ export function EventBookingCalendar({
                   className={cn(
                     "flex aspect-square flex-col items-center justify-center rounded-lg text-sm font-semibold transition",
                     selectedEdge &&
-                      "bg-gradient-to-br from-violet-600 to-cyan-500 text-white shadow-md",
-                    ranged && !selectedEdge && "bg-violet-500/25 text-violet-50",
+                      "bg-gradient-to-br from-brand-purple to-brand-teal text-white shadow-md",
+                    ranged && !selectedEdge && "bg-brand-purple/25 text-purple-ink",
                     !ranged &&
                       !selectedEdge &&
-                      "border border-emerald-400/35 bg-emerald-500/15 text-emerald-50 hover:bg-emerald-500/25",
+                      "border border-brand-teal/35 bg-brand-teal/15 text-teal-ink hover:bg-brand-teal/25",
                   )}
                 >
                   <span className="leading-none">{cell.date.getDate()}</span>
@@ -304,7 +304,7 @@ export function EventBookingCalendar({
       </div>
 
       {bookable.size === 0 ? (
-        <p className="text-center text-xs text-amber-200/90">
+        <p className="text-center text-xs text-purple-ink">
           {ar ? "لا توجد أيام متاحة حالياً." : "No bookable days right now."}
         </p>
       ) : (
