@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit, Tajawal } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -16,18 +16,22 @@ import { AnalyticsRuntime } from "@/components/analytics/AnalyticsRuntime";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { graph, organizationSchema, websiteSchema } from "@/lib/seo/structured-data";
 
-const tajawal = Tajawal({
-  subsets: ["arabic", "latin"],
+// Bundled locally so `next build` does not download Google Fonts CSS.
+const tajawal = localFont({
+  src: [
+    { path: "../fonts/Tajawal-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../fonts/Tajawal-Medium.ttf", weight: "500", style: "normal" },
+    { path: "../fonts/Tajawal-Bold.ttf", weight: "700", style: "normal" },
+  ],
   variable: "--font-tajawal",
-  weight: ["400", "500", "700"],
   preload: false,
   display: "swap",
 });
 
-const outfit = Outfit({
-  subsets: ["latin"],
+const outfit = localFont({
+  src: "../fonts/outfit-latin.woff2",
   variable: "--font-outfit",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   preload: false,
   display: "swap",
 });
