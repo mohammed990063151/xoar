@@ -3238,3 +3238,52 @@ html[data-theme="light"] .nav-pill:hover {
 html[data-theme="light"] .nav-pill.is-active {
   color: #ffffff;
 }
+
+/* Gift modal: light card, readable labels, fields that stay distinct from the page */
+html[data-theme="light"] .gift-booking-modal {
+  background: rgba(15, 23, 42, 0.5);
+}
+html[data-theme="light"] .gift-booking-modal__card {
+  background: #ffffff !important;
+  border-color: rgba(122, 36, 199, 0.18) !important;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="light"] .gift-booking-modal__head {
+  background: linear-gradient(180deg, #f6f0ff 0%, #ffffff 100%) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="light"] .gift-booking-modal__eyebrow {
+  color: #7a24c7 !important;
+}
+html[data-theme="light"] .gift-booking-modal__title {
+  color: #0f172a !important;
+}
+html[data-theme="light"] .gift-booking-modal__activity,
+html[data-theme="light"] .gift-booking-modal__hint,
+html[data-theme="light"] .gift-booking-modal__label {
+  color: #334155 !important;
+}
+html[data-theme="light"] .gift-booking-modal__close,
+html[data-theme="light"] .gift-booking-modal__cancel {
+  color: #334155 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: #f8fafc !important;
+}
+html[data-theme="light"] .gift-booking-modal__field {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="light"] .gift-booking-modal__whatsapp {
+  color: #065f46 !important;
+  background: #ecfdf5 !important;
+  border-color: rgba(5, 150, 105, 0.22) !important;
+}
+html[data-theme="light"] .gift-booking-modal__error {
+  color: #9f1239 !important;
+  background: #fff1f2 !important;
+}
+html[data-theme="light"] .gift-booking-modal__actions {
+  background: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.08);
+}

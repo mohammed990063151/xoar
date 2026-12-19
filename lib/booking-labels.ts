@@ -47,6 +47,9 @@ export function bookingLabels(locale: Locale) {
     peopleCount: ar ? "عدد الأشخاص" : "Number of people",
     giftModalTitle: ar ? "بيانات المهدى إليه" : "Recipient details",
     giftModalHint: ar ? "أدخل بياناته هنا" : "Enter their details",
+    giftWhatsappHint: ar
+      ? "بعد إتمام الدفع نرسل رسالة الهدية عبر واتساب إلى المهدى إليه، وننبّهك هنا أن الرسالة وصلت."
+      : "After payment we send the gift message on WhatsApp to the recipient, and confirm here that it was sent.",
     giftRecipientName: ar ? "اسم المهدى إليه" : "Recipient name",
     giftRecipientPhone: ar ? "جوال المهدى إليه" : "Recipient phone",
     giftRecipientEmail: ar ? "البريد (اختياري)" : "Email (optional)",
