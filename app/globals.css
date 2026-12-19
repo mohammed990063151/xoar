@@ -2733,6 +2733,110 @@ html[data-theme="light"] .hero-section .media-image--fill {
   background: #172033;
 }
 
+/* Home banner slider: cinematic photo stage that stays readable in both themes. */
+.hero-slider {
+  background: #0b1220;
+}
+html[data-theme="light"] .hero-section.hero-slider {
+  background: #0b1220 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+.hero-slide-shade {
+  background:
+    linear-gradient(180deg, rgba(8, 12, 22, 0.36) 0%, rgba(8, 12, 22, 0.12) 34%, rgba(8, 12, 22, 0.62) 70%, rgba(8, 12, 22, 0.86) 100%),
+    linear-gradient(90deg, rgba(8, 12, 22, 0.62) 0%, rgba(8, 12, 22, 0.16) 58%, rgba(8, 12, 22, 0.34) 100%);
+}
+[dir="rtl"] .hero-slide-shade {
+  background:
+    linear-gradient(180deg, rgba(8, 12, 22, 0.36) 0%, rgba(8, 12, 22, 0.12) 34%, rgba(8, 12, 22, 0.62) 70%, rgba(8, 12, 22, 0.86) 100%),
+    linear-gradient(270deg, rgba(8, 12, 22, 0.62) 0%, rgba(8, 12, 22, 0.16) 58%, rgba(8, 12, 22, 0.34) 100%);
+}
+.hero-slide-chip,
+.hero-slide-btn,
+.hero-slide-ghost {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(8, 12, 22, 0.42);
+  backdrop-filter: blur(14px);
+}
+.hero-slide-btn:hover,
+.hero-slide-ghost:hover {
+  background: rgba(8, 12, 22, 0.62);
+}
+.hero-slide-track {
+  background: rgba(255, 255, 255, 0.22);
+}
+.hero-slide-progress {
+  background: #ffffff;
+}
+.hero-slide-thumb {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  opacity: 0.78;
+}
+.hero-slide-thumb:hover,
+.hero-slide-thumb.is-active {
+  opacity: 1;
+}
+.hero-slide-thumb.is-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32);
+}
+.hero-slide-thumb-label {
+  color: #ffffff;
+  background: linear-gradient(to top, rgba(8, 12, 22, 0.88), transparent);
+}
+html[data-theme="light"] .hero-slider .hero-slide-chip,
+html[data-theme="light"] .hero-slider .hero-slide-btn,
+html[data-theme="light"] .hero-slider .hero-slide-ghost,
+html[data-theme="light"] .hero-slider .hero-slide-thumb-label {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .hero-slider .hero-slide-chip,
+html[data-theme="light"] .hero-slider .hero-slide-btn,
+html[data-theme="light"] .hero-slider .hero-slide-ghost {
+  background: rgba(8, 12, 22, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+.hero-slide-copy {
+  animation: hero-slide-copy 0.45s ease-out;
+}
+@keyframes hero-slide-copy {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-slide-ken {
+  animation: hero-slide-ken 6.4s ease-out forwards;
+}
+@keyframes hero-slide-ken {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.14); }
+}
+.hero-slide-progress {
+  animation-name: hero-slide-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes hero-slide-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hero-slide-rail {
+  scrollbar-width: none;
+}
+.hero-slide-rail::-webkit-scrollbar {
+  display: none;
+}
+html[data-theme="light"] .hero-slider .text-teal-ink {
+  color: #5eead4 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-ken,
+  .hero-slide-copy,
+  .hero-slide-progress {
+    animation: none;
+  }
+}
+
 /* ─── HOME SECTIONS (shared by components/home/*) ────────────────────────── */
 
 /*
