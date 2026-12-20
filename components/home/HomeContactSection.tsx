@@ -59,9 +59,6 @@ const inputClass =
 
 export function HomeContactSection({
   locale,
-  eyebrow,
-  title,
-  subtitle,
   formCopy,
   whatsapp,
   phone: companyPhone,
@@ -120,20 +117,13 @@ export function HomeContactSection({
               className="pointer-events-none absolute -bottom-16 -end-14 -z-10 h-56 w-56 opacity-15 sm:h-72 sm:w-72"
             />
             <div>
-              {eyebrow.trim() ? (
-                <p className="mb-3 flex items-center gap-2.5 text-sm font-bold text-navy">
-                  <BrandCross tone="navy" className="reveal-mark h-4 w-4 shrink-0" />
-                  {eyebrow}
-                </p>
-              ) : null}
+              <p className="mb-3 flex items-center gap-2.5 text-sm font-bold text-navy">
+                <BrandCross tone="navy" className="reveal-mark h-4 w-4 shrink-0" />
+                {ar ? "تواصل" : "Contact"}
+              </p>
               <h2 id={titleId} className={cn(homeSectionTitle, "text-balance text-navy!")}>
-                {title}
+                {ar ? "راسلنا" : "Write us"}
               </h2>
-              {subtitle.trim() ? (
-                <p className="mt-4 max-w-md text-base font-medium leading-relaxed text-navy/80 sm:text-lg">
-                  {subtitle}
-                </p>
-              ) : null}
             </div>
 
             {phoneDisplay || contactEmail ? (
@@ -166,7 +156,7 @@ export function HomeContactSection({
                 onTealFocus,
               )}
             >
-              <span>{ar ? "راسلنا على واتساب" : "Message us on WhatsApp"}</span>
+              <span>{ar ? "واتساب" : "WhatsApp"}</span>
               <HomeArrow className="text-brand-teal" />
               <span className="sr-only">{ar ? "(يفتح في نافذة جديدة)" : "(opens in a new tab)"}</span>
             </a>
@@ -183,13 +173,13 @@ export function HomeContactSection({
                   onClick={() => setSent(false)}
                   className={cn("rounded-md text-sm font-bold text-teal-ink hover:text-purple-ink", homeFocusRing)}
                 >
-                  {ar ? "إرسال رسالة أخرى" : "Send another message"}
+                  {ar ? "رسالة أخرى" : "Send again"}
                 </button>
               </div>
             ) : (
               <form data-track-form="home_contact" className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)}>
                 <p className="text-lg font-bold text-white">
-                  {ar ? "أو اكتب لنا هنا" : "Or write to us here"}
+                  {ar ? "رسالتك" : "Your message"}
                 </p>
                 {error ? (
                   <p role="alert" className="text-sm font-semibold text-red-400">

@@ -3,7 +3,6 @@
 import { useParams } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
 import { BrandCross } from "@/components/brand/BrandCross";
-import { XoraLogo } from "@/components/brand/XoraLogo";
 import { HomeSectionHeader } from "@/components/home/HomeSectionHeader";
 import { revealDelay, useHomeReveal } from "@/components/home/useHomeReveal";
 import type { Dictionary } from "@/lib/dictionary";
@@ -86,14 +85,13 @@ export function Achievements({ data }: AchievementsProps): React.ReactElement {
   const ar = params?.locale !== "en";
   const titleId = useId();
   const revealRef = useHomeReveal<HTMLElement>();
-  const title = data.title?.trim() ?? "";
-  const vision = data.vision?.trim() ?? "";
+  const title = ar ? "أرقام" : "Numbers";
 
   const figures: AchievementFigure[] = [
-    { key: "clients", value: Number(data.clientsValue) || 150, suffix: data.clientsSuffix || "+", label: data.clients },
-    { key: "events", value: Number(data.eventsValue) || 350, suffix: data.eventsSuffix || "+", label: data.events },
-    { key: "cities", value: Number(data.citiesValue) || 20, suffix: data.citiesSuffix || "+", label: data.cities },
-    { key: "years", value: Number(data.yearsValue) || 10, suffix: data.yearsSuffix || "+", label: data.years },
+    { key: "clients", value: Number(data.clientsValue) || 150, suffix: data.clientsSuffix || "+", label: ar ? "عملاء" : "Clients" },
+    { key: "events", value: Number(data.eventsValue) || 350, suffix: data.eventsSuffix || "+", label: ar ? "فعاليات" : "Events" },
+    { key: "cities", value: Number(data.citiesValue) || 20, suffix: data.citiesSuffix || "+", label: ar ? "مدن" : "Cities" },
+    { key: "years", value: Number(data.yearsValue) || 10, suffix: data.yearsSuffix || "+", label: ar ? "سنوات" : "Years" },
   ];
 
   return (
@@ -105,13 +103,7 @@ export function Achievements({ data }: AchievementsProps): React.ReactElement {
       aria-labelledby={titleId}
     >
       <div className={siteContainer}>
-        {title ? (
-          <HomeSectionHeader title={title} titleId={titleId} className="mb-8 sm:mb-10" />
-        ) : (
-          <h2 id={titleId} className="sr-only">
-            {ar ? "إنجازاتنا بالأرقام" : "Our achievements in numbers"}
-          </h2>
-        )}
+        <HomeSectionHeader title={title} titleId={titleId} className="mb-8 sm:mb-10" />
 
         {/* One bold purple block: the numbers are the visual. */}
         <div
@@ -143,14 +135,6 @@ export function Achievements({ data }: AchievementsProps): React.ReactElement {
           </ul>
         </div>
 
-        {vision ? (
-          <div className="reveal mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-10" style={revealDelay(2)}>
-            <span role="img" aria-label={ar ? "اكزورا" : "Xora"} className="shrink-0">
-              <XoraLogo size="md" />
-            </span>
-            <p className="text-lg font-semibold leading-relaxed text-slate-300">{vision}</p>
-          </div>
-        ) : null}
       </div>
     </section>
   );
