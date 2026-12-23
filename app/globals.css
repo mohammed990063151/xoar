@@ -1692,6 +1692,11 @@ html[data-theme="light"] .bg-white\/10 {
   background-color: rgba(15, 23, 42, 0.07) !important;
 }
 
+/* Payment cancelled / rejected reason */
+html[data-theme="light"] .payment-result-message {
+  color: #991b1b !important;
+}
+
 /* Offer period pill */
 html[data-theme="light"] .border-amber-500\/25,
 html[data-theme="light"] .border-amber-500\/30 {
