@@ -129,7 +129,7 @@ function PaymentSuccessContent(): React.ReactElement {
           <h1 className="mt-6 text-2xl font-bold text-white">
             {cancelled ? (ar ? "تم إلغاء الدفع" : "Payment cancelled") : ar ? "لم يكتمل الدفع" : "Payment not completed"}
           </h1>
-          <p className="mx-auto mt-3 max-w-md rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm leading-relaxed text-red-100">
+          <p className="payment-result-message mx-auto mt-3 max-w-md rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm leading-relaxed text-red-100">
             {cancelled
               ? ar
                 ? "لقد ألغيت الدفعة. فضلاً حاول مجددًا أو اختر طريقة دفع أخرى."
