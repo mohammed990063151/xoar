@@ -55,20 +55,22 @@ const BRAND_LOGOS: Record<string, { src: string; alt: string; width: number; hei
   apple: { src: "/payment-logos/apple-pay.svg", alt: "Apple Pay", width: 512, height: 210 },
   apple_pay: { src: "/payment-logos/apple-pay.svg", alt: "Apple Pay", width: 512, height: 210 },
   applepay: { src: "/payment-logos/apple-pay.svg", alt: "Apple Pay", width: 512, height: 210 },
-  tabby: { src: "/payment-logos/tabby.svg", alt: "Tabby", width: 75, height: 32 },
+  /** Official badge from Tabby's Marketing Toolkit — keep unmodified, at least 24px high. */
+  tabby: { src: "/payment-logos/tabby-badge.svg", alt: "Tabby", width: 254, height: 100 },
   /** Official Arabic Tamara mark with brand gradient plate. */
   tamara: { src: "/payment-logos/tamara.png", alt: "تمارا", width: 512, height: 180 },
 };
 
-/** BNPL brand chips — Tabby mint; Tamara logo already includes its gradient plate. */
+/** BNPL brand chips — both logos already include their own plate. */
 const BRAND_BACKGROUND: Record<string, string> = {
-  tabby: "bg-[#3EEDBF]",
+  tabby: "bg-transparent p-0",
   tamara: "bg-transparent p-0",
 };
 
-/** Wider chip for Tamara's gradient wordmark. */
+/** Fixed chip sizes for the BNPL logos. */
 const BRAND_CHIP_SIZE: Record<string, string> = {
   tamara: "!h-8 !w-[5.5rem] !px-0",
+  tabby: "!h-8 !w-[5.1rem] !p-0",
 };
 
 export function GeideaWordmark({
@@ -111,7 +113,7 @@ export function PaymentBrandMark({
         "inline-flex h-7 w-[4.5rem] items-center justify-center rounded-md px-1.5 py-1",
         (id && BRAND_BACKGROUND[id]) || "bg-white",
         className,
-        // Chip size last so callers cannot shrink Tamara's long wordmark.
+        // Chip size last so callers cannot shrink the BNPL logos.
         id && BRAND_CHIP_SIZE[id],
       )}
       title={logo.alt}

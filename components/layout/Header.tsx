@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { HeaderAccountLink } from "@/components/layout/HeaderAccountLink";
 import { HeaderCta } from "@/components/layout/HeaderCta";
@@ -109,6 +109,7 @@ export function Header({
   settings,
 }: HeaderProps): React.ReactElement {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const { pinned, scrolled } = useHeaderPinned(open);
 
@@ -196,6 +197,14 @@ export function Header({
             />
             <Link
               href={switchHref}
+              onClick={(event) => {
+                // The payment result lives in the query string; keep it when changing language.
+                const { search } = window.location;
+                if (!search || !/\/payment\//.test(pathname)) return;
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                router.push(`${switchHref}${search}`);
+              }}
               data-track={`header_language_switch_${locale === "ar" ? "to_en" : "to_ar"}`}
               hrefLang={locale === "ar" ? "en" : "ar"}
               className="inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-white/15 px-2.5 text-[11px] font-semibold uppercase tracking-wide text-[color:var(--text-muted)] transition hover:border-brand-purple/50 hover:text-[color:var(--text)] sm:px-3 sm:text-xs"

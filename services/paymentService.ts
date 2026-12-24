@@ -91,6 +91,31 @@ export const paymentService = {
     }
   },
 
+  /** Tabby background pre-scoring: the reason Tabby is unavailable, or null (also on any error). */
+  async checkTabbyEligibility(input: {
+    amount: number;
+    phone: string;
+    email: string;
+    locale: Locale;
+  }): Promise<string | null> {
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/payments/tabby/eligibility`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(input),
+        cache: "no-store",
+      });
+      if (!res.ok) return null;
+      const json = (await res.json()) as { data?: { eligible?: boolean; message?: string | null } };
+      return json.data?.eligible === false ? (json.data.message ?? null) : null;
+    } catch {
+      return null;
+    }
+  },
+
   async submitBooking(payload: InquiryPayload): Promise<BookingCheckoutResult> {
     return submitCheckout("booking", "activity", payload);
   },

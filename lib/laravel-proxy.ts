@@ -7,6 +7,8 @@ const PASSTHROUGH_REQUEST_HEADERS = [
   "authorization",
   "content-type",
   "cookie",
+  // Shared secret Tabby sends with every webhook; Laravel rejects the call without it.
+  "x-tabby-webhook-secret",
 ] as const;
 
 const PASSTHROUGH_RESPONSE_HEADERS = [

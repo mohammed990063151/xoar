@@ -17,6 +17,7 @@ export interface PaymentConfig {
   /** Widget public key only — never an API token. */
   tamaraPublicKey?: string | null;
   tabbyPublicKey?: string | null;
+  tabbyMerchantCode?: string | null;
   successUrl?: string;
   cancelUrl?: string;
 }

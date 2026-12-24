@@ -138,6 +138,20 @@ export function isValidGccMobile(value: string, preferredDial?: string): boolean
   return true;
 }
 
+/** True for a complete Saudi mobile, typed locally (05…) or with +966. */
+export function isSaudiMobile(raw: string): boolean {
+  const { dial, national } = splitGccPhone(raw);
+  return dial === "966" && /^5\d{8}$/.test(national.replace(/^0+/, ""));
+}
+
+/** True once the typed number clearly is not a Saudi mobile; false while it may still become one. */
+export function isNonSaudiPhone(raw: string): boolean {
+  const digits = toAsciiDigits(raw).replace(/^00/, "");
+  if (digits.length < 3 || isSaudiMobile(raw)) return false;
+  if (/^\s*(\+|00|٠٠)/.test(raw)) return !digits.startsWith("966") || digits.length >= 12;
+  return splitGccPhone(raw).dial !== "966" || digits.length >= 10;
+}
+
 /** Display phone in international format (LTR-safe). */
 export function formatPhoneDisplay(raw?: string | null): string {
   const digits = toAsciiDigits(raw ?? "");

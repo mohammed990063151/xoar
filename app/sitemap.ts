@@ -29,80 +29,94 @@ const STATIC_PATHS: readonly { path: string; freq: Freq; priority: number }[] = 
   { path: "/terms", freq: "yearly", priority: 0.2 },
 ];
 
-function entry(
-  path: string,
-  freq: Freq,
-  priority: number,
-  extra: { lastModified?: string | Date; images?: (string | undefined | null)[] } = {},
-): MetadataRoute.Sitemap {
-  const images = (extra.images ?? [])
+type Extra = { lastModified?: string | Date; images?: (string | undefined | null)[] };
+
+function cleanImages(images: Extra["images"]): string[] {
+  return (images ?? [])
     .map((u) => absoluteImage(u ?? undefined))
     .filter((u): u is string => Boolean(u))
     .slice(0, 5);
-  return (["ar", "en"] as const).map((locale) => ({
+}
+
+/** One URL in one language. hreflang is only added when the other language has the same page. */
+function entryFor(
+  locale: "ar" | "en",
+  path: string,
+  otherPath: string | null,
+  freq: Freq,
+  priority: number,
+  extra: Extra = {},
+): MetadataRoute.Sitemap[number] {
+  const images = cleanImages(extra.images);
+  const arPath = locale === "ar" ? path : otherPath;
+  const enPath = locale === "en" ? path : otherPath;
+  return {
     url: absoluteUrl(`/${locale}${path}`),
     lastModified: extra.lastModified ?? new Date(),
     changeFrequency: freq,
     priority,
-    alternates: {
-      languages: {
-        ar: absoluteUrl(`/ar${path}`),
-        en: absoluteUrl(`/en${path}`),
-        "x-default": absoluteUrl(`/ar${path}`),
-      },
-    },
+    ...(otherPath !== null && arPath !== null && enPath !== null
+      ? {
+          alternates: {
+            languages: {
+              ar: absoluteUrl(`/ar${arPath}`),
+              en: absoluteUrl(`/en${enPath}`),
+              "x-default": absoluteUrl(`/ar${arPath}`),
+            },
+          },
+        }
+      : {}),
     ...(images.length ? { images } : {}),
-  }));
+  };
 }
 
+type Keyed = { slug: string; id?: number | string | null };
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Each locale lists only what exists in that locale, so no URL in the sitemap 404s.
-  // Only URLs that exist in BOTH languages get hreflang pairs (entry() emits both).
+  // Slugs can differ per language (and some pages exist in one language only), so each
+  // language lists its own pages. A page is paired with its twin by id when both sides
+  // have one, otherwise by identical slug; only paired pages get hreflang alternates.
   const [ar, en] = await Promise.all([getPublicCatalog("ar"), getPublicCatalog("en")]);
   const out: MetadataRoute.Sitemap = [];
 
-  for (const s of STATIC_PATHS) out.push(...entry(s.path, s.freq, s.priority));
+  for (const s of STATIC_PATHS) {
+    out.push(entryFor("ar", s.path, s.path, s.freq, s.priority));
+    out.push(entryFor("en", s.path, s.path, s.freq, s.priority));
+  }
 
-  const enActivitySlugs = new Set(en.activities.map((a) => a.slug));
-  const enEvents = new Set([...en.events.individual, ...en.events.corporate].map((e) => e.slug));
-  const enEquipment = new Set(en.equipment.map((q) => q.slug));
-  const enServices = new Set(en.services.map((s) => s.slug));
-  const enBlog = new Set(en.blog.map((p) => p.slug));
+  function section<T extends Keyed>(
+    base: string,
+    arItems: readonly T[],
+    enItems: readonly T[],
+    freq: Freq,
+    priority: number,
+    extra: (item: T) => Extra,
+  ): void {
+    const keyOf = (x: T): string => (x.id != null ? `id:${x.id}` : `slug:${x.slug}`);
+    const arByKey = new Map(arItems.map((x) => [keyOf(x), x]));
+    const enByKey = new Map(enItems.map((x) => [keyOf(x), x]));
+    for (const x of arItems) {
+      const twin = enByKey.get(keyOf(x));
+      out.push(entryFor("ar", `${base}/${x.slug}`, twin ? `${base}/${twin.slug}` : null, freq, priority, extra(x)));
+    }
+    for (const x of enItems) {
+      const twin = arByKey.get(keyOf(x));
+      out.push(entryFor("en", `${base}/${x.slug}`, twin ? `${base}/${twin.slug}` : null, freq, priority, extra(x)));
+    }
+  }
 
-  for (const a of ar.activities) {
-    if (!enActivitySlugs.has(a.slug)) continue;
-    out.push(
-      ...entry(`/activities/${a.slug}`, "daily", 0.9, {
-        lastModified: a.updated_at,
-        images: [activityImageUrl(a), ...(a.gallery ?? []).slice(0, 4)],
-      }),
-    );
-  }
-  for (const e of ar.events.individual) {
-    if (!enEvents.has(e.slug)) continue;
-    out.push(...entry(`/individual-events/${e.slug}`, "weekly", 0.8, { images: [e.image] }));
-  }
-  for (const e of ar.events.corporate) {
-    if (!enEvents.has(e.slug)) continue;
-    out.push(...entry(`/corporate-events/${e.slug}`, "weekly", 0.8, { images: [e.image] }));
-  }
-  for (const q of ar.equipment) {
-    if (!enEquipment.has(q.slug)) continue;
-    out.push(...entry(`/equipment/${q.slug}`, "weekly", 0.7, { images: [q.image] }));
-  }
-  for (const s of ar.services) {
-    if (!enServices.has(s.slug)) continue;
-    out.push(...entry(`/services/${s.slug}`, "monthly", 0.6, { images: [s.image] }));
-  }
-  for (const p of ar.blog) {
-    if (!enBlog.has(p.slug)) continue;
-    out.push(
-      ...entry(`/blog/${p.slug}`, "monthly", 0.5, {
-        lastModified: p.publishedAt || undefined,
-        images: [p.image],
-      }),
-    );
-  }
+  section("/activities", ar.activities, en.activities, "daily", 0.9, (a) => ({
+    lastModified: a.updated_at,
+    images: [activityImageUrl(a), ...(a.gallery ?? []).slice(0, 4)],
+  }));
+  section("/individual-events", ar.events.individual, en.events.individual, "weekly", 0.8, (e) => ({ images: [e.image] }));
+  section("/corporate-events", ar.events.corporate, en.events.corporate, "weekly", 0.8, (e) => ({ images: [e.image] }));
+  section("/equipment", ar.equipment, en.equipment, "weekly", 0.7, (q) => ({ images: [q.image] }));
+  section("/services", ar.services, en.services, "monthly", 0.6, (s) => ({ images: [s.image] }));
+  section("/blog", ar.blog, en.blog, "monthly", 0.5, (p) => ({
+    lastModified: p.publishedAt || undefined,
+    images: [p.image],
+  }));
 
   return out;
 }

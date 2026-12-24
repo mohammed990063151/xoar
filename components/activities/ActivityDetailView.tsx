@@ -32,7 +32,8 @@ import {
 } from "@/lib/activity";
 import { bookingLabels } from "@/lib/booking-labels";
 import { ActivityPriceDisplay } from "@/components/ui/ActivityPriceDisplay";
-import { formatSarPrice } from "@/lib/format-price";
+import { extractPriceAmount, formatSarPrice } from "@/lib/format-price";
+import { TabbyProductSnippet } from "@/components/payment/TabbySnippet";
 import type { Activity, FaqItem } from "@/types/api";
 import type { Locale } from "@/lib/i18n";
 import { scrollToHashWhenReady } from "@/lib/scroll-to";
@@ -132,6 +133,15 @@ export function ActivityDetailView({
   ]
     .filter(Boolean)
     .join(" · ");
+
+  const payablePrice =
+    Number.parseFloat(
+      extractPriceAmount(
+        activity.activeCoupon
+          ? (activity.displayPrice ?? activity.price)
+          : (activity.originalPrice ?? activity.original_price ?? activity.price),
+      ).replace(/,/g, ""),
+    ) || 0;
 
   const sliderImages =
     galleryImages.length > 0 ? galleryImages : activityGalleryUrls(activity);
@@ -308,6 +318,11 @@ export function ActivityDetailView({
                 </div>
               </div>
             ) : null}
+            <TabbyProductSnippet
+              locale={locale}
+              amount={payablePrice}
+              className="col-span-full min-w-0"
+            />
           </div>
 
           <a

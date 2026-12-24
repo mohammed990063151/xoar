@@ -47,6 +47,8 @@ import { formProfileDefaults } from "@/lib/form-profile-cookie";
 import { couponService, type CouponValidationResult } from "@/services/couponService";
 import type { PaymentConfig, PaymentMethodOption } from "@/types/payment";
 import { GeideaWordmark, PaymentBrandMark } from "@/components/payment/PaymentBrandMark";
+import { TabbySnippet } from "@/components/payment/TabbySnippet";
+import { useTabbyUnavailableReason } from "@/hooks/useTabbyEligibility";
 import { GeideaPaymentModal, type GeideaPaymentSession } from "@/components/payment/GeideaPaymentModal";
 
 type BookingMode = "self" | "gift";
@@ -505,12 +507,33 @@ export function ActivityBookingPanel({
     return () => window.clearTimeout(timer);
   }, [checkoutEmail, checkoutPhone, offersTamara, paymentConfig?.currency, total]);
 
+  const tabbyUnavailable = useTabbyUnavailableReason({
+    offered: paymentMethods.some((method) => method.id === "tabby"),
+    amount: total,
+    phone: checkoutPhone,
+    email: checkoutEmail,
+    locale,
+  });
+
+  /** Why a method cannot be chosen right now, or null when it can. */
+  function unavailableReason(methodId: string): string | null {
+    if (methodId === "tabby") return tabbyUnavailable;
+    if (methodId === "tamara" && !tamaraEligible) {
+      return ar
+        ? "تمارا غير متاحة لهذا الطلب — استخدم رقمًا سعوديًا (+966) أو طريقة دفع أخرى"
+        : "Tamara unavailable — use a Saudi mobile (+966) or another payment method";
+    }
+    return null;
+  }
+
   useEffect(() => {
-    if (paymentMethod === "tamara" && !tamaraEligible) {
-      const fallback = paymentMethods.find((method) => method.id !== "tamara");
+    const blocked = (id: string): boolean =>
+      (id === "tamara" && !tamaraEligible) || (id === "tabby" && tabbyUnavailable !== null);
+    if (blocked(paymentMethod)) {
+      const fallback = paymentMethods.find((method) => !blocked(method.id));
       if (fallback) setPaymentMethod(fallback.id);
     }
-  }, [paymentMethod, paymentMethods, tamaraEligible]);
+  }, [paymentMethod, paymentMethods, tabbyUnavailable, tamaraEligible]);
 
   useEffect(() => {
     let active = true;
@@ -1263,17 +1286,17 @@ export function ActivityBookingPanel({
                 {paymentConfig?.driver === "geidea" ? (
                   <div className="space-y-2">
                     {paymentMethods.map((method) => {
-                      const tamaraDisabled = method.id === "tamara" && !tamaraEligible;
+                      const unavailable = unavailableReason(method.id);
                       return (
+                      <div key={method.id}>
                       <button
-                        key={method.id}
                         type="button"
-                        disabled={tamaraDisabled}
+                        disabled={unavailable !== null}
                         onClick={() => {
-                          if (!tamaraDisabled) setPaymentMethod(method.id);
+                          if (unavailable === null) setPaymentMethod(method.id);
                         }}
                         className={
-                          tamaraDisabled
+                          unavailable !== null
                             ? "w-full cursor-not-allowed rounded-xl border border-white/5 bg-white/[0.03] px-3 py-3 text-start opacity-45"
                             : paymentMethod === method.id
                               ? "w-full rounded-xl border border-brand-teal/50 bg-brand-teal/10 px-3 py-3 text-start"
@@ -1289,21 +1312,15 @@ export function ActivityBookingPanel({
                               />
                               <span className="text-[11px] font-semibold text-slate-200">{method.label}</span>
                             </span>
-                            {tamaraDisabled ? (
+                            {unavailable !== null ? (
                               <span className="mt-2 block text-[11px] leading-relaxed text-slate-500">
-                                {ar
-                                  ? "تمارا غير متاحة لهذا الطلب — استخدم رقمًا سعوديًا (+966) أو طريقة دفع أخرى"
-                                  : "Tamara unavailable — use a Saudi mobile (+966) or another payment method"}
+                                {unavailable}
                               </span>
-                            ) : total > 0 ? (
+                            ) : method.id === "tamara" && total > 0 ? (
                               <span className="mt-2 block text-[11px] leading-relaxed text-slate-400">
-                                {method.id === "tamara"
-                                  ? ar
-                                    ? `قسّطها على 3 دفعات من ${formatMoney(total / 3, locale)}`
-                                    : `Split into 3 payments of ${formatMoney(total / 3, locale)}`
-                                  : ar
-                                    ? `4 دفعات بقيمة ${formatMoney((total * 1.015) / 4, locale)} شهريًا أو حتى 12 شهرًا`
-                                    : `4 payments of ${formatMoney((total * 1.015) / 4, locale)}/mo or up to 12 months`}
+                                {ar
+                                  ? `قسّطها على 3 دفعات من ${formatMoney(total / 3, locale)}`
+                                  : `Split into 3 payments of ${formatMoney(total / 3, locale)}`}
                               </span>
                             ) : null}
                           </>
@@ -1321,6 +1338,18 @@ export function ActivityBookingPanel({
                           </>
                         )}
                       </button>
+                      {method.id === "tabby" && paymentMethod === "tabby" && unavailable === null ? (
+                        <TabbySnippet
+                          kind="checkout"
+                          locale={locale}
+                          amount={total}
+                          currency={paymentConfig.currency}
+                          publicKey={paymentConfig.tabbyPublicKey}
+                          merchantCode={paymentConfig.tabbyMerchantCode}
+                          className="mt-2"
+                        />
+                      ) : null}
+                      </div>
                       );
                     })}
                   </div>

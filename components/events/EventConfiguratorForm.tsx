@@ -21,6 +21,8 @@ import {
   type GccDialCode,
 } from "@/lib/phone";
 import { GeideaWordmark, PaymentBrandMark } from "@/components/payment/PaymentBrandMark";
+import { TabbySnippet } from "@/components/payment/TabbySnippet";
+import { useTabbyUnavailableReason } from "@/hooks/useTabbyEligibility";
 import { useFormProfileAutofill } from "@/hooks/useFormProfileAutofill";
 import { submitInquiry } from "@/services/inquiryService";
 import { paymentService } from "@/services/paymentService";
@@ -350,6 +352,20 @@ export function EventConfiguratorForm({
   const payableTotal =
     typeof selectedPackageId === "number" && packagePrice > 0 ? basePrice + packagePrice : 0;
   const canPay = payableTotal > 0 && !isOtherOccasion && !isOtherPackage;
+
+  const tabbyUnavailable = useTabbyUnavailableReason({
+    offered: canPay && Boolean(paymentConfig?.methods?.some((method) => method.id === "tabby")),
+    amount: payableTotal,
+    phone: phoneNationalClean ? formatGccE164(dialCode, phoneNationalClean) : "",
+    email,
+    locale,
+  });
+
+  useEffect(() => {
+    if (paymentMethod !== "tabby" || tabbyUnavailable === null) return;
+    const fallback = paymentConfig?.methods?.find((method) => method.id !== "tabby");
+    if (fallback) setPaymentMethod(fallback.id);
+  }, [paymentConfig?.methods, paymentMethod, tabbyUnavailable]);
   const showPackages = typeof selectedOfferingId === "number";
   const showCustomNeeds = isOtherOccasion || isOtherPackage;
   const fixedVenue = selectedOffering?.locationMode === "fixed";
@@ -982,12 +998,15 @@ export function EventConfiguratorForm({
                 {paymentConfig.driver === "geidea" ? (
                   <div className="mt-2 space-y-2">
                     {paymentConfig.methods.map((method) => (
+                      <div key={method.id}>
                       <button
-                        key={method.id}
                         type="button"
+                        disabled={method.id === "tabby" && tabbyUnavailable !== null}
                         onClick={() => setPaymentMethod(method.id)}
                         className={
-                          paymentMethod === method.id
+                          method.id === "tabby" && tabbyUnavailable !== null
+                            ? "w-full cursor-not-allowed rounded-xl border border-white/5 bg-white/[0.03] px-3 py-3 text-start opacity-45"
+                            : paymentMethod === method.id
                             ? "w-full rounded-xl border border-brand-teal/50 bg-brand-teal/10 px-3 py-3 text-start"
                             : "w-full rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-start hover:border-white/20"
                         }
@@ -1005,15 +1024,15 @@ export function EventConfiguratorForm({
                                 {method.label}
                               </span>
                             </span>
-                            {payableTotal > 0 ? (
+                            {method.id === "tabby" && tabbyUnavailable !== null ? (
+                              <span className="mt-2 block text-[11px] leading-relaxed text-slate-500">
+                                {tabbyUnavailable}
+                              </span>
+                            ) : method.id === "tamara" && payableTotal > 0 ? (
                               <span className="mt-2 block text-[11px] leading-relaxed text-slate-400">
-                                {method.id === "tamara"
-                                  ? ar
-                                    ? `قسّطها على 3 دفعات من ${formatSar(payableTotal / 3, locale)}`
-                                    : `Split into 3 payments of ${formatSar(payableTotal / 3, locale)}`
-                                  : ar
-                                    ? `4 دفعات بقيمة ${formatSar((payableTotal * 1.015) / 4, locale)} شهريًا أو حتى 12 شهرًا`
-                                    : `4 payments of ${formatSar((payableTotal * 1.015) / 4, locale)}/mo or up to 12 months`}
+                                {ar
+                                  ? `قسّطها على 3 دفعات من ${formatSar(payableTotal / 3, locale)}`
+                                  : `Split into 3 payments of ${formatSar(payableTotal / 3, locale)}`}
                               </span>
                             ) : null}
                           </>
@@ -1037,6 +1056,18 @@ export function EventConfiguratorForm({
                           </>
                         )}
                       </button>
+                      {method.id === "tabby" && paymentMethod === "tabby" && tabbyUnavailable === null ? (
+                        <TabbySnippet
+                          kind="checkout"
+                          locale={locale}
+                          amount={payableTotal}
+                          currency={paymentConfig.currency}
+                          publicKey={paymentConfig.tabbyPublicKey}
+                          merchantCode={paymentConfig.tabbyMerchantCode}
+                          className="mt-2"
+                        />
+                      ) : null}
+                      </div>
                     ))}
                   </div>
                 ) : (
