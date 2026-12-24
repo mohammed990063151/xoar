@@ -106,7 +106,7 @@ export function HomeSectionHeader({
           {title}
         </h2>
         {subtitle?.trim() ? (
-          <p className="mt-3 text-base leading-relaxed text-slate-400">{subtitle}</p>
+          <p className="mt-2 text-sm text-slate-400">{subtitle}</p>
         ) : null}
       </div>
       {action ? (

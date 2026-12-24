@@ -935,6 +935,9 @@ export function ActivityBookingPanel({
                 <p className="text-sm font-semibold leading-relaxed text-purple-ink">
                   {giftConfirmedMessage(locale, giftDetails.name)}
                 </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                  {labels.giftWhatsappHint}
+                </p>
                 <button
                   type="button"
                   onClick={() => setGiftModalOpen(true)}

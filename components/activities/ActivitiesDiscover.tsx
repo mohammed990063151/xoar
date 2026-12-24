@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ActivitiesFilters, type ActivitiesFilterState } from "@/components/activities/ActivitiesFilters";
 import { ActivityCardGrid } from "@/components/activities/ActivityCardGrid";
 import { normalizeActivityFromApi } from "@/lib/activity";
+import { activityBookableOnIso } from "@/lib/activity-schedule";
 import { bookingLabels } from "@/lib/booking-labels";
 import { scheduleScrollToTop } from "@/lib/scroll-to";
 import type { ActivitiesListingContent } from "@/lib/site-page";
@@ -106,7 +107,23 @@ export function ActivitiesDiscover({
         per_page: 24,
       })
       .then((json) => setActivities((json.data ?? []).map(normalizeActivityFromApi)))
-      .catch(() => setActivities(initialActivities))
+      .catch(() => {
+        const fallback = initialActivities.filter((activity) => {
+          if (!dateFrom) return true;
+          const end = dateTo || dateFrom;
+          const start = dateFrom <= end ? dateFrom : end;
+          const stop = dateFrom <= end ? end : dateFrom;
+          let cursor = start;
+          while (cursor <= stop) {
+            if (activityBookableOnIso(activity, cursor)) return true;
+            const next = new Date(`${cursor}T12:00:00`);
+            next.setDate(next.getDate() + 1);
+            cursor = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+          }
+          return false;
+        });
+        setActivities(fallback);
+      })
       .finally(() => setLoading(false));
   }, [locale, search, geoFilters, initialActivities]);
 
@@ -131,8 +148,12 @@ export function ActivitiesDiscover({
 
   const resultLabel =
     locale === "ar"
-      ? `${activities.length} نشاط متاح`
-      : `${activities.length} activities available`;
+      ? geoFilters.dateFrom
+        ? `${activities.length} نشاط في هذا اليوم`
+        : `${activities.length} نشاط متاح`
+      : geoFilters.dateFrom
+        ? `${activities.length} activities on this day`
+        : `${activities.length} activities available`;
 
   const hasActiveFilters =
     search ||

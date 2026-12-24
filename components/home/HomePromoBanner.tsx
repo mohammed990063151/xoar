@@ -100,16 +100,18 @@ function PromoCard({
   const body = (
     <>
       <div className={cn("relative isolate overflow-hidden rounded-2xl rounded-se-[3rem] bg-white/[0.04]", PHOTO_CLASS[layout])}>
-        <div className="absolute inset-0 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]">
-          <MediaImage
-            src={slide.image}
-            alt={[slide.title, slide.subtitle].filter(Boolean).join(" — ")}
-            fill
-            sizes={IMAGE_SIZES[layout]}
-            unoptimized={useUnoptimizedImage(slide.image)}
-            showLoader={false}
-            className="object-cover"
-          />
+        <div className="home-shot absolute inset-0">
+          <span className="absolute inset-0 transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]" data-scroll-shift>
+            <MediaImage
+              src={slide.image}
+              alt={[slide.title, slide.subtitle].filter(Boolean).join(" — ")}
+              fill
+              sizes={IMAGE_SIZES[layout]}
+              unoptimized={useUnoptimizedImage(slide.image)}
+              showLoader={false}
+              className="object-cover"
+            />
+          </span>
         </div>
         {tag ? (
           <span className="absolute start-3 top-3 rounded-full bg-brand-teal px-3 py-1 text-xs font-bold text-navy">
@@ -119,10 +121,9 @@ function PromoCard({
       </div>
       <div className="mt-4 flex items-center gap-4">
         <div className="min-w-0 flex-1">
-          <h3 className={cn("font-bold leading-snug text-white text-balance", TITLE_CLASS[layout])}>
+          <h3 className={cn("line-clamp-1 font-bold leading-snug text-white", TITLE_CLASS[layout])}>
             {slide.title}
           </h3>
-          {slide.subtitle ? <p className="mt-1 text-sm text-slate-400">{slide.subtitle}</p> : null}
         </div>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-purple text-lg text-snow transition-transform duration-300 group-hover:scale-105">
           <HomeArrow />
@@ -168,9 +169,9 @@ export function HomePromoBanner({
   return (
     <section ref={revealRef} data-reveal data-home-section="promo" aria-labelledby={TITLE_ID} className={homeSection}>
       <div className={siteContainer}>
-        <HomeSectionHeader titleId={TITLE_ID} title={ar ? "عروض مميزة" : "Featured"} />
+        <HomeSectionHeader titleId={TITLE_ID} title={ar ? "عروض" : "Offers"} />
 
-        <ul role="list" className={LIST_CLASS[layout]}>
+        <ul role="list" data-reveal-rail={layout === "row" ? "" : undefined} className={LIST_CLASS[layout]}>
           {items.map((slide, i) => (
             <li key={`${slide.id}-${i}`} className={cn("reveal", ITEM_CLASS[layout])} style={revealDelay(i + 1)}>
               <PromoCard slide={slide} layout={layout} newTabLabel={newTabLabel} ar={ar} />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { HeroSection } from "@/components/home/HeroSection";
 import { EntertainmentActivitiesSection } from "@/components/home/EntertainmentActivitiesSection";
+import { HomeScrollMotion } from "@/components/home/HomeScrollMotion";
 import { getDictionary } from "@/lib/dictionary";
 import { getHomeContent } from "@/lib/home-content";
 import { isLocale } from "@/lib/i18n";
@@ -76,8 +77,14 @@ export default async function HomePage({
 
   return (
     <div className="home-page relative overflow-x-hidden">
+      <HomeScrollMotion />
       {/* Order: what we offer → current offers → book → proof → talk to us. */}
-      <HeroSection locale={locale} hero={home.hero} showcase={home.heroShowcase} />
+      <HeroSection
+        locale={locale}
+        hero={home.hero}
+        showcase={home.heroShowcase}
+        activities={home.entertainmentActivities}
+      />
       <HomePromoBanner locale={locale} slides={home.promoSlides} />
       <EntertainmentActivitiesSection
         locale={locale}

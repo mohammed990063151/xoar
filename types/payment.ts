@@ -32,6 +32,7 @@ export interface BookingCheckoutResult {
   children?: number;
   isGift?: boolean;
   giftRecipientName?: string | null;
+  giftRecipientNotified?: boolean;
   activity?: { title?: string; slug?: string; image?: string | null } | null;
   totalAmount?: string;
   paymentStatus?: string;

@@ -203,9 +203,28 @@ function PaymentSuccessContent(): React.ReactElement {
               paymentGatewayLabel={booking?.paymentGatewayLabel}
             />
             {booking?.isGift && booking.giftRecipientName ? (
-              <p className="mt-3 text-xs font-medium text-violet-200">
-                {giftConfirmedMessage(locale, booking.giftRecipientName)}
-              </p>
+              <div className="mt-3 space-y-2">
+                <p className="text-xs font-medium text-purple-ink">
+                  {giftConfirmedMessage(locale, booking.giftRecipientName)}
+                </p>
+                {paid ? (
+                  <p
+                    className={
+                      booking.giftRecipientNotified
+                        ? "rounded-xl border border-brand-teal/30 bg-brand-teal/10 px-3 py-2 text-xs font-medium text-teal-ink"
+                        : "rounded-xl border border-brand-purple/30 bg-brand-purple/10 px-3 py-2 text-xs font-medium text-purple-ink"
+                    }
+                  >
+                    {booking.giftRecipientNotified
+                      ? ar
+                        ? `تم إرسال رسالة الهدية عبر واتساب إلى ${booking.giftRecipientName}.`
+                        : `The gift message was sent on WhatsApp to ${booking.giftRecipientName}.`
+                      : ar
+                        ? `تعذّر إرسال واتساب إلى ${booking.giftRecipientName} الآن. الحجز مؤكد.`
+                        : `WhatsApp to ${booking.giftRecipientName} could not be sent yet. The booking is confirmed.`}
+                  </p>
+                ) : null}
+              </div>
             ) : null}
           </div>
         ) : null}

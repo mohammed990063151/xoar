@@ -29,6 +29,7 @@ export function HeroImageGallery({
   images,
   copy,
 }: HeroImageGalleryProps): React.ReactElement | null {
+  void copy;
   const ar = locale === "ar";
   const photos = useMemo(
     () => images.map((src) => normalizeStorageImageUrl(src)).filter(Boolean),
@@ -95,9 +96,7 @@ export function HeroImageGallery({
       <div className={siteContainer}>
         <HomeSectionHeader
           titleId={TITLE_ID}
-          eyebrow={copy.eyebrow}
-          title={copy.title}
-          subtitle={copy.subtitle}
+          title={ar ? "صور" : "Photos"}
         />
 
         <ul
@@ -117,19 +116,21 @@ export function HeroImageGallery({
                   onClick={(event) => openAt(index, event.currentTarget)}
                   aria-label={isMoreTile ? labels.more : labels.open(index + 1)}
                   className={cn(
-                    "group relative block h-full w-full overflow-hidden rounded-2xl bg-white/[0.04]",
+                    "home-shot group relative block h-full w-full overflow-hidden rounded-2xl bg-white/[0.04]",
                     index === 0 && "rounded-se-[4rem]",
                     homeFocusRing,
                   )}
                 >
-                  <MediaImage
-                    src={src}
-                    alt=""
-                    fill
-                    sizes={index === 0 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-                    showLoader={false}
-                    className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
-                  />
+                  <span className="absolute inset-0" data-scroll-shift>
+                    <MediaImage
+                      src={src}
+                      alt=""
+                      fill
+                      sizes={index === 0 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+                      showLoader={false}
+                      className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+                    />
+                  </span>
                   {isMoreTile ? (
                     <span className="on-media absolute inset-0 flex items-center justify-center bg-brand-purple/80 text-2xl font-extrabold text-snow">
                       +{hiddenCount}

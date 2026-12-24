@@ -2,452 +2,400 @@
 
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { BrandCross } from "@/components/brand/BrandCross";
+import { hasActivityImage } from "@/lib/activity";
 import type { Locale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n";
-import type { HeroShowcase, HeroShowcaseGroupKey, HomeHero } from "@/lib/home-content";
-import { optimizePosterUrl } from "@/lib/media-url";
+import type { HeroShowcase, HomeHero } from "@/lib/home-content";
+import { normalizeMediaUrl } from "@/lib/media-url";
 import { siteContainer } from "@/lib/layout";
 import { cn } from "@/lib/cn";
+import type { Activity } from "@/types/api";
 
-const HERO_POSTER_FALLBACK =
-  "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=960&q=70&auto=format";
-const IMAGE_FALLBACK = "/storage/seed/saudi/hero-poster.jpg";
-const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-const LANDING = "/landing/annual-corporate";
+const IMAGE_FALLBACK = "/landing/annual-corporate/pexels-concert-crowd.jpg";
+const SLIDE_MS = 5600;
 
-/* ─── Platform index: every main section, in the order a visitor scans ──── */
-
-interface HeroIndexRow {
+interface HeroSlide {
   readonly key: string;
+  readonly kicker: string;
   readonly title: string;
+  readonly highlight?: string;
+  readonly titleEnd?: string;
   readonly description: string;
   readonly href: string;
+  readonly cta: string;
   readonly image: string;
 }
-
-function firstImage(showcase: HeroShowcase, key: HeroShowcaseGroupKey): string | undefined {
-  return showcase.groups.find((g) => g.key === key)?.items.find((i) => i.image)?.image;
-}
-
-function buildRows(locale: Locale, showcase: HeroShowcase): HeroIndexRow[] {
-  const ar = locale === "ar";
-  const path = (p: string): string => localizedPath(locale, p);
-
-  return [
-    {
-      key: "activities",
-      title: ar ? "الأنشطة الترفيهية" : "Entertainment activities",
-      description: ar
-        ? "رحلات، مغامرات، يوجا وورش عمل — احجز تجربتك"
-        : "Trips, adventures, yoga and workshops — book your experience",
-      href: path("/activities"),
-      image: firstImage(showcase, "activities") ?? `${LANDING}/entertainment-boulevard.jpg`,
-    },
-    {
-      key: "individual",
-      title: ar ? "فعاليات الأفراد" : "Individual events",
-      description: ar
-        ? "اختر مناسبتك والباقة المناسبة، وادفع مباشرة"
-        : "Pick your occasion and package, then pay online",
-      href: path("/individual-events"),
-      image: `${LANDING}/svc-entertain-gala.jpg`,
-    },
-    {
-      key: "corporate",
-      title: ar ? "فعاليات الشركات" : "Corporate events",
-      description: ar
-        ? "باقات جاهزة لشركتك، أو طلب حسب احتياجك"
-        : "Ready packages for your company, or a custom request",
-      href: path("/corporate-events"),
-      image: `${LANDING}/hosts-conference-speaker.jpg`,
-    },
-    {
-      key: "annual",
-      title: ar ? "الحفل السنوي" : "Annual event",
-      description: ar
-        ? "نتولى حفل شركتك من الفكرة إلى آخر تفصيل"
-        : "We run your company's annual event end to end",
-      href: path("/annual-corporate-event"),
-      image: `${LANDING}/sa-gala-1.png`,
-    },
-    {
-      key: "equipment",
-      title: ar ? "حجز مستلزمات الفعاليات" : "Event supplies booking",
-      description: ar
-        ? "صوت، إضاءة، شاشات LED ومنصات — احجز وادفع فوراً"
-        : "Sound, lighting, LED screens and stages — book and pay instantly",
-      href: path("/equipment"),
-      image: `${LANDING}/prod-lux-lights-1.jpg`,
-    },
-    {
-      key: "services",
-      title: ar ? "خدماتنا" : "Our services",
-      description: ar
-        ? "استراتيجية، إنتاج، محتوى وتغطية لفعاليتك"
-        : "Strategy, production, content and coverage for your event",
-      href: path("/services"),
-      image: firstImage(showcase, "services") ?? `${LANDING}/hosts-presenter.jpg`,
-    },
-    {
-      key: "events",
-      title: ar ? "فعالياتنا" : "Our events",
-      description: ar ? "فعاليات قائمة جاهزة للحجز" : "Live events ready to book",
-      href: path("/events"),
-      image: firstImage(showcase, "events") ?? `${LANDING}/pexels-concert-crowd.jpg`,
-    },
-  ];
-}
-
-/* ─── Hero video (desktop frame only) ───────────────────────────────────── */
-
-const DESKTOP_QUERY = "(min-width: 1024px)";
-
-function subscribeDesktop(onChange: () => void): () => void {
-  const mq = window.matchMedia(DESKTOP_QUERY);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
-
-function useIsDesktop(): boolean {
-  return useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia(DESKTOP_QUERY).matches,
-    () => false,
-  );
-}
-
-type NetworkInfo = Navigator & {
-  connection?: { saveData?: boolean; effectiveType?: string };
-};
-
-function shouldSkipHeroVideo(): boolean {
-  const connection = (navigator as NetworkInfo).connection;
-  const effectiveType = (connection?.effectiveType || "").toLowerCase();
-  return (
-    Boolean(connection?.saveData) ||
-    effectiveType === "slow-2g" ||
-    effectiveType === "2g" ||
-    effectiveType === "3g"
-  );
-}
-
-/** Mount the video only once the page has loaded and the main thread is idle. */
-function useDeferredHeroVideo(videoSrc: string | undefined, reduceMotion: boolean | null): boolean {
-  const [mountVideo, setMountVideo] = useState(false);
-  const enabled = Boolean(videoSrc) && !reduceMotion;
-
-  useEffect(() => {
-    if (!enabled || shouldSkipHeroVideo()) return;
-
-    let cancelled = false;
-    let cleanupIdle: (() => void) | undefined;
-    const mount = (): void => {
-      if (!cancelled) setMountVideo(true);
-    };
-    const start = (): void => {
-      if (typeof window.requestIdleCallback === "function") {
-        const id = window.requestIdleCallback(mount, { timeout: 1700 });
-        cleanupIdle = () => window.cancelIdleCallback(id);
-      } else {
-        const timer = window.setTimeout(mount, 900);
-        cleanupIdle = () => window.clearTimeout(timer);
-      }
-    };
-
-    if (document.readyState === "complete") {
-      start();
-    } else {
-      window.addEventListener("load", start, { once: true });
-    }
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("load", start);
-      cleanupIdle?.();
-    };
-  }, [enabled]);
-
-  return enabled && mountVideo;
-}
-
-function HeroFrameMedia({
-  videoSrc,
-  posterSrc,
-  posterAlt,
-  mountVideo,
-}: {
-  videoSrc: string | undefined;
-  posterSrc: string;
-  posterAlt: string;
-  mountVideo: boolean;
-}): React.ReactElement {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [videoVisible, setVideoVisible] = useState(false);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!mountVideo || !videoSrc || !video) return;
-
-    let cancelled = false;
-    let playing = false;
-    const hide = (): void => {
-      playing = false;
-      if (!cancelled) setVideoVisible(false);
-    };
-    const play = (): void => {
-      video.muted = true;
-      video.playsInline = true;
-      void video
-        .play()
-        .then(() => {
-          playing = true;
-          if (!cancelled) setVideoVisible(true);
-        })
-        .catch(hide);
-    };
-    const onVisibility = (): void => {
-      if (document.hidden) video.pause();
-      else if (playing) void video.play().catch(hide);
-    };
-
-    video.src = videoSrc;
-    video.preload = "metadata";
-    video.load();
-    video.addEventListener("canplaythrough", play, { once: true });
-    video.addEventListener("error", hide);
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      cancelled = true;
-      video.removeEventListener("canplaythrough", play);
-      video.removeEventListener("error", hide);
-      document.removeEventListener("visibilitychange", onVisibility);
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      setVideoVisible(false);
-    };
-  }, [mountVideo, videoSrc]);
-
-  return (
-    <>
-      {/*
-        The poster is the desktop LCP image, so it loads eagerly at high priority. The frame is
-        hidden below lg: phones match no <source> and keep the inline 1px placeholder instead.
-      */}
-      <picture>
-        <source media="(min-width: 1024px)" srcSet={posterSrc.replace(/ /g, "%20")} />
-        <img
-          src={TRANSPARENT_PIXEL}
-          alt={posterAlt}
-          className="absolute inset-0 h-full w-full object-cover"
-          fetchPriority="high"
-          decoding="async"
-        />
-      </picture>
-      {mountVideo && videoSrc ? (
-        <video
-          ref={videoRef}
-          className={cn(
-            "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
-            videoVisible ? "opacity-100" : "opacity-0",
-          )}
-          poster={posterSrc}
-          muted
-          loop
-          playsInline
-          disablePictureInPicture
-          disableRemotePlayback
-          aria-hidden
-        />
-      ) : null}
-    </>
-  );
-}
-
-/* ─── Section ───────────────────────────────────────────────────────────── */
 
 interface HeroSectionProps {
   readonly locale: Locale;
   readonly hero: HomeHero;
   readonly showcase: HeroShowcase;
+  readonly activities: readonly Activity[];
 }
 
-export function HeroSection({ locale, hero, showcase }: HeroSectionProps): React.ReactElement {
+/** Only photos uploaded to the platform, never stock or landing placeholders. */
+function uploadedImage(url: string | undefined): string | undefined {
+  const normalized = url?.trim() ? normalizeMediaUrl(url) : "";
+  if (!normalized) return undefined;
+  if (normalized.startsWith("/storage/") || normalized.includes("/storage/")) return normalized;
+  return undefined;
+}
+
+function activityPhoto(activity: Activity): string | undefined {
+  if (!hasActivityImage(activity)) return undefined;
+  const raw = activity.image_url ?? (activity as Activity & { image?: string }).image;
+  return uploadedImage(raw);
+}
+
+function collectUploadedPhotos(
+  hero: HomeHero,
+  showcase: HeroShowcase,
+  activities: readonly Activity[],
+): string[] {
+  const photos: string[] = [];
+  const add = (url: string | undefined): void => {
+    const photo = uploadedImage(url);
+    if (photo && !photos.includes(photo)) photos.push(photo);
+  };
+
+  add(hero.videoPoster);
+  for (const activity of activities) add(activityPhoto(activity));
+  for (const group of showcase.groups) {
+    if (group.key !== "activities") continue;
+    for (const item of group.items) add(item.image);
+  }
+  return photos;
+}
+
+function photoAt(photos: readonly string[], index: number): string {
+  if (photos.length === 0) return IMAGE_FALLBACK;
+  return photos[index % photos.length] ?? IMAGE_FALLBACK;
+}
+
+function buildSlides(
+  locale: Locale,
+  hero: HomeHero,
+  showcase: HeroShowcase,
+  activities: readonly Activity[],
+): HeroSlide[] {
+  const ar = locale === "ar";
+  const path = (p: string): string => localizedPath(locale, p);
+  const photos = collectUploadedPhotos(hero, showcase, activities);
+
+  const sections: HeroSlide[] = [
+    {
+      key: "activities",
+      kicker: ar ? "أنشطة" : "Activities",
+      title: ar ? "احجز تجربة" : "Book a trip",
+      description: "",
+      href: path("/activities"),
+      cta: ar ? "استكشف" : "Explore",
+      image: photoAt(photos, 1),
+    },
+    {
+      key: "individual",
+      kicker: ar ? "أفراد" : "Private",
+      title: ar ? "مناسبتك جاهزة" : "Your occasion",
+      description: "",
+      href: path("/individual-events"),
+      cta: ar ? "احجز" : "Book",
+      image: photoAt(photos, 2),
+    },
+    {
+      key: "corporate",
+      kicker: ar ? "شركات" : "Corporate",
+      title: ar ? "فعالية شركتك" : "Your event",
+      description: "",
+      href: path("/corporate-events"),
+      cta: ar ? "اطلب" : "Request",
+      image: photoAt(photos, 3),
+    },
+    {
+      key: "annual",
+      kicker: ar ? "سنوي" : "Annual",
+      title: ar ? "حفلك السنوي" : "Annual night",
+      description: "",
+      href: path("/annual-corporate-event"),
+      cta: ar ? "التفاصيل" : "Details",
+      image: photoAt(photos, 4),
+    },
+    {
+      key: "equipment",
+      kicker: ar ? "مستلزمات" : "Supplies",
+      title: ar ? "صوت وإضاءة" : "Sound and light",
+      description: "",
+      href: path("/equipment"),
+      cta: ar ? "احجز" : "Book",
+      image: photoAt(photos, 5),
+    },
+    {
+      key: "services",
+      kicker: ar ? "خدمات" : "Services",
+      title: ar ? "خدماتنا" : "Our services",
+      description: "",
+      href: path("/services"),
+      cta: ar ? "شاهد" : "See",
+      image: photoAt(photos, 6),
+    },
+    {
+      key: "events",
+      kicker: ar ? "فعاليات" : "Events",
+      title: ar ? "فعالياتنا" : "Live events",
+      description: "",
+      href: path("/events"),
+      cta: ar ? "احجز" : "Book",
+      image: photoAt(photos, 7),
+    },
+  ];
+
+  return [
+    {
+      key: "brand",
+      kicker: ar ? "اكزورا" : "Xora",
+      title: ar ? "تجارب" : "Experiences",
+      highlight: ar ? "لا تُنسى" : "you remember",
+      titleEnd: "",
+      description: "",
+      href: path("/activities"),
+      cta: ar ? "استكشف" : "Explore",
+      image: photoAt(photos, 0),
+    },
+    ...sections,
+  ];
+}
+
+export function HeroSection({
+  locale,
+  hero,
+  showcase,
+  activities,
+}: HeroSectionProps): React.ReactElement {
   const ar = locale === "ar";
   const reduceMotion = useReducedMotion();
-  const isDesktop = useIsDesktop();
-  const videoSrc = isDesktop ? hero.videoUrl?.trim() || undefined : undefined;
-  const mountVideo = useDeferredHeroVideo(videoSrc, reduceMotion);
-  const posterSrc = optimizePosterUrl(hero.videoPoster?.trim()) ?? HERO_POSTER_FALLBACK;
-  const rows = useMemo(() => buildRows(locale, showcase), [locale, showcase]);
-
-  // Desktop frame: hovering a row previews its photo. When idle, the frame cycles
-  // hero video → each section's photo, and the matching row lights up.
-  const [activeKey, setActiveKey] = useState<string | null>(null);
-  const [warm, setWarm] = useState(false);
-  const [tick, setTick] = useState(0);
-  const cycling = isDesktop && !reduceMotion && activeKey === null;
+  const slides = useMemo(
+    () => buildSlides(locale, hero, showcase, activities),
+    [locale, hero, showcase, activities],
+  );
+  const fallbackSrc = slides[0]?.image ?? IMAGE_FALLBACK;
+  const [index, setIndex] = useState(0);
+  const [hidden, setHidden] = useState(false);
+  const [motionReady, setMotionReady] = useState(false);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const canAnimate = motionReady && reduceMotion !== true;
+  const playing = canAnimate && !hidden;
+  const active = slides[index] ?? slides[0];
 
   useEffect(() => {
-    if (!cycling) return;
-    const timer = window.setInterval(() => setTick((t) => t + 1), 3800);
-    return () => window.clearInterval(timer);
-  }, [cycling]);
+    setMotionReady(true);
+  }, []);
 
-  const slot = tick % (rows.length + 1); // 0 = hero video / poster
-  const autoKey = isDesktop && !reduceMotion && slot > 0 ? rows[slot - 1]?.key ?? null : null;
-  const shownKey = activeKey ?? autoKey;
-  const shownRow = rows.find((r) => r.key === shownKey);
-  const loadPhotos = warm || tick > 0;
+  const step = useCallback(
+    (delta: number) => {
+      setIndex((current) => {
+        const count = slides.length;
+        if (count === 0) return 0;
+        return (current + delta + count) % count;
+      });
+    },
+    [slides.length],
+  );
+
+  useEffect(() => {
+    if (!playing || slides.length < 2) return;
+    const timer = window.setTimeout(() => step(1), SLIDE_MS);
+    return () => window.clearTimeout(timer);
+  }, [playing, index, slides.length, step]);
+
+  useEffect(() => {
+    const onVisibility = (): void => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    const selected = rail?.querySelector<HTMLElement>("[aria-current='true']");
+    if (!rail || !selected) return;
+    const left = selected.offsetLeft - (rail.clientWidth - selected.clientWidth) / 2;
+    rail.scrollTo({ left, behavior: "smooth" });
+  }, [index]);
+
+  if (!active) return <></>;
 
   return (
-    <section data-track-section="hero" className="hero-section relative overflow-hidden rounded-b-2xl border-b border-white/5 bg-[#0b1220] sm:rounded-b-[2.5rem]">
-      <div className={cn(siteContainer, "relative pb-10 pt-24 sm:pb-14 sm:pt-28 lg:pb-16")}>
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:gap-16">
+    <section
+      data-track-section="hero"
+      tabIndex={0}
+      className="hero-section hero-slider on-media relative isolate overflow-hidden bg-[#0b1220] text-white outline-none"
+      aria-roledescription="carousel"
+      aria-label={ar ? "بانر المنصة" : "Platform banner"}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") step(ar ? 1 : -1);
+        if (event.key === "ArrowRight") step(ar ? -1 : 1);
+      }}
+    >
+      <div className="absolute inset-0">
+        {slides.map((slide, slideIndex) => {
+          const shown = slideIndex === index;
+          return (
+            <div
+              key={slide.key}
+              className={cn(
+                "absolute inset-0 transition-opacity duration-700",
+                shown ? "opacity-100" : "opacity-0",
+              )}
+              aria-hidden={!shown}
+            >
+              <div className={cn("absolute inset-0", shown && canAnimate && "hero-slide-ken")}>
+                <MediaImage
+                  src={slide.image}
+                  fallbackSrc={fallbackSrc}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  priority={slideIndex === 0}
+                  showLoader={false}
+                  className="object-cover object-center"
+                />
+              </div>
+            </div>
+          );
+        })}
+        <div className="hero-slide-shade absolute inset-0" aria-hidden />
+      </div>
+
+      <div
+        className={cn(
+          siteContainer,
+          "hero-slide-stage relative z-10 flex flex-col justify-end",
+        )}
+        onPointerDown={(event) => {
+          swipeStart.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerUp={(event) => {
+          const start = swipeStart.current;
+          swipeStart.current = null;
+          if (!start) return;
+          const dx = event.clientX - start.x;
+          const dy = event.clientY - start.y;
+          if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+          const forward = ar ? dx > 0 : dx < 0;
+          step(forward ? 1 : -1);
+        }}
+      >
+        <div className="grid items-end gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(16rem,0.78fr)] lg:gap-8">
           <div className="min-w-0">
-            <h1 className="max-w-2xl text-[clamp(2rem,5.2vw,3.5rem)] font-bold leading-[1.15] tracking-tight text-white text-balance">
-              {hero.title} <span className="text-teal-ink">{hero.titleHighlight}</span> {hero.titleEnd}
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              {hero.subtitle}
+            <p className="hero-slide-chip mb-2 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold tracking-wide sm:mb-3">
+              <BrandCross className="h-3.5 w-3.5" />
+              {active.kicker}
             </p>
 
-            <nav className="mt-9 sm:mt-10 lg:mt-8" aria-label={ar ? "أقسام المنصة" : "Platform sections"}>
-              <p className="mb-3 flex items-center gap-2.5 text-sm font-bold text-slate-300">
-                <BrandCross className="h-4 w-4 shrink-0" />
-                {ar ? "عن ماذا تبحث؟" : "What are you looking for?"}
-              </p>
-              <ul
-                className="hero-index border-t border-white/10"
-                onPointerEnter={() => setWarm(true)}
-                onPointerLeave={() => setActiveKey(null)}
-              >
-                {rows.map((row, i) => {
-                  const lit = shownKey === row.key;
-                  return (
-                    <li key={row.key}>
-                      <Link
-                        href={row.href}
-                        data-track={`hero_index_${row.key}`}
-                        className="hero-index-row group relative flex items-center gap-3 border-b border-white/10 py-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-teal sm:gap-4 sm:py-4 lg:py-3.5"
-                        onPointerEnter={() => setActiveKey(row.key)}
-                        onFocus={() => {
-                          setWarm(true);
-                          setActiveKey(row.key);
-                        }}
-                        onBlur={() => setActiveKey(null)}
-                      >
-                        <span
-                          className={cn(
-                            "absolute inset-y-2 start-0 w-[3px] rounded-full bg-brand-purple transition-opacity duration-300",
-                            lit ? "opacity-100" : "opacity-0",
-                          )}
-                          aria-hidden
-                        />
-                        <span
-                          className={cn(
-                            "w-7 shrink-0 ps-2 text-xs font-bold tabular-nums transition-colors group-hover:text-teal-ink",
-                            lit ? "text-teal-ink" : "text-slate-500",
-                          )}
-                          dir="ltr"
-                        >
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl rounded-se-[1.1rem] bg-[#172033] lg:hidden">
-                          <MediaImage
-                            src={row.image}
-                            fallbackSrc={IMAGE_FALLBACK}
-                            alt=""
-                            fill
-                            sizes="48px"
-                            showLoader={false}
-                            className="object-cover"
-                          />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-base font-bold text-white sm:text-lg">{row.title}</span>
-                          <span className="mt-0.5 block truncate text-xs text-slate-400 sm:text-sm">
-                            {row.description}
-                          </span>
-                        </span>
-                        <span
-                          className={cn(
-                            "shrink-0 text-lg transition group-hover:translate-x-1 group-hover:text-teal-ink rtl:-scale-x-100 rtl:group-hover:-translate-x-1",
-                            lit ? "text-teal-ink" : "text-slate-500",
-                          )}
-                          aria-hidden
-                        >
-                          →
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-5 text-sm text-slate-400">
-                {ar ? "غير متأكد مما تحتاجه؟" : "Not sure what you need?"}{" "}
+            <div key={active.key} className={cn(canAnimate && "hero-slide-copy")}>
+              {active.key === "brand" ? (
+                <h1 className="max-w-3xl text-[clamp(1.55rem,6.2vw,4.2rem)] font-bold leading-[1.08] tracking-tight text-white text-balance">
+                  {active.title}{" "}
+                  <span className="text-teal-ink">{active.highlight}</span>
+                </h1>
+              ) : (
+                <>
+                  <h1 className="sr-only">
+                    {ar ? "تجارب لا تُنسى" : "Experiences you remember"}
+                  </h1>
+                  <p className="max-w-3xl text-[clamp(1.45rem,5.4vw,3.6rem)] font-bold leading-[1.08] tracking-tight text-white text-balance">
+                    {active.title}
+                  </p>
+                </>
+              )}
+              <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-3">
+                <Link
+                  href={active.href}
+                  data-track={`hero_slide_${active.key}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-purple px-4 py-2.5 text-sm font-bold text-snow shadow-[0_12px_30px_rgba(122,36,199,0.35)] outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white sm:px-5 sm:py-3"
+                >
+                  {active.cta}
+                  <span aria-hidden className="rtl:-scale-x-100">→</span>
+                </Link>
                 <Link
                   href={localizedPath(locale, "/contact")}
                   data-track="hero_cta_contact"
-                  className="rounded-sm font-bold text-teal-ink underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-teal"
+                  className="hero-slide-ghost inline-flex items-center rounded-full px-4 py-2.5 text-sm font-bold outline-none transition focus-visible:ring-2 focus-visible:ring-white sm:px-5 sm:py-3"
                 >
-                  {ar ? "تواصل معنا" : "Talk to us"}
+                  {ar ? "تواصل" : "Contact"}
                 </Link>
-              </p>
-            </nav>
-          </div>
-
-          <div className="relative hidden lg:block">
-            <div className="relative h-full min-h-[30rem] overflow-hidden rounded-[1.75rem] rounded-se-[7rem] bg-[#172033]">
-              <HeroFrameMedia
-                videoSrc={videoSrc}
-                posterSrc={posterSrc}
-                posterAlt={[hero.title, hero.titleHighlight, hero.titleEnd].filter(Boolean).join(" ")}
-                mountVideo={mountVideo}
-              />
-              {loadPhotos
-                ? rows.map((row) => (
-                    <div
-                      key={row.key}
-                      className={cn(
-                        "absolute inset-0 transition-opacity duration-700",
-                        shownKey === row.key ? "opacity-100" : "opacity-0",
-                      )}
-                      aria-hidden
-                    >
-                      <MediaImage
-                        src={row.image}
-                        fallbackSrc={IMAGE_FALLBACK}
-                        alt={row.title}
-                        fill
-                        sizes="(min-width: 1024px) 45vw, 1px"
-                        showLoader={false}
-                        className="object-cover"
-                      />
-                    </div>
-                  ))
-                : null}
-              <div
-                className={cn(
-                  "hero-caption absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-black/60 to-transparent px-6 pb-6 pt-20 transition-opacity duration-300",
-                  shownRow ? "opacity-100" : "opacity-0",
-                )}
-                aria-hidden
-              >
-                <span className="rounded-full bg-brand-purple px-4 py-2 text-sm font-bold text-snow">
-                  {shownRow?.title}
-                </span>
               </div>
             </div>
-            {/* The logo's X, turning slowly at the frame's corner. */}
-            <BrandCross
-              variant="outline"
-              className="brand-cross-spin pointer-events-none absolute -bottom-10 -start-14 h-36 w-36"
-            />
+
+            <div className="mt-3 flex items-center gap-2 sm:mt-4 sm:gap-3">
+              <button
+                type="button"
+                className="hero-slide-btn grid h-10 w-10 place-items-center rounded-full text-lg outline-none transition focus-visible:ring-2 focus-visible:ring-white sm:h-11 sm:w-11"
+                aria-label={ar ? "الشريحة السابقة" : "Previous slide"}
+                onClick={() => step(-1)}
+              >
+                <span aria-hidden className="rtl:-scale-x-100">‹</span>
+              </button>
+              <button
+                type="button"
+                className="hero-slide-btn grid h-10 w-10 place-items-center rounded-full text-lg outline-none transition focus-visible:ring-2 focus-visible:ring-white sm:h-11 sm:w-11"
+                aria-label={ar ? "الشريحة التالية" : "Next slide"}
+                onClick={() => step(1)}
+              >
+                <span aria-hidden className="rtl:-scale-x-100">›</span>
+              </button>
+              <p className="text-sm font-bold tabular-nums text-white" dir="ltr" aria-live="polite">
+                {String(index + 1).padStart(2, "0")}
+                <span className="mx-1 text-white/60">/</span>
+                {String(slides.length).padStart(2, "0")}
+              </p>
+            </div>
+            <div className="hero-slide-track mt-2 h-1 max-w-xs overflow-hidden rounded-full sm:mt-3" aria-hidden>
+              <span
+                key={`${active.key}-${playing ? "play" : "pause"}`}
+                className={cn("hero-slide-progress block h-full origin-left rounded-full", ar && "origin-right")}
+                style={{
+                  animationDuration: `${SLIDE_MS}ms`,
+                  animationPlayState: playing ? "running" : "paused",
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <div ref={railRef} className="hero-slide-rail flex gap-2 overflow-x-auto pb-1">
+              {slides.map((slide, slideIndex) => {
+                const selected = slideIndex === index;
+                return (
+                  <button
+                    key={slide.key}
+                    type="button"
+                    aria-label={slide.kicker}
+                    aria-current={selected ? "true" : undefined}
+                    onClick={() => setIndex(slideIndex)}
+                    className={cn(
+                      "hero-slide-thumb relative h-14 w-[4.25rem] shrink-0 overflow-hidden rounded-2xl outline-none transition sm:h-[4.5rem] sm:w-24",
+                      selected && "is-active",
+                    )}
+                  >
+                    <MediaImage
+                      src={slide.image}
+                      fallbackSrc={fallbackSrc}
+                      alt=""
+                      fill
+                      sizes="112px"
+                      showLoader={false}
+                      className="object-cover object-center"
+                    />
+                    <span className="hero-slide-thumb-label absolute inset-x-0 bottom-0 px-1.5 pb-1.5 pt-5 text-[10px] font-bold leading-tight">
+                      {slide.kicker}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

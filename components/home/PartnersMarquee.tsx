@@ -163,11 +163,11 @@ export function PartnersMarquee({
   section,
   partners,
 }: PartnersMarqueeProps): React.ReactElement | null {
+  void section;
   const revealRef = useHomeReveal<HTMLElement>();
   if (partners.length === 0) return null;
 
   const ar = locale === "ar";
-  const eyebrow = section.eyebrow?.trim() || (ar ? "شركاء النجاح" : "Trusted by");
   const layout = wallLayout(partners.length);
   const lastIndex = partners.length - 1;
 
@@ -175,9 +175,7 @@ export function PartnersMarquee({
     <section ref={revealRef} data-reveal data-home-section="partners" aria-labelledby={TITLE_ID} className={homeSection}>
       <div className={siteContainer}>
         <HomeSectionHeader
-          eyebrow={eyebrow}
-          title={section.title}
-          subtitle={section.subtitle}
+          title={ar ? "شركاء" : "Partners"}
           titleId={TITLE_ID}
         />
 

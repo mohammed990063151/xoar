@@ -2738,6 +2738,159 @@ html[data-theme="light"] .hero-section .media-image--fill {
   background: #172033;
 }
 
+/* Home banner slider: cinematic photo stage that stays readable in both themes. */
+.hero-slider {
+  background: #0b1220;
+  min-height: calc(100svh - 3.5rem);
+}
+.hero-slide-stage {
+  min-height: calc(100svh - 3.5rem);
+  padding-top: 1.25rem;
+  padding-bottom: 5.75rem;
+}
+@media (min-width: 640px) {
+  .hero-slider,
+  .hero-slide-stage {
+    min-height: calc(100svh - 3.625rem);
+  }
+  .hero-slide-stage {
+    padding-top: 1.75rem;
+    padding-bottom: 1.5rem;
+  }
+}
+@media (max-height: 700px) {
+  .hero-slide-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hero-slide-thumb {
+    height: 3.25rem;
+    width: 3.75rem;
+  }
+}
+@media (max-height: 520px) {
+  .hero-slider,
+  .hero-slide-stage {
+    height: calc(100svh - 3.75rem);
+    min-height: 0;
+  }
+  .hero-slide-stage {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+  }
+  .hero-slide-desc,
+  .hero-slide-rail,
+  .hero-slide-rail-label,
+  .hero-slide-track {
+    display: none;
+  }
+  .hero-slider h1,
+  .hero-slider .hero-slide-copy > p:first-of-type {
+    font-size: clamp(1.25rem, 4.6vw, 2rem);
+  }
+}
+html[data-theme="light"] .hero-section.hero-slider {
+  background: #0b1220 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+.hero-slide-shade {
+  background:
+    linear-gradient(180deg, rgba(8, 12, 22, 0.36) 0%, rgba(8, 12, 22, 0.12) 34%, rgba(8, 12, 22, 0.62) 70%, rgba(8, 12, 22, 0.86) 100%),
+    linear-gradient(90deg, rgba(8, 12, 22, 0.62) 0%, rgba(8, 12, 22, 0.16) 58%, rgba(8, 12, 22, 0.34) 100%);
+}
+[dir="rtl"] .hero-slide-shade {
+  background:
+    linear-gradient(180deg, rgba(8, 12, 22, 0.36) 0%, rgba(8, 12, 22, 0.12) 34%, rgba(8, 12, 22, 0.62) 70%, rgba(8, 12, 22, 0.86) 100%),
+    linear-gradient(270deg, rgba(8, 12, 22, 0.62) 0%, rgba(8, 12, 22, 0.16) 58%, rgba(8, 12, 22, 0.34) 100%);
+}
+.hero-slide-chip,
+.hero-slide-btn,
+.hero-slide-ghost {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(8, 12, 22, 0.42);
+  backdrop-filter: blur(14px);
+}
+.hero-slide-btn:hover,
+.hero-slide-ghost:hover {
+  background: rgba(8, 12, 22, 0.62);
+}
+.hero-slide-track {
+  background: rgba(255, 255, 255, 0.22);
+}
+.hero-slide-progress {
+  background: #ffffff;
+}
+.hero-slide-thumb {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  opacity: 0.78;
+}
+.hero-slide-thumb:hover,
+.hero-slide-thumb.is-active {
+  opacity: 1;
+}
+.hero-slide-thumb.is-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32);
+}
+.hero-slide-thumb-label {
+  color: #ffffff;
+  background: linear-gradient(to top, rgba(8, 12, 22, 0.88), transparent);
+}
+html[data-theme="light"] .hero-slider .hero-slide-chip,
+html[data-theme="light"] .hero-slider .hero-slide-btn,
+html[data-theme="light"] .hero-slider .hero-slide-ghost,
+html[data-theme="light"] .hero-slider .hero-slide-thumb-label {
+  color: #ffffff !important;
+}
+html[data-theme="light"] .hero-slider .hero-slide-chip,
+html[data-theme="light"] .hero-slider .hero-slide-btn,
+html[data-theme="light"] .hero-slider .hero-slide-ghost {
+  background: rgba(8, 12, 22, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+.hero-slide-copy {
+  animation: hero-slide-copy 0.45s ease-out;
+}
+@keyframes hero-slide-copy {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-slide-ken {
+  animation: hero-slide-ken 6.4s ease-out forwards;
+}
+@keyframes hero-slide-ken {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.14); }
+}
+.hero-slide-progress {
+  animation-name: hero-slide-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes hero-slide-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hero-slide-rail {
+  scrollbar-width: none;
+}
+.hero-slide-rail::-webkit-scrollbar {
+  display: none;
+}
+html[data-theme="light"] .hero-slider .text-teal-ink {
+  color: #5eead4 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide-ken,
+  .hero-slide-copy,
+  .hero-slide-progress {
+    animation: none;
+  }
+}
+
 /* ─── HOME SECTIONS (shared by components/home/*) ────────────────────────── */
 
 /*
@@ -2803,18 +2956,27 @@ html[data-theme="light"] .hero-section .text-navy {
 }
 
 /*
- * Entrance motion. A section with [data-reveal] gets [data-revealed] from
- * useHomeReveal() once it scrolls into view; its .reveal children then rise in,
- * staggered by --reveal-i. Without JS or with reduced motion nothing is hidden.
+ * Entrance motion. Each .reveal child stays hidden until useHomeReveal() marks it
+ * (or its section) as it scrolls into view, then it rises and the photo settles.
+ * Without JS or with reduced motion nothing is hidden.
  */
 @keyframes home-reveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 1.75rem, 0);
+    transform: translate3d(0, 4.25rem, 0) scale(0.94);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes home-shot-in {
+  from {
+    transform: scale(1.16);
+  }
+  to {
+    transform: scale(1);
   }
 }
 
@@ -2836,24 +2998,44 @@ html[data-theme="light"] .hero-section .text-navy {
     opacity: 0;
   }
 
-  /* "backwards" covers the stagger delay; once finished nothing is left applied. */
-  [data-reveal][data-revealed] .reveal {
-    opacity: 1;
-    animation: home-reveal 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-    animation-delay: calc(min(var(--reveal-i, 0), 8) * 90ms);
+  [data-reveal] .reveal .home-shot {
+    transform: scale(1.16);
   }
 
-  [data-reveal][data-revealed] .reveal-mark {
+  /* "backwards" covers the stagger delay; once finished nothing is left applied. */
+  [data-reveal][data-revealed] .reveal,
+  [data-reveal] .reveal[data-revealed] {
     opacity: 1;
-    animation: home-mark-twist 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards;
+    animation: home-reveal 0.9s cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
+    animation-delay: calc(min(var(--reveal-i, 0), 8) * 80ms);
   }
+
+  [data-reveal][data-revealed] .reveal .home-shot,
+  [data-reveal] .reveal[data-revealed] .home-shot {
+    animation: home-shot-in 1.15s cubic-bezier(0.16, 0.84, 0.24, 1) backwards;
+    animation-delay: calc(min(var(--reveal-i, 0), 8) * 80ms);
+  }
+
+  [data-reveal][data-revealed] .reveal-mark,
+  [data-reveal] .reveal[data-revealed] .reveal-mark {
+    opacity: 1;
+    animation: home-mark-twist 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s backwards;
+  }
+}
+
+/* Photos drift a little while the page scrolls, so the homepage keeps moving. */
+.home-page [data-scroll-shift] {
+  transform: translate3d(0, var(--home-shift, 0px), 0);
+  will-change: transform;
 }
 
 @media print {
   [data-reveal] .reveal,
-  [data-reveal] .reveal-mark {
+  [data-reveal] .reveal-mark,
+  [data-reveal] .home-shot {
     opacity: 1 !important;
     animation: none !important;
+    transform: none !important;
   }
 }
 
@@ -3242,4 +3424,53 @@ html[data-theme="light"] .nav-pill:hover {
 }
 html[data-theme="light"] .nav-pill.is-active {
   color: #ffffff;
+}
+
+/* Gift modal: light card, readable labels, fields that stay distinct from the page */
+html[data-theme="light"] .gift-booking-modal {
+  background: rgba(15, 23, 42, 0.5);
+}
+html[data-theme="light"] .gift-booking-modal__card {
+  background: #ffffff !important;
+  border-color: rgba(122, 36, 199, 0.18) !important;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="light"] .gift-booking-modal__head {
+  background: linear-gradient(180deg, #f6f0ff 0%, #ffffff 100%) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="light"] .gift-booking-modal__eyebrow {
+  color: #7a24c7 !important;
+}
+html[data-theme="light"] .gift-booking-modal__title {
+  color: #0f172a !important;
+}
+html[data-theme="light"] .gift-booking-modal__activity,
+html[data-theme="light"] .gift-booking-modal__hint,
+html[data-theme="light"] .gift-booking-modal__label {
+  color: #334155 !important;
+}
+html[data-theme="light"] .gift-booking-modal__close,
+html[data-theme="light"] .gift-booking-modal__cancel {
+  color: #334155 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  background: #f8fafc !important;
+}
+html[data-theme="light"] .gift-booking-modal__field {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="light"] .gift-booking-modal__whatsapp {
+  color: #065f46 !important;
+  background: #ecfdf5 !important;
+  border-color: rgba(5, 150, 105, 0.22) !important;
+}
+html[data-theme="light"] .gift-booking-modal__error {
+  color: #9f1239 !important;
+  background: #fff1f2 !important;
+}
+html[data-theme="light"] .gift-booking-modal__actions {
+  background: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.08);
 }

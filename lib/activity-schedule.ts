@@ -536,6 +536,30 @@ export function resolveBookableIsoSet(activity: Activity, daysAhead = 90): Set<s
   return new Set(resolveBookableDays(activity, daysAhead).map((d) => toIsoDate(d)));
 }
 
+/** Whether a listing card should appear for a selected calendar day. */
+export function activityBookableOnIso(activity: Activity, iso: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return true;
+  const day = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(day.getTime())) return true;
+
+  if (usesCalendarSchedule(activity)) {
+    const bookable = calendarBookableIsoDates(activity);
+    if (bookable.length > 0) {
+      return bookable.includes(iso) && !soldOutIsoSet(activity).has(iso);
+    }
+  }
+
+  if (!withinAvailabilityWindow(activity, day)) return false;
+
+  const weekdays = activityRecurringWeekdays(activity);
+  if (weekdays.length > 0 && !weekdays.includes(day.getDay())) return false;
+
+  const eventDate = parseActivityEventDate(activity);
+  if (eventDate && toIsoDate(eventDate) !== iso) return false;
+
+  return true;
+}
+
 /** Times shown after the user picks a date (local generation / explicit list). */
 export function resolveAvailableTimesForDate(activity: Activity, date: Date): string[] {
   const weekdays = activityRecurringWeekdays(activity);
